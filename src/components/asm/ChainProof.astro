@@ -1,0 +1,75 @@
+---
+// Prove: chain C1 (edge device with a KEV) step by step. Each step lights in turn and
+// carries the confirmation level it earned. Illustrative values; the CVE is a placeholder.
+import { CheckCircleIcon, FingerprintIcon, MagnifyingGlassIcon, PackageIcon, ShieldWarningIcon } from "@phosphor-icons/react/dist/ssr";
+
+const steps = [
+  { Icon: FingerprintIcon, title: "Fingerprint", detail: "FortiOS 7.2.4 SSL-VPN on 203.0.113.24:443", level: "inferred" },
+  { Icon: ShieldWarningIcon, title: "KEV match", detail: "Version in the affected range of a KEV-listed CVE", level: "inferred" },
+  { Icon: MagnifyingGlassIcon, title: "Behaviour check", detail: "Non-destructive request confirms the vulnerable path", level: "verified-safe" },
+  { Icon: CheckCircleIcon, title: "Compromise indicators", detail: "No known webshell paths or artefacts found", level: "verified-safe" },
+] as const;
+const levelClass = {
+  inferred: "border-hairline text-muted-foreground",
+  "verified-safe": "border-warning/40 bg-warning/10 text-warning",
+} as const;
+---
+
+<div class="panel ticks p-5 sm:p-6" data-motion>
+  <div class="flex items-center justify-between gap-3 border-b border-hairline pb-4">
+    <div>
+      <p class="font-mono text-xs text-muted-foreground">Chain C1 · check edge-kev v3</p>
+      <p class="mt-1 font-medium">Edge device with a known exploited vulnerability</p>
+    </div>
+    <span class="shrink-0 rounded-md border border-destructive/40 bg-destructive/10 px-2 py-1 text-xs font-medium text-destructive">Critical</span>
+  </div>
+
+  <ol class="relative mt-5 space-y-3">
+    <span class="absolute top-4 bottom-4 left-[17px] w-px bg-hairline" aria-hidden="true"></span>
+    {
+      steps.map((s, i) => (
+        <li class="step relative flex items-start gap-4" style={`--i:${i}`}>
+          <span class="step-icon relative z-10 grid size-9 shrink-0 place-items-center rounded-lg border border-hairline bg-card text-muted-foreground">
+            <s.Icon size={17} weight="duotone" />
+          </span>
+          <span class="min-w-0 flex-1 pt-0.5">
+            <span class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-sm font-medium">{s.title}</span>
+              <span class:list={["rounded border px-1.5 py-0.5 font-mono text-[10px]", levelClass[s.level]]}>{s.level}</span>
+            </span>
+            <span class="mt-0.5 block text-[13px] text-muted-foreground">{s.detail}</span>
+          </span>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="mt-5 flex flex-wrap items-center gap-3 rounded-lg border border-hairline bg-sink px-3 py-2.5">
+    <PackageIcon size={16} className="text-primary" />
+    <span class="text-sm">Evidence pack</span>
+    <span class="font-mono text-xs text-muted-foreground">sha256:9f2c…e41a · 4 requests · redacted</span>
+    <span class="ml-auto rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground">Re-test</span>
+  </div>
+</div>
+
+<style>
+  /* Steps light up one after another, 1.6s apart, on a 8s loop. */
+  .step-icon {
+    animation: step-on 8s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 1.6s);
+  }
+  @keyframes step-on {
+    0%,
+    100% {
+      color: var(--muted-foreground);
+      border-color: var(--hairline);
+      box-shadow: none;
+    }
+    6%,
+    16% {
+      color: var(--primary);
+      border-color: color-mix(in oklch, var(--primary) 50%, transparent);
+      box-shadow: 0 0 0 4px color-mix(in oklch, var(--primary) 14%, transparent);
+    }
+  }
+</style>

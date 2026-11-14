@@ -1,0 +1,83 @@
+---
+import { ArrowLeftIcon, ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
+import type { GetStaticPaths } from "astro";
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import { coverOf, excerptOf, formatDate, getPosts, type Post } from "../../lib/blog";
+import { btnPrimary } from "../../lib/ui";
+
+export const getStaticPaths = (async () =>
+  (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }))) satisfies GetStaticPaths;
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const cover = coverOf(post);
+const original = post.data.originalUrl;
+---
+
+<Base
+  title={`${post.data.title} | HashVault`}
+  description={excerptOf(post, 30)}
+  canonical={original}
+  image={cover}
+  type="article"
+>
+  <SiteHeader />
+  <main>
+    <article>
+      <header class="mx-auto max-w-3xl px-6 pt-12 sm:pt-20">
+        <a href="/community" class="group inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
+          <ArrowLeftIcon size={14} weight="bold" className="transition-transform group-hover:-translate-x-0.5" />
+          Community
+        </a>
+        <div class="mt-8 flex flex-wrap gap-1.5">
+          {post.data.tags.map((tag) => <span class="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">{tag}</span>)}
+        </div>
+        <h1 class="font-display mt-4 text-4xl leading-[1.08] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{post.data.title}</h1>
+        {post.data.subtitle ? <p class="mt-4 text-xl text-pretty text-muted-foreground">{post.data.subtitle}</p> : null}
+        <p class="mt-6 text-sm text-muted-foreground">
+          {post.data.author} · {formatDate(post.data.date)}
+          {post.data.readTime ? ` · ${post.data.readTime}` : ""}
+        </p>
+      </header>
+
+      {
+        cover ? (
+          <div class="mx-auto mt-10 max-w-5xl px-4 sm:px-6">
+            <img src={cover} alt="" width="1400" height="700" decoding="async" class="aspect-[2/1] w-full rounded-xl object-cover border border-hairline" />
+          </div>
+        ) : null
+      }
+
+      <div class="prose-post mx-auto max-w-3xl px-6 py-12 sm:py-16">
+        <Content />
+      </div>
+
+      <footer class="mx-auto max-w-3xl px-6 pb-24">
+        <div class="flex flex-col gap-4 rounded-xl bg-card p-6 border border-hairline sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p class="font-semibold">Want this taught hands-on?</p>
+            <p class="mt-1 text-sm text-muted-foreground">We run practitioner-led workshops for colleges and technical teams.</p>
+          </div>
+          <a href="/#contact" class:list={[btnPrimary, "h-10 shrink-0 px-4 text-sm"]}>Book a briefing</a>
+        </div>
+        {
+          original ? (
+            <p class="mt-6 text-sm text-muted-foreground">
+              Originally published on
+              <a href={original} target="_blank" rel="noopener" class="inline-flex items-center gap-0.5 text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
+                Medium <ArrowUpRightIcon size={12} />
+              </a>
+            </p>
+          ) : null
+        }
+      </footer>
+    </article>
+  </main>
+  <SiteFooter />
+</Base>

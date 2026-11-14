@@ -1,0 +1,75 @@
+---
+// A sample workshop day, with a "now" marker that walks down the agenda and the
+// 70/30 split underneath. Times are illustrative; formats are scoped per institution.
+const agenda = [
+  { time: "09:30", title: "Briefing and lab access", kind: "theory" },
+  { time: "10:00", title: "Recon and enumeration lab", kind: "lab" },
+  { time: "11:30", title: "Checkpoint: what did you find?", kind: "debrief" },
+  { time: "12:00", title: "Web exploitation lab", kind: "lab" },
+  { time: "13:00", title: "Lunch", kind: "break" },
+  { time: "14:00", title: "CTF challenge sprint", kind: "lab" },
+  { time: "16:00", title: "Debrief and next steps", kind: "debrief" },
+] as const;
+const kindClass = {
+  lab: "border-primary/40 bg-primary/10 text-primary",
+  theory: "border-info/40 bg-info/10 text-info",
+  debrief: "border-warning/40 bg-warning/10 text-warning",
+  break: "border-hairline text-muted-foreground",
+} as const;
+const ROW = 46;
+---
+
+<div class="panel ticks overflow-hidden" data-motion>
+  <div class="flex items-center justify-between gap-3 border-b border-hairline px-5 py-4">
+    <div>
+      <p class="font-mono text-xs text-muted-foreground">Sample day · illustrative</p>
+      <p class="mt-1 font-medium">Ethical Hacking Bootcamp, day 1</p>
+    </div>
+    <span class="flex shrink-0 items-center gap-1.5 rounded-md border border-success/30 whitespace-nowrap bg-success/10 px-2 py-1 text-xs text-success">
+      <span class="pulse-dot size-1.5 rounded-full bg-success text-success"></span>
+      In session
+    </span>
+  </div>
+
+  <ol class="relative px-5 py-3" style={`--rows:${agenda.length};--row:${ROW}px`}>
+    <span class="now absolute right-5 left-5 h-px bg-success/70" aria-hidden="true">
+      <span class="absolute -top-[3px] -left-1 size-[7px] rounded-full bg-success"></span>
+    </span>
+    {
+      agenda.map((a) => (
+        <li class="flex items-center gap-4 border-b border-hairline last:border-b-0" style={`height:${ROW}px`}>
+          <span class="w-11 shrink-0 font-mono text-xs text-muted-foreground tabular-nums">{a.time}</span>
+          <span class:list={["min-w-0 flex-1 truncate text-sm", a.kind === "break" && "text-muted-foreground"]}>{a.title}</span>
+          <span class:list={["shrink-0 rounded border px-1.5 py-0.5 font-mono text-[10px]", kindClass[a.kind]]}>{a.kind}</span>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="border-t border-hairline px-5 py-4">
+    <div class="flex justify-between text-xs">
+      <span class="text-primary">Hands-on 70%</span>
+      <span class="text-info">Theory & debrief 30%</span>
+    </div>
+    <div class="mt-2 flex h-1.5 gap-1">
+      <span class="w-[70%] rounded-full bg-primary"></span>
+      <span class="w-[30%] rounded-full bg-info/70"></span>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* The "now" line walks from the first row to the last over 14s, then starts again. */
+  .now {
+    top: calc(0.75rem + var(--row) * 0.5);
+    animation: now 14s linear infinite;
+  }
+  @keyframes now {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: 0 calc(var(--row) * (var(--rows) - 1));
+    }
+  }
+</style>

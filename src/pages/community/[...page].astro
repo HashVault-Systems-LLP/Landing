@@ -1,0 +1,125 @@
+---
+import { ArrowLeftIcon, ArrowRightIcon, DiscordLogoIcon } from "@phosphor-icons/react/dist/ssr";
+import type { GetStaticPaths, Page } from "astro";
+import Base from "../../layouts/Base.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import PostCard from "../../components/PostCard.astro";
+import { community, discordUrl } from "../../content/site";
+import { formatDate, getPosts, type Post } from "../../lib/blog";
+import { btnPrimary, btnSecondary } from "../../lib/ui";
+
+// /community is page 1, then /community/2 and onwards.
+export const getStaticPaths = (async ({ paginate }) => paginate(await getPosts(), { pageSize: 10 })) satisfies GetStaticPaths;
+
+interface Props {
+  page: Page<Post>;
+}
+const { page } = Astro.props;
+const featured = page.currentPage === 1 ? (await getPosts()).slice(0, 3) : [];
+const pages = Array.from({ length: page.lastPage }, (_, i) => i + 1);
+const pageUrl = (n: number) => (n === 1 ? "/community" : `/community/${n}`);
+---
+
+<Base
+  title={page.currentPage === 1 ? "Community | HashVault" : `Community, page ${page.currentPage} | HashVault`}
+  description="Research, practitioner insights and field notes from the HashVault team, plus a Discord community for growing cyber enthusiasts."
+>
+  <SiteHeader />
+  <main>
+    <section class="mx-auto max-w-7xl px-3 pt-10 sm:px-6 sm:pt-16">
+      <div
+        class="relative isolate overflow-hidden rounded-xl bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))] px-6 py-14 text-center shadow-[inset_0_1px_0_var(--hairline),inset_0_0_0_1px_var(--hairline)] sm:px-16 sm:py-20"
+      >
+        <div
+          class="absolute inset-0 -z-10 bg-[radial-gradient(70%_80%_at_50%_0%,color-mix(in_oklch,var(--primary)_30%,transparent),transparent_70%)]"
+        >
+        </div>
+        <div
+          class="absolute inset-0 -z-10 bg-[radial-gradient(var(--hairline)_1px,transparent_1px)] [mask-image:radial-gradient(60%_70%_at_50%_0%,black,transparent)] bg-[size:20px_20px]"
+        >
+        </div>
+        <p class="mb-3 text-sm font-medium text-primary">Community</p>
+        <h1 class="font-display mx-auto max-w-3xl text-4xl font-semibold tracking-[-0.035em] text-balance sm:text-6xl">{community.title}</h1>
+        <p class="mx-auto mt-5 max-w-xl text-lg text-pretty text-muted-foreground">{community.body}</p>
+        <a href={discordUrl} target="_blank" rel="noopener noreferrer" class:list={[btnPrimary, "mt-8 h-12 gap-2 px-6"]}>
+          <DiscordLogoIcon size={18} weight="fill" />
+          Join the Discord
+        </a>
+      </div>
+    </section>
+
+    {
+      featured.length > 0 ? (
+        <section class="mx-auto max-w-7xl px-6 pt-20 sm:pt-24">
+          <h2 class="font-display text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">Latest from the field</h2>
+          <div class="mt-8 grid gap-4 md:grid-cols-3">
+            {featured.map((post) => <PostCard post={post} excerpt />)}
+          </div>
+        </section>
+      ) : null
+    }
+
+    <section class="mx-auto max-w-7xl px-6 py-20 sm:py-24">
+      <div class="flex items-end justify-between gap-4">
+        <h2 class="font-display text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">Everything we've published</h2>
+        {page.lastPage > 1 ? <p class="shrink-0 text-sm text-muted-foreground">Page {page.currentPage} of {page.lastPage}</p> : null}
+      </div>
+      <ol class="mt-8 overflow-hidden rounded-xl bg-card border border-hairline">
+        {
+          page.data.map((post) => (
+            <li class="border-b border-border/70 last:border-b-0">
+              <a href={`/blog/${post.id}`} class="group flex flex-col gap-2 px-5 py-4 transition-colors hover:bg-foreground/[0.03] sm:flex-row sm:items-center sm:gap-6">
+                <span class="min-w-0 flex-1">
+                  <span class="block font-medium text-pretty transition-colors group-hover:text-primary">{post.data.title}</span>
+                  <span class="mt-0.5 block text-sm text-muted-foreground">
+                    {post.data.author} · {formatDate(post.data.date)}
+                    {post.data.readTime ? ` · ${post.data.readTime}` : ""}
+                  </span>
+                </span>
+                <span class="flex shrink-0 flex-wrap gap-1.5">
+                  {post.data.tags.slice(0, 3).map((tag) => (
+                    <span class="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">{tag}</span>
+                  ))}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+
+      {
+        page.lastPage > 1 ? (
+          <nav class="mt-8 flex items-center justify-between gap-4" aria-label="Pagination">
+            {page.url.prev ? (
+              <a href={page.url.prev} class:list={[btnSecondary, "h-10 gap-1.5 px-4 text-sm"]}>
+                <ArrowLeftIcon size={14} weight="bold" /> Newer
+              </a>
+            ) : (
+              <span />
+            )}
+            <span class="flex items-center gap-1">
+              {pages.map((n) => (
+                <a
+                  href={pageUrl(n)}
+                  aria-current={n === page.currentPage ? "page" : undefined}
+                  class="grid size-9 place-items-center rounded-lg text-sm text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"
+                >
+                  {n}
+                </a>
+              ))}
+            </span>
+            {page.url.next ? (
+              <a href={page.url.next} class:list={[btnSecondary, "h-10 gap-1.5 px-4 text-sm"]}>
+                Older <ArrowRightIcon size={14} weight="bold" />
+              </a>
+            ) : (
+              <span />
+            )}
+          </nav>
+        ) : null
+      }
+    </section>
+  </main>
+  <SiteFooter />
+</Base>

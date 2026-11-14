@@ -1,0 +1,166 @@
+---
+// Page-wide animated grid, after the old site's AnimatedGridPattern. What changed:
+// - one fixed canvas behind the whole page instead of an SVG per section;
+// - every cell fades on its own clock, so the pattern drifts instead of swapping in batches;
+// - the grid scrolls at a fraction of the page speed, so content glides over it;
+// - cells under the mouse light up and fade out behind it;
+// - colours come from the theme tokens, it pauses in background tabs and stays still for
+//   reduced motion.
+---
+
+<canvas class="grid-backdrop pointer-events-none fixed inset-0 -z-10 size-full" aria-hidden="true" data-grid-backdrop></canvas>
+
+<style>
+  .grid-backdrop {
+    mask-image: radial-gradient(140% 100% at 50% 0%, black 30%, transparent 95%);
+  }
+</style>
+
+<script>
+  const CELL = 56; // px, matches the old .line-grid
+  const PARALLAX = 0.2; // grid moves at a fifth of the scroll speed
+  const PEAK = 0.07; // brightest an ambient cell gets
+  const TRAIL_PEAK = 0.1;
+
+  type Cell = { c: number; r: number; born: number; life: number; peak: number; trail: boolean };
+
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-grid-backdrop]");
+  const ctx = canvas?.getContext("2d");
+  if (canvas && ctx) {
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const root = document.documentElement;
+    let w = 0;
+    let h = 0;
+    let dpr = 1;
+    let line = "";
+    let cell = "";
+    const cells = new Map<string, Cell>();
+
+    const readColours = () => {
+      const cs = getComputedStyle(root);
+      line = cs.getPropertyValue("--grid-line").trim();
+      cell = cs.getPropertyValue("--grid-cell").trim();
+    };
+    const offset = () => (reduced ? 0 : window.scrollY * PARALLAX);
+    const visibleRows = () => {
+      const top = Math.floor(offset() / CELL);
+      return [top, top + Math.ceil(h / CELL)] as const;
+    };
+    // Roughly one lit cell per 45 on screen, so density holds on any viewport.
+    const target = () => Math.max(10, Math.min(55, Math.round(((w / CELL) * (h / CELL)) / 45)));
+
+    const spawn = (now: number) => {
+      const [r0, r1] = visibleRows();
+      const c = Math.floor(Math.random() * Math.ceil(w / CELL));
+      const r = r0 + Math.floor(Math.random() * (r1 - r0 + 1));
+      const key = `${c},${r}`;
+      if (cells.has(key)) return;
+      cells.set(key, { c, r, born: now, life: 3500 + Math.random() * 3500, peak: PEAK * (0.4 + Math.random() * 0.6), trail: false });
+    };
+
+    const resize = () => {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      if (reduced) draw(performance.now());
+    };
+
+    const draw = (now: number) => {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const y0 = -(offset() % CELL);
+      const scroll = offset();
+
+      ctx.beginPath();
+      for (let x = 0.5; x <= w; x += CELL) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+      }
+      for (let y = y0 + 0.5; y <= h; y += CELL) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+      }
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      for (const [key, k] of cells) {
+        const t = (now - k.born) / k.life;
+        if (t >= 1) {
+          cells.delete(key);
+          continue;
+        }
+        // Trails start lit and fade; ambient cells ease in and out; still cells just sit.
+        const env = !Number.isFinite(k.life) ? 1 : k.trail ? (1 - t) ** 2 : Math.sin(Math.PI * t) ** 2;
+        const a = k.peak * env;
+        const x = k.c * CELL + 1;
+        const y = k.r * CELL - scroll + 1;
+        if (y > h || y + CELL < 0) continue;
+        ctx.fillStyle = `rgb(${cell} / ${a})`;
+        ctx.fillRect(x, y, CELL - 1, CELL - 1);
+        ctx.strokeStyle = `rgb(${cell} / ${a * 1.6})`;
+        ctx.strokeRect(x + 0.5, y + 0.5, CELL - 2, CELL - 2);
+      }
+    };
+
+    // ── Loop: ~30fps is plenty for slow fades ─────────────────────────────
+    let raf = 0;
+    let last = 0;
+    let nextSpawn = 0;
+    const loop = (now: number) => {
+      raf = requestAnimationFrame(loop);
+      if (now - last < 32) return;
+      last = now;
+      const ambient = [...cells.values()].filter((c) => !c.trail).length;
+      if (ambient < target() && now >= nextSpawn) {
+        spawn(now);
+        nextSpawn = now + 5000 / target(); // spread births out so fades overlap
+      }
+      draw(now);
+    };
+    const start = () => {
+      cancelAnimationFrame(raf);
+      if (!document.hidden) raf = requestAnimationFrame(loop);
+    };
+
+    readColours();
+    resize();
+    window.addEventListener("resize", resize);
+    new MutationObserver(() => {
+      readColours();
+      if (reduced) draw(performance.now());
+    }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+
+    if (reduced) {
+      // A still scatter of lit cells.
+      const now = performance.now();
+      for (let i = 0; i < target(); i++) spawn(now);
+      for (const k of cells.values()) k.life = Number.POSITIVE_INFINITY;
+      draw(now);
+    } else {
+      // Seed a few already part-way through their fade so the first frame isn't empty.
+      const now = performance.now();
+      for (let i = 0; i < target() / 2; i++) spawn(now);
+      for (const k of cells.values()) k.born -= Math.random() * k.life * 0.6;
+      start();
+      document.addEventListener("visibilitychange", start);
+
+      let lastKey = "";
+      window.addEventListener(
+        "pointermove",
+        (e) => {
+          if (e.pointerType !== "mouse") return;
+          const c = Math.floor(e.clientX / CELL);
+          const r = Math.floor((e.clientY + offset()) / CELL);
+          const key = `${c},${r}`;
+          if (key === lastKey) return;
+          lastKey = key;
+          cells.set(key, { c, r, born: performance.now(), life: 1400, peak: TRAIL_PEAK, trail: true });
+        },
+        { passive: true },
+      );
+    }
+  }
+</script>

@@ -1,0 +1,73 @@
+---
+// Attest: the coverage attestation as a document, with a second page peeking out behind.
+// Illustrative figures for an example tenant.
+import { SealCheckIcon } from "@phosphor-icons/react/dist/ssr";
+
+const rows = [
+  { k: "Period", v: "1 Jan – 31 Mar 2027" },
+  { k: "Assets in scope", v: "142 confirmed" },
+  { k: "Ports probed", v: "All 65,535 TCP · top UDP" },
+  { k: "Sweep cadence", v: "Daily · 99.2% achieved" },
+  { k: "Closures with re-test proof", v: "12 of 14" },
+];
+const findings = [
+  { label: "Proven", n: 3, cls: "bg-destructive" },
+  { label: "Verified-safe", n: 9, cls: "bg-warning" },
+  { label: "Inferred", n: 6, cls: "bg-muted-foreground/50" },
+];
+const total = findings.reduce((n, f) => n + f.n, 0);
+const controls = ["ISO 27001 A.8.8", "SOC 2 CC7.1", "PCI DSS 11.3", "DPDP"];
+---
+
+<div class="relative px-3 pt-3 pb-6 sm:px-6">
+  <div class="absolute inset-x-8 top-0 bottom-3 rotate-[2.5deg] rounded-xl border border-hairline bg-card/60 sm:inset-x-12" aria-hidden="true"></div>
+  <div class="relative rounded-xl border border-foreground/12 bg-[color-mix(in_oklab,var(--card)_85%,white_4%)] p-5 shadow-[0_30px_60px_-20px_var(--shade)] sm:p-6">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <p class="eyebrow !text-[10px]">Coverage attestation</p>
+        <p class="mt-2 font-display text-xl font-semibold tracking-tight">Example Tech Pvt Ltd</p>
+        <p class="text-sm text-muted-foreground">External attack surface · Q1 2027</p>
+      </div>
+      <SealCheckIcon size={36} weight="duotone" className="shrink-0 text-primary" />
+    </div>
+
+    <dl class="mt-5 divide-y divide-hairline border-y border-hairline text-sm">
+      {
+        rows.map((r) => (
+          <div class="flex justify-between gap-4 py-2">
+            <dt class="text-muted-foreground">{r.k}</dt>
+            <dd class="text-right font-medium tabular-nums">{r.v}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <div class="mt-4">
+      <div class="flex justify-between text-sm">
+        <span class="text-muted-foreground">Findings by confirmation</span>
+        <span class="font-medium tabular-nums">{total}</span>
+      </div>
+      <div class="mt-2 flex h-2 overflow-hidden rounded-full">
+        {findings.map((f) => <span class={f.cls} style={`width:${(f.n / total) * 100}%`} />)}
+      </div>
+      <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        {
+          findings.map((f) => (
+            <span class="flex items-center gap-1.5">
+              <span class:list={["size-2 rounded-sm", f.cls]} />
+              {f.label} {f.n}
+            </span>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="mt-4 flex flex-wrap gap-1.5">
+      {controls.map((c) => <span class="rounded border border-hairline px-1.5 py-0.5 font-mono text-[10.5px] text-muted-foreground">{c}</span>)}
+    </div>
+
+    <p class="mt-5 border-t border-dashed border-foreground/15 pt-3 font-mono text-[10.5px] break-all text-muted-foreground">
+      signed · sha256:4c1e9a07…b2d3 · engine 1.4.2 · checks 2027.03
+    </p>
+  </div>
+</div>

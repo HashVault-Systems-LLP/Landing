@@ -1,0 +1,257 @@
+---
+import { ArrowRightIcon, CheckIcon, DiscordLogoIcon, QuotesIcon } from "@phosphor-icons/react/dist/ssr";
+import Base from "../layouts/Base.astro";
+import Faq from "../components/Faq.astro";
+import PostCard from "../components/PostCard.astro";
+import SectionHead from "../components/SectionHead.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import AgendaCard from "../components/workshops/AgendaCard.astro";
+import EnquiryForm from "../islands/EnquiryForm";
+import LabDemo from "../islands/LabDemo";
+import TrackExplorer from "../islands/TrackExplorer";
+import { contactEmail, discordUrl } from "../content/site";
+import {
+  contact,
+  faq,
+  hero,
+  lab,
+  method,
+  pipeline,
+  stats,
+  steps,
+  testimonials,
+  workshops,
+} from "../content/workshops";
+import { getPosts } from "../lib/blog";
+import { btnPrimary, btnSecondary } from "../lib/ui";
+
+const posts = (await getPosts()).slice(0, 3);
+---
+
+<Base
+  title="Cybersecurity workshops for colleges and teams | HashVault"
+  description="Practitioner-led, hands-on cybersecurity workshops for engineering colleges and corporate teams in Bangalore: live labs, real attacker scenarios and structured debriefs."
+>
+  <SiteHeader />
+
+  <main>
+    <!-- Hero -->
+    <section class="relative isolate overflow-hidden">
+      <div
+        class="absolute top-0 right-0 -z-10 h-[600px] w-[800px] bg-[radial-gradient(50%_50%_at_60%_40%,color-mix(in_oklch,var(--primary)_16%,transparent),transparent)]"
+        aria-hidden="true"
+      >
+      </div>
+      <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 pt-12 pb-20 sm:px-6 sm:pt-20 sm:pb-28 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
+        <div>
+          <p class="inline-flex items-center gap-2 rounded-full border border-hairline bg-foreground/[0.03] px-3 py-1 text-xs text-muted-foreground sm:text-sm">
+            <span class="pulse-dot size-2 rounded-full bg-success text-success"></span>
+            {hero.badge}
+          </p>
+          <h1 class="mt-6 font-display text-[2.7rem] leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-6xl lg:text-7xl">
+            {hero.title}
+          </h1>
+          <p class="mt-6 max-w-xl text-lg text-pretty text-muted-foreground">{hero.body}</p>
+          <div class="mt-9 flex flex-wrap gap-3">
+            <a href="#book" class:list={[btnPrimary, "group h-12 px-6 text-base"]}>
+              Book a workshop
+              <ArrowRightIcon size={16} weight="bold" className="transition-transform group-hover:translate-x-0.5" />
+            </a>
+            <a href="#tracks" class:list={[btnSecondary, "h-12 px-6 text-base"]}>{hero.secondaryCta}</a>
+          </div>
+        </div>
+        <AgendaCard />
+      </div>
+    </section>
+
+    <!-- Numbers band -->
+    <section class="border-y border-hairline">
+      <dl class="mx-auto grid max-w-7xl grid-cols-2 lg:grid-cols-4">
+        {
+          stats.map((s, i) => (
+            <div
+              class:list={[
+                "flex flex-col gap-2 border-hairline px-5 py-8 sm:px-8 sm:py-10",
+                i % 2 === 1 && "border-l",
+                i >= 2 && "max-lg:border-t lg:border-l",
+              ]}
+            >
+              <dt class="order-2 text-sm text-pretty text-muted-foreground">{s.label}</dt>
+              <dd class="order-1 font-display text-4xl font-semibold tracking-[-0.04em] whitespace-nowrap tabular-nums sm:text-6xl">{s.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <!-- Tracks -->
+    <section id="tracks" class="reveal mx-auto max-w-7xl scroll-mt-20 px-5 py-24 sm:px-6 sm:py-32">
+      <SectionHead
+        index="01"
+        kicker="Workshop catalogue"
+        title="Five tracks, from a first day in security to cloud exploitation"
+        body="Every track runs hands-on, at your institution or office. Pick one and see what it covers."
+      />
+      <TrackExplorer client:visible tracks={workshops} />
+    </section>
+
+    <!-- Inside a session -->
+    <section id="method" class="reveal scroll-mt-20 border-y border-hairline bg-foreground/[0.015]">
+      <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
+        <SectionHead index="02" kicker={method.kicker} title={lab.title} body={lab.body} wide />
+        <div class="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
+          <LabDemo client:visible />
+          <ol class="space-y-3">
+            {
+              method.items.map((m, i) => (
+                <li class="panel flex gap-5 p-5">
+                  <span class="grid size-10 shrink-0 place-items-center rounded-lg border border-primary/30 bg-primary/10 font-mono text-sm text-primary">
+                    0{i + 1}
+                  </span>
+                  <span>
+                    <span class="block font-display text-lg font-semibold tracking-tight">{m.title}</span>
+                    <span class="mt-1 block text-sm text-pretty text-muted-foreground">{m.body}</span>
+                  </span>
+                </li>
+              ))
+            }
+            <li class="px-1 pt-2 text-sm text-muted-foreground">{lab.note}</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Process -->
+    <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
+      <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-16">
+        <div class="lg:sticky lg:top-28 lg:self-start">
+          <SectionHead index="03" kicker="Engagement flow" title="From first call to follow-through" body="Two or three sessions a semester compound what students learn. We'll plan it around your academic calendar." />
+        </div>
+        <ol class="relative space-y-10 pl-12">
+          <span class="absolute top-2 bottom-2 left-[15px] w-px bg-gradient-to-b from-primary/60 via-hairline to-transparent" aria-hidden="true"></span>
+          {
+            steps.map((s, i) => (
+              <li class="relative">
+                <span class="absolute top-0 -left-12 grid size-8 place-items-center rounded-full border border-primary/40 bg-background font-mono text-xs text-primary">
+                  {i + 1}
+                </span>
+                <h3 class="font-display text-2xl font-semibold tracking-tight">{s.title}</h3>
+                <p class="mt-2 max-w-lg text-pretty text-muted-foreground">{s.body}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="reveal border-y border-hairline bg-foreground/[0.015]">
+      <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
+        <SectionHead index="04" kicker="From the field" title="What organisers say" />
+        <div class="grid gap-12 md:grid-cols-2 md:gap-16">
+          {
+            testimonials.map((t) => (
+              <figure>
+                <QuotesIcon size={32} weight="fill" className="text-primary/70" />
+                <blockquote class="mt-5 font-display text-2xl leading-snug tracking-tight text-pretty">{t.body}</blockquote>
+                <figcaption class="mt-6 flex items-center gap-3 border-t border-hairline pt-5">
+                  <span class="grid size-10 place-items-center rounded-full border border-hairline bg-card font-display font-semibold text-primary">
+                    {t.name.charAt(0)}
+                  </span>
+                  <span>
+                    <span class="block font-medium">{t.name}</span>
+                    <span class="block text-sm text-muted-foreground">
+                      {t.role} · {t.organization}
+                    </span>
+                  </span>
+                </figcaption>
+              </figure>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Who runs the sessions: the full story lives on the About page -->
+    <section class="reveal mx-auto max-w-7xl px-5 pt-24 sm:px-6 sm:pt-32">
+      <a href="/about#team" class="panel group flex flex-col gap-6 p-6 transition-colors hover:border-foreground/15 sm:flex-row sm:items-center sm:p-8">
+        <span class="flex -space-x-3">
+          <img src="/team/adithyakarthik.avif" alt="" width="56" height="56" loading="lazy" class="size-14 rounded-full border-2 border-background object-cover object-top" />
+          <img src="/team/abhishek.avif" alt="" width="56" height="56" loading="lazy" class="size-14 rounded-full border-2 border-background object-cover object-top" />
+        </span>
+        <span class="flex-1">
+          <span class="block font-display text-2xl font-semibold tracking-tight">Every session is led by a practitioner</span>
+          <span class="mt-1 block text-muted-foreground">The people who run our workshops also test production systems. Meet the team behind HashVault.</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5 text-sm font-medium text-primary">
+          About us
+          <ArrowRightIcon size={14} weight="bold" className="transition-transform group-hover:translate-x-0.5" />
+        </span>
+      </a>
+    </section>
+
+    <!-- Community -->
+    <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
+      <SectionHead index="05" kicker="Community" title="Keep learning after the workshop">
+        <div slot="action" class="flex shrink-0 gap-2">
+          <a href={discordUrl} target="_blank" rel="noopener noreferrer" class:list={[btnSecondary, "h-10 px-4 text-sm"]}>
+            <DiscordLogoIcon size={16} weight="fill" /> Join the Discord
+          </a>
+          <a href="/community" class:list={[btnSecondary, "h-10 px-4 text-sm"]}>All posts</a>
+        </div>
+      </SectionHead>
+      <div class="grid gap-4 md:grid-cols-3">
+        {posts.map((post) => <PostCard post={post} />)}
+      </div>
+    </section>
+
+    <Faq index="06" title="Everything you need before the briefing" items={faq} group="workshops-faq" />
+
+    <!-- Book -->
+    <section id="book" class="reveal mx-auto max-w-7xl scroll-mt-20 px-3 pb-24 sm:px-6">
+      <div class="panel ticks relative isolate overflow-hidden px-5 py-10 sm:px-10 sm:py-14 lg:px-14">
+        <div
+          class="absolute inset-0 -z-10 bg-[radial-gradient(70%_80%_at_0%_100%,color-mix(in_oklch,var(--primary)_20%,transparent),transparent_70%)]"
+          aria-hidden="true"
+        >
+        </div>
+        <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
+          <div>
+            <p class="eyebrow"><span class="text-muted-foreground">//</span><span class="ml-2">Book a workshop</span></p>
+            <h2 class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{pipeline.title}</h2>
+            <p class="mt-5 text-lg text-pretty text-muted-foreground">{pipeline.body}</p>
+            <ul class="mt-8 space-y-3">
+              {
+                pipeline.perks.map((p) => (
+                  <li class="flex gap-3">
+                    <CheckIcon size={18} weight="bold" className="mt-0.5 shrink-0 text-primary" />
+                    {p.full}
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div class="rounded-xl border border-hairline bg-background/70 p-5 backdrop-blur sm:p-7">
+            <p class="mb-6 text-sm text-pretty text-muted-foreground">{contact.body}</p>
+            <EnquiryForm
+              client:visible
+              kind="workshops"
+              email={contactEmail}
+              orgLabel="Institution or team"
+              orgPlaceholder="College, department or team"
+              topicLabel="Workshop track"
+              topics={workshops.map((w) => w.name)}
+              messageLabel="Tell us about your batch"
+              messagePlaceholder="Batch size, department, preferred dates, and one day or multi-day."
+              submitLabel="Request a free consultation"
+              successBody="Expect a scoped proposal within 24 hours. We've sent a confirmation to the email you gave us."
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</Base>

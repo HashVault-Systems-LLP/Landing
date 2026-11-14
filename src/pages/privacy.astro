@@ -1,0 +1,128 @@
+---
+import Base from "../layouts/Base.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import { company, contactEmail } from "../content/site";
+
+const effectiveDate = "11 November 2026";
+const mail = `<a href="mailto:${contactEmail}">${contactEmail}</a>`;
+
+// Each section is a heading plus paragraphs and/or a list. HTML is limited to links.
+const sections: { title: string; body: string[]; list?: string[]; after?: string[] }[] = [
+  {
+    title: "Who we are",
+    body: [
+      `${company.legalName} (“HashVault”, “we”, “our”) is a practitioner-led cybersecurity training provider based in Bangalore, Karnataka, India. We deliver hands-on workshops and lab programmes for engineering colleges and corporate teams. You can contact us at ${mail}.`,
+    ],
+  },
+  {
+    title: "What information we collect",
+    body: [
+      "We collect information only when you voluntarily provide it, specifically when you fill out the contact form on our website. This may include:",
+    ],
+    list: [
+      "Your name",
+      "Your email address",
+      "Your institution or team name",
+      "Your phone or WhatsApp number, if you choose to give it",
+      "The workshop track you're interested in, if you choose one",
+      "The content of any message you send us",
+    ],
+    after: [
+      "We do not collect payment information, government-issued IDs or any sensitive personal data through this website.",
+    ],
+  },
+  {
+    title: "How we use your information",
+    body: ["We use the information you submit to:"],
+    list: [
+      "Respond to your inquiry and send you a scoped proposal",
+      "Send you a confirmation email acknowledging receipt of your message",
+      "Follow up on our correspondence regarding your training programme",
+    ],
+    after: ["We do not use your information for advertising, automated profiling or unsolicited marketing."],
+  },
+  {
+    title: "How we store and protect your data",
+    body: [
+      "Form submissions are transmitted via Resend, an email delivery service, and stored in our team inbox. We do not maintain a separate database of contact submissions. Email communications are stored according to standard email provider security practices.",
+      "We take reasonable precautions to protect information you send us, but no method of transmission over the internet is completely secure. If you have concerns, you may contact us directly by email.",
+    ],
+  },
+  {
+    title: "Sharing your information",
+    body: [
+      "We do not sell, trade or rent your personal information to third parties. We may share information with service providers who help us operate our website and deliver our services (for example, our email delivery provider), under confidentiality obligations. We will disclose information if required to do so by law.",
+    ],
+  },
+  {
+    title: "Cookies and analytics",
+    body: [
+      'Our website may use PostHog, a product analytics tool, to understand how visitors use the site. It may set cookies or use similar technologies. You can opt out by enabling your browser\'s "Do Not Track" setting or by blocking cookies for this site.',
+      "We do not use cookies for advertising or cross-site tracking.",
+    ],
+  },
+  {
+    title: "Your rights",
+    body: [
+      `You may request access to, correction of or deletion of the personal information you have provided to us by emailing ${mail}. We will respond within a reasonable timeframe.`,
+    ],
+  },
+  {
+    title: "Children's privacy",
+    body: [
+      "Our services are directed at educational institutions and professional teams. We do not knowingly collect personal information from individuals under the age of 18 without the involvement of a faculty member or institutional contact.",
+    ],
+  },
+  {
+    title: "Changes to this policy",
+    body: [
+      "We may update this privacy policy from time to time. The effective date at the top of this page reflects the most recent update. Continued use of our website after changes constitutes acceptance of the updated policy.",
+    ],
+  },
+  {
+    title: "Contact",
+    body: [
+      `For any questions, requests or concerns about this privacy policy or how we handle your information, contact us at:<br />${company.legalName}<br />${company.location}<br />${mail}`,
+    ],
+  },
+];
+---
+
+<Base
+  title="Privacy Policy | HashVault Systems LLP"
+  description="How HashVault Systems LLP collects, uses and protects information submitted through our website."
+>
+  <SiteHeader />
+  <main class="mx-auto max-w-3xl px-6 pt-12 pb-24 sm:pt-20">
+    <p class="mb-3 text-sm font-medium text-primary">Legal</p>
+    <h1 class="font-display text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">Privacy policy</h1>
+    <p class="mt-4 text-sm text-muted-foreground">Effective date: {effectiveDate}</p>
+
+    <div class="prose-post mt-12 !text-base">
+      {
+        sections.map((s, i) => (
+          <section>
+            <h2 class="font-display !mt-10 !text-xl">
+              {i + 1}. {s.title}
+            </h2>
+            {s.body.map((p) => (
+              <p set:html={p} />
+            ))}
+            {s.list ? (
+              <ul>
+                {s.list.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            ) : null}
+            {s.after?.map((p) => (
+              <p set:html={p} />
+            ))}
+          </section>
+        ))
+      }
+    </div>
+  </main>
+  <SiteFooter />
+</Base>

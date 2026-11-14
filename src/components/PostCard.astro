@@ -1,0 +1,30 @@
+---
+import { coverOf, excerptOf, formatDate, type Post } from "../lib/blog";
+
+interface Props {
+  post: Post;
+  excerpt?: boolean;
+}
+const { post, excerpt = false } = Astro.props;
+const cover = coverOf(post);
+---
+
+<a href={`/blog/${post.id}`} class="group flex flex-col overflow-hidden rounded-xl bg-card border border-hairline transition-colors hover:border-foreground/15">
+  {
+    cover ? (
+      <img src={cover} alt="" width="640" height="320" loading="lazy" decoding="async" class="aspect-[2/1] w-full object-cover" />
+    ) : (
+      <span class="grid aspect-[2/1] place-items-center bg-gradient-to-br from-primary/20 to-transparent">
+        <img src="/logo-256.png" alt="" width="64" height="64" class="size-16 object-contain opacity-80" />
+      </span>
+    )
+  }
+  <span class="flex flex-1 flex-col p-5">
+    <span class="text-xs text-muted-foreground">
+      {formatDate(post.data.date)}
+      {post.data.readTime ? ` · ${post.data.readTime}` : ""}
+    </span>
+    <span class="mt-2 font-semibold tracking-tight text-pretty transition-colors group-hover:text-primary">{post.data.title}</span>
+    {excerpt ? <span class="mt-2 line-clamp-3 text-sm text-pretty text-muted-foreground">{excerptOf(post)}</span> : null}
+  </span>
+</a>

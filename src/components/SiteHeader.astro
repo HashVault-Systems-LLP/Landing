@@ -1,0 +1,95 @@
+---
+// Floating header: flat and full-width over the hero, condenses into a frosted pill once the
+// page scrolls (data-scrolled, set in Base.astro). The button follows the page.
+import { ArrowRightIcon, MoonIcon, SunIcon } from "@phosphor-icons/react/dist/ssr";
+import Logo from "./Logo.astro";
+import { pages } from "../content/site";
+import { btnPrimary } from "../lib/ui";
+
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const current = pages.find((p) => p.href === path) ?? pages[0];
+---
+
+<header class="group/nav sticky top-0 z-30 px-3 pt-3" data-nav>
+  <div
+    class="relative mx-auto flex h-14 max-w-7xl items-center gap-2 rounded-2xl border border-transparent pr-2 pl-4 transition-[max-width,background-color,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-scrolled/nav:max-w-[54rem] group-data-scrolled/nav:border-hairline group-data-scrolled/nav:bg-card/75 group-data-scrolled/nav:shadow-[0_12px_32px_-12px_var(--shade)] group-data-scrolled/nav:backdrop-blur-xl"
+  >
+    <a href="/" class="mr-2 flex shrink-0 items-center gap-2.5 font-display text-lg font-semibold tracking-tight">
+      <Logo class="size-7" />
+      HashVault
+    </a>
+
+    <nav class="mx-auto hidden items-center gap-0.5 md:flex" aria-label="Primary">
+      {
+        pages.map((p) => (
+          <a
+            href={p.href}
+            aria-current={p.href === path ? "page" : undefined}
+            class="rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground aria-[current=page]:bg-foreground/[0.07] aria-[current=page]:text-foreground"
+          >
+            {p.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="ml-auto flex items-center gap-1 md:ml-0">
+      <button
+        type="button"
+        class="hidden size-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground sm:grid"
+        aria-label="Switch colour theme"
+        title="Switch colour theme"
+        data-theme-toggle
+      >
+        <SunIcon size={18} className="theme-sun" />
+        <MoonIcon size={18} className="theme-moon" />
+      </button>
+      <a href={current.cta.href} class:list={[btnPrimary, "group h-9 px-3.5 text-sm whitespace-nowrap"]}>
+        {current.cta.label}
+        <ArrowRightIcon size={14} weight="bold" className="hidden transition-transform group-hover:translate-x-0.5 sm:block" />
+      </a>
+      <button
+        type="button"
+        class="grid size-9 place-items-center rounded-lg text-foreground hover:bg-foreground/[0.06] md:hidden"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-menu-toggle
+      >
+        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path class="menu-line menu-line-top" d="M5 8h14"></path>
+          <path class="menu-line menu-line-bottom" d="M5 16h14"></path>
+        </svg>
+      </button>
+    </div>
+
+    <nav
+      id="mobile-menu"
+      class="absolute inset-x-0 top-[calc(100%+0.5rem)] hidden rounded-2xl border border-hairline bg-card p-2 shadow-2xl md:hidden"
+      aria-label="Mobile"
+    >
+      {
+        pages.map((p) => (
+          <a
+            href={p.href}
+            aria-current={p.href === path ? "page" : undefined}
+            class="flex items-center justify-between rounded-xl px-3 py-3 text-base font-medium hover:bg-foreground/[0.05] aria-[current=page]:text-primary"
+          >
+            {p.label}
+            <ArrowRightIcon size={16} className="text-muted-foreground" />
+          </a>
+        ))
+      }
+      <button
+        type="button"
+        class="mt-1 flex w-full items-center justify-between rounded-xl border-t border-hairline px-3 py-3 text-base font-medium hover:bg-foreground/[0.05]"
+        data-theme-toggle
+      >
+        <span class="theme-sun">Light mode</span>
+        <span class="theme-moon">Dark mode</span>
+        <SunIcon size={18} className="theme-sun text-muted-foreground" />
+        <MoonIcon size={18} className="theme-moon text-muted-foreground" />
+      </button>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,177 @@
+---
+import GridBackdrop from "../components/GridBackdrop.astro";
+import PostHog from "../components/posthog.astro";
+import "../styles/global.css";
+import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+import groteskLatin from "@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url";
+import { company, contactEmail } from "../content/site";
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  /** Absolute URL when the page's original lives elsewhere (blog posts first published on Medium). */
+  canonical?: string;
+  image?: string;
+  type?: "website" | "article";
+}
+
+const { title, description, noindex = false, canonical: canonicalOverride, image, type = "website" } = Astro.props;
+const canonical = canonicalOverride ?? new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = image ?? new URL("/og.png", Astro.site).href;
+
+// Organisation markup for search results. Facts only: no ratings or prices.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  name: company.legalName,
+  description:
+    "Attack surface management, penetration testing and hands-on cybersecurity training, from Bangalore.",
+  url: company.url,
+  email: contactEmail,
+  logo: new URL("/logo-256.png", Astro.site).href,
+  address: { "@type": "PostalAddress", addressLocality: "Bangalore", addressRegion: "Karnataka", addressCountry: "IN" },
+  areaServed: { "@type": "State", name: "Karnataka" },
+  knowsAbout: [
+    "Cybersecurity Training",
+    "Ethical Hacking Workshops",
+    "Web Application Security",
+    "Cloud Security",
+    "Capture The Flag (CTF)",
+  ],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href={groteskLatin} as="font" type="font/woff2" crossorigin="anonymous" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/favicon-96x96.png" sizes="96x96" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="robots" content={noindex ? "noindex" : "index, follow"} />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={company.legalName} />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="theme-color" content="#0d0a12" />
+    <script is:inline>
+      // Theme before first paint: a saved choice wins, otherwise light.
+      (() => {
+        let t;
+        try {
+          t = localStorage.getItem("theme");
+        } catch {}
+        if (t !== "light" && t !== "dark") t = "light";
+        document.documentElement.dataset.theme = t;
+        document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t === "light" ? "#fbfafd" : "#0d0a12");
+      })();
+    </script>
+    <PostHog />
+    <script is:inline>if ("IntersectionObserver" in window) document.documentElement.setAttribute("data-reveal-enabled", "");</script>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body class="min-h-dvh">
+    <GridBackdrop />
+    <slot />
+    <script>
+      // Reveal sections once as they enter the viewport.
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.setAttribute("data-shown", "");
+            observer.unobserve(entry.target);
+          }
+        },
+        { rootMargin: "0px 0px -10% 0px" },
+      );
+      for (const el of document.querySelectorAll(".reveal")) observer.observe(el);
+
+      // Mobile menu: toggle the panel, and close it when a link is followed.
+      const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+      const menu = document.getElementById("mobile-menu");
+      if (toggle && menu) {
+        const setOpen = (open: boolean) => {
+          menu.classList.toggle("hidden", !open);
+          toggle.setAttribute("aria-expanded", String(open));
+          toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+        };
+        toggle.addEventListener("click", () => setOpen(menu.classList.contains("hidden")));
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            const wasOpen = !menu.classList.contains("hidden");
+            setOpen(false);
+            if (wasOpen) toggle.focus();
+          }
+        });
+        menu.addEventListener("click", (e) => {
+          if (e.target instanceof HTMLAnchorElement) setOpen(false);
+        });
+      }
+
+      // Header: gains a backdrop once the page scrolls.
+      const header = document.querySelector("[data-nav]");
+      if (header) {
+        const onScroll = () => header.toggleAttribute("data-scrolled", window.scrollY > 8);
+        onScroll();
+        window.addEventListener("scroll", onScroll, { passive: true });
+      }
+
+      // Scrollspy: any link with data-spy="<section id>" is marked current while its section
+      // crosses a thin band in the middle of the viewport.
+      const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-spy]")];
+      if (links.length) {
+        const spy = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              for (const link of links) link.setAttribute("aria-current", String(link.dataset.spy === entry.target.id));
+            }
+          },
+          { rootMargin: "-45% 0px -54% 0px" },
+        );
+        for (const link of links) {
+          const section = document.getElementById(link.dataset.spy ?? "");
+          if (section) spy.observe(section);
+        }
+      }
+
+      // Theme switch in the header. The choice is remembered; the swap crossfades where supported.
+      for (const button of document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]")) {
+        button.addEventListener("click", () => {
+          const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+          const apply = () => {
+            document.documentElement.dataset.theme = next;
+            document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "light" ? "#fbfafd" : "#0d0a12");
+          };
+          try {
+            localStorage.setItem("theme", next);
+          } catch {}
+          if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(apply);
+          else apply();
+        });
+      }
+
+      // Pause decorative CSS loops while they are off screen.
+      const motion = new IntersectionObserver((entries) => {
+        for (const entry of entries) entry.target.toggleAttribute("data-playing", entry.isIntersecting);
+      });
+      for (const el of document.querySelectorAll("[data-motion]")) motion.observe(el);
+    </script>
+  </body>
+</html>

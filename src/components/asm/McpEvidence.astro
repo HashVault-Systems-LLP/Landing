@@ -1,0 +1,64 @@
+---
+// AI pack: what an exposed MCP server looks like in a finding. Only initialize and
+// tools/list are ever sent; tools are classified by capability. Illustrative.
+const exchange = [
+  { dir: "→", text: 'POST /mcp  {"method":"initialize"}', cls: "text-foreground" },
+  { dir: "←", text: "200 · server: internal-ops-agent 0.9 · auth: none", cls: "text-warning" },
+  { dir: "→", text: 'POST /mcp  {"method":"tools/list"}', cls: "text-foreground" },
+  { dir: "←", text: "200 · 6 tools", cls: "text-muted-foreground" },
+];
+const tools = [
+  { name: "run_shell", cap: "exec", risk: "critical" },
+  { name: "write_file", cap: "file write", risk: "critical" },
+  { name: "issue_refund", cap: "payments", risk: "critical" },
+  { name: "query_db", cap: "db write", risk: "review" },
+  { name: "fetch_url", cap: "outbound fetch", risk: "review" },
+  { name: "get_weather", cap: "read-only", risk: "ok" },
+] as const;
+const riskClass = {
+  critical: "border-destructive/40 bg-destructive/10 text-destructive",
+  review: "border-warning/40 bg-warning/10 text-warning",
+  ok: "border-hairline text-muted-foreground",
+} as const;
+---
+
+<div class="panel overflow-hidden">
+  <div class="flex items-center gap-2 border-b border-hairline px-4 py-2.5 font-mono text-xs text-muted-foreground">
+    <span class="size-2 rounded-full bg-destructive"></span>
+    https://ops.example.in/mcp
+    <span class="ml-auto">chain C2</span>
+  </div>
+  <div class="space-y-1 bg-sink px-4 py-3 font-mono text-[12px] leading-relaxed">
+    {
+      exchange.map((l) => (
+        <p class="break-all">
+          <span class="mr-2 text-primary">{l.dir}</span>
+          <span class={l.cls}>{l.text}</span>
+        </p>
+      ))
+    }
+  </div>
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="border-y border-hairline text-left text-xs text-muted-foreground">
+        <th class="px-4 py-2 font-medium">Tool</th>
+        <th class="px-4 py-2 font-medium">Capability</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-hairline">
+      {
+        tools.map((t) => (
+          <tr>
+            <td class="px-4 py-2 font-mono text-[12.5px]">{t.name}</td>
+            <td class="px-4 py-2">
+              <span class:list={["rounded border px-1.5 py-0.5 font-mono text-[10.5px]", riskClass[t.risk]]}>{t.cap}</span>
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <p class="border-t border-hairline bg-destructive/[0.06] px-4 py-3 text-[13px] text-destructive">
+    Unauthenticated MCP server exposes shell execution and payments to the internet.
+  </p>
+</div>

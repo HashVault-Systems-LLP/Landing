@@ -1,0 +1,71 @@
+---
+// Interfaces: an A2QL query over assets and findings, with results and a saved alert.
+// Illustrative; the query language is planned for the second release.
+import { BellRingingIcon, MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr";
+
+const tokens = [
+  { t: "service.product", c: "text-info" },
+  { t: ':"FortiOS"', c: "text-warning" },
+  { t: " and ", c: "text-muted-foreground" },
+  { t: "port", c: "text-info" },
+  { t: ":443", c: "text-warning" },
+  { t: " and ", c: "text-muted-foreground" },
+  { t: "finding.kev", c: "text-info" },
+  { t: ":true", c: "text-warning" },
+];
+const rows = [
+  { host: "vpn.example.in", ip: "203.0.113.24", version: "7.2.4", seen: "2 h ago", level: "verified-safe" },
+  { host: "vpn-dr.example.in", ip: "203.0.113.25", version: "7.2.4", seen: "2 h ago", level: "verified-safe" },
+  { host: "branch-gw.example.in", ip: "198.51.100.71", version: "7.0.12", seen: "6 h ago", level: "inferred" },
+];
+---
+
+<div class="panel overflow-hidden">
+  <div class="flex items-center gap-3 border-b border-hairline px-4 py-3">
+    <MagnifyingGlassIcon size={16} className="shrink-0 text-muted-foreground" />
+    <p class="min-w-0 flex-1 truncate font-mono text-[13px]">
+      {tokens.map((k) => <span class={k.c}>{k.t}</span>)}
+      <span class="ml-0.5 inline-block h-4 w-px translate-y-0.5 animate-pulse bg-foreground"></span>
+    </p>
+    <span class="hidden shrink-0 rounded border border-hairline px-1.5 font-mono text-[10px] text-muted-foreground sm:block">A2QL</span>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full min-w-[520px] text-sm">
+      <thead>
+        <tr class="text-left text-xs text-muted-foreground">
+          <th class="px-4 py-2 font-medium">Host</th>
+          <th class="px-4 py-2 font-medium">Address</th>
+          <th class="px-4 py-2 font-medium">Version</th>
+          <th class="px-4 py-2 font-medium">Last verified</th>
+          <th class="px-4 py-2 font-medium">Confirmation</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-hairline border-t border-hairline">
+        {
+          rows.map((r) => (
+            <tr>
+              <td class="px-4 py-2.5 font-mono text-[12.5px]">{r.host}</td>
+              <td class="px-4 py-2.5 font-mono text-[12.5px] text-muted-foreground">{r.ip}</td>
+              <td class="px-4 py-2.5 tabular-nums">{r.version}</td>
+              <td class="px-4 py-2.5 text-muted-foreground">{r.seen}</td>
+              <td class="px-4 py-2.5">
+                <span
+                  class:list={[
+                    "rounded border px-1.5 py-0.5 font-mono text-[10.5px]",
+                    r.level === "inferred" ? "border-hairline text-muted-foreground" : "border-warning/40 bg-warning/10 text-warning",
+                  ]}
+                >
+                  {r.level}
+                </span>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="flex items-center gap-2 border-t border-hairline bg-primary/[0.06] px-4 py-2.5 text-[13px]">
+    <BellRingingIcon size={15} className="text-primary" />
+    Saved as an alert · runs after every sweep · Slack, Jira, webhook
+  </div>
+</div>

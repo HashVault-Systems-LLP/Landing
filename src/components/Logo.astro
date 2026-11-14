@@ -1,0 +1,10 @@
+---
+// The hooded-# mark. Full colour on a transparent background; on the light theme it is
+// darkened so the pale lavender # keeps its contrast.
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<img src="/logo-256.png" alt="" width="256" height="256" decoding="async" class:list={["object-contain light:brightness-[0.6] light:saturate-[1.8]", className]} />
