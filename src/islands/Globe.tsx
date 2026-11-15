@@ -38,8 +38,8 @@ type Server = {
   severity: "critical" | "review";
 };
 
-// Colours per site theme. Dark: a night globe with lavender land. Light: a paper-white
-// globe with ink-dot land. The halo is kept faint on both so it doesn't pull focus.
+// Colours per site theme. Dark: a night globe with lavender land. Light: a pale lavender
+// globe with brand-violet land. The halo is kept faint on both so it doesn't pull focus.
 const PALETTES = {
   dark: {
     sphere: "#140f1e",
@@ -51,11 +51,11 @@ const PALETTES = {
     review: "#ffc04d",
   },
   light: {
-    sphere: "#f6f5f9",
-    glow: "#9a90b8",
-    halo: 0.22,
-    land: "#2f2a3d",
-    scanner: "#6d3fd6",
+    sphere: "#efeafc",
+    glow: "#a58cf0",
+    halo: 0.16,
+    land: "#6d3fd6",
+    scanner: "#2e1a6b",
     critical: "#e11d48",
     review: "#d97706",
   },

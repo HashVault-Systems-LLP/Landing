@@ -29,25 +29,28 @@
 
 /* Light theme: the same violet family on a near-white ground. The primary deepens so it
    keeps contrast as text and as a button fill. */
+/* Light theme: ink on paper. Near-neutral greys carry the structure (solid white cards
+   with a border and a soft shadow); violet is kept for the accent only, deepened so it
+   holds contrast as text and as a button fill. */
 :root[data-theme="light"] {
   color-scheme: light;
-  --background: oklch(0.985 0.005 300);
-  --foreground: oklch(0.21 0.03 295);
+  --background: oklch(0.982 0.003 290);
+  --foreground: oklch(0.18 0.02 290);
   --card: oklch(1 0 0);
-  --muted: oklch(0.955 0.01 300);
-  --muted-foreground: oklch(0.47 0.03 295);
-  --border: oklch(0.89 0.014 300);
-  --primary: oklch(0.52 0.2 295);
-  --primary-foreground: oklch(0.99 0.005 300);
-  --destructive: oklch(0.57 0.21 25);
-  --success: oklch(0.55 0.14 155);
-  --warning: oklch(0.66 0.15 70);
-  --info: oklch(0.53 0.13 240);
-  --hairline: rgb(40 20 80 / 0.1);
-  --sink: rgb(40 20 80 / 0.035);
-  --shade: rgb(60 30 110 / 0.2);
-  --grid-line: rgb(40 20 80 / 0.035);
-  --grid-cell: 110 80 190;
+  --muted: oklch(0.955 0.005 290);
+  --muted-foreground: oklch(0.45 0.018 290);
+  --border: oklch(0.89 0.008 290);
+  --primary: oklch(0.5 0.21 293);
+  --primary-foreground: oklch(0.99 0.003 290);
+  --destructive: oklch(0.55 0.21 25);
+  --success: oklch(0.52 0.14 155);
+  --warning: oklch(0.62 0.15 65);
+  --info: oklch(0.5 0.13 240);
+  --hairline: rgb(24 20 40 / 0.11);
+  --sink: rgb(24 20 40 / 0.03);
+  --shade: rgb(24 20 40 / 0.14);
+  --grid-line: rgb(24 20 40 / 0.04);
+  --grid-cell: 100 80 170;
 }
 
 @custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
@@ -100,6 +103,9 @@ body {
   text-transform: uppercase;
   color: var(--primary);
 }
+[data-theme="light"] .eyebrow {
+  font-weight: 500;
+}
 
 /* The v2 surface: a hairline box with a faint top highlight. */
 .panel {
@@ -108,6 +114,14 @@ body {
     linear-gradient(to bottom, rgb(255 255 255 / 0.025), transparent 40%),
     color-mix(in oklab, var(--card) 70%, transparent);
   border-radius: 0.875rem;
+}
+/* On paper a translucent box disappears, so panels go solid with a soft lift. */
+[data-theme="light"] .panel {
+  border-color: var(--border);
+  background: var(--card);
+  box-shadow:
+    0 1px 2px rgb(24 20 40 / 0.04),
+    0 8px 24px -12px rgb(24 20 40 / 0.1);
 }
 
 /* Four corner ticks, drawn with gradients, for panels that frame something important. */
@@ -130,6 +144,10 @@ body {
     linear-gradient(var(--t), var(--t)) bottom left / 1px 14px no-repeat,
     linear-gradient(var(--t), var(--t)) bottom right / 14px 1px no-repeat,
     linear-gradient(var(--t), var(--t)) bottom right / 1px 14px no-repeat;
+}
+/* Corner ticks read as stray marks against a light border; the shadow frames it instead. */
+[data-theme="light"] .ticks::before {
+  display: none;
 }
 
 /* Outlined display numerals. */
