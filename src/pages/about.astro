@@ -130,24 +130,35 @@ const whois = [
     <!-- Team -->
     <section id="team" class="reveal mx-auto max-w-7xl scroll-mt-20 px-5 pb-24 sm:px-6 sm:pb-32">
       <SectionHead index="03" kicker={team.kicker} title={team.title} wide />
-      <div class="grid gap-4 md:grid-cols-2">
+      <div class="grid gap-8 md:grid-cols-2 md:gap-6">
         {
           team.founders.map((f) => (
-            <figure class="group relative aspect-[4/5] overflow-hidden rounded-xl border border-hairline sm:aspect-square">
-              <img
-                src={f.photo}
-                alt={f.name}
-                width="800"
-                height="1000"
-                loading="lazy"
-                decoding="async"
-                class="absolute inset-0 size-full object-cover object-top grayscale-[35%] transition-[filter,scale] duration-700 group-hover:scale-[1.02] group-hover:grayscale-0"
-              />
-              <span class="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" aria-hidden="true" />
-              <figcaption class="absolute inset-x-0 bottom-0 p-6 sm:p-8">
-                <p class="font-mono text-xs text-primary">{f.role}</p>
-                <p class="mt-1 font-display text-3xl font-semibold tracking-tight">{f.name}</p>
-                <p class="mt-2 max-w-md text-pretty text-muted-foreground">{f.bio}</p>
+            <figure class="group/card">
+              <div class="relative aspect-[4/5] overflow-hidden rounded-xl border border-hairline sm:aspect-square">
+                <img
+                  src={f.photo}
+                  alt={f.name}
+                  width="1000"
+                  height="1250"
+                  loading="lazy"
+                  decoding="async"
+                  class="absolute inset-0 size-full object-cover object-top grayscale-[35%] transition-[filter,scale] duration-700 group-hover/card:scale-[1.02] group-hover/card:grayscale-0"
+                />
+              </div>
+              <figcaption>
+                <details class="faq-item group mt-3 border-b border-hairline">
+                  <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-4 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+                    <span>
+                      <span class="block font-mono text-xs text-primary">{f.role}</span>
+                      <span class="mt-1 block font-display text-2xl font-semibold tracking-tight sm:text-3xl">{f.name}</span>
+                    </span>
+                    <span class="relative grid size-8 shrink-0 place-items-center rounded-md border border-hairline text-muted-foreground transition-colors group-open:border-primary/40 group-open:text-primary" aria-hidden="true">
+                      <span class="absolute h-px w-3 bg-current" />
+                      <span class="faq-icon-v absolute h-3 w-px bg-current" />
+                    </span>
+                  </summary>
+                  <p class="max-w-md pb-5 text-pretty text-muted-foreground">{f.bio}</p>
+                </details>
               </figcaption>
             </figure>
           ))
