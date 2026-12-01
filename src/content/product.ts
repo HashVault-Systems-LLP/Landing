@@ -2,11 +2,11 @@
 // development, so features are described as what we're building, with honest status.
 
 export const hero = {
-  badge: "Early access · design-partner pilots from mid-2027",
-  title: "Validated external exposure, with proof your auditor accepts",
-  body: "HashVault ASM finds everything your organisation exposes to the internet, safely proves which exposures are actually exploitable, and turns the results into evidence an auditor can sample.",
-  primaryCta: "Show interest",
-  secondaryCta: "See how it works",
+  badge: "Coming soon · design-partner pilots from mid-2027",
+  title: "Attack surface management that proves what it finds",
+  body: "We're building HashVault ASM to map everything your organisation exposes to the internet, find the exposures that matter, safely prove which ones are exploitable, and turn the results into evidence an auditor can sample.",
+  primaryCta: "Get early access",
+  secondaryCta: "See how it will work",
   facts: [
     "All 65,535 TCP ports",
     "IPv4 and IPv6",
@@ -121,23 +121,35 @@ export const problem = {
   ],
 } as const;
 
-// The spine: observe → prove → attest.
+// The flow: EASM → find → prove → audit.
 export const spine = [
   {
-    id: "observe",
+    id: "easm",
     step: "01",
-    title: "Observe",
-    lead: "Provable visibility",
-    body: "Start from a legal name and root domains. We expand through certificate transparency, DNS, RDAP and BGP, explain why each asset is yours, then sweep every confirmed range across all ports and record exactly what was probed.",
+    title: "EASM",
+    lead: "Map everything you expose",
+    body: "Start from a legal name and root domains. We expand through certificate transparency, DNS, RDAP and BGP, and show you why each asset is yours before anything active runs.",
     points: [
       "Attribution with provenance for every asset",
       "Append-only observations with last-verified times",
+      "You confirm the scope; nothing active runs before that",
+    ],
+  },
+  {
+    id: "find",
+    step: "02",
+    title: "Find",
+    lead: "Spot the exposures that matter",
+    body: "Every confirmed range is swept across all ports, and every service fingerprinted, with edge devices and AI infrastructure first. A coverage ledger records exactly what was probed, and when.",
+    points: [
+      "All 65,535 TCP ports, IPv4 and IPv6",
+      "Fingerprints for VPNs, firewalls, model servers and MCP endpoints",
       "A coverage ledger: targets × ports × hostnames, gaps flagged",
     ],
   },
   {
     id: "prove",
-    step: "02",
+    step: "03",
     title: "Prove",
     lead: "Validated exposure",
     body: "Deterministic, safety-classed chain checks confirm which exposures are actually exploitable, without ever causing damage. Every finding carries a confirmation level and an evidence pack.",
@@ -148,9 +160,9 @@ export const spine = [
     ],
   },
   {
-    id: "attest",
-    step: "03",
-    title: "Attest",
+    id: "audit",
+    step: "04",
+    title: "Audit",
     lead: "Evidence your auditor accepts",
     body: "Turn a period of observations, findings and closures into a coverage attestation: a PDF and signed JSON that maps to the controls your auditors check.",
     points: [
@@ -392,7 +404,7 @@ export const earlyAccess = {
   body: "We're looking for a small number of design partners: startups heading into an audit, MSSPs and auditors. Tell us a little about you and we'll be in touch as pilot slots open.",
   perks: [
     "Pilot access from mid-2027",
-    "A direct line to the founders building it",
+    "A direct line to the team building it",
     "A say in which chains we build first",
     "Preferential terms as a design partner",
   ],

@@ -1,72 +1,123 @@
-// Site-wide facts: company, navigation and footer. Page copy lives in product.ts,
-// services.ts and workshops.ts.
+// Site-wide facts: company, navigation and footer. Page copy lives in home.ts, product.ts,
+// services.ts, industries.ts, workshops.ts and about.ts.
+import { industries } from "./industries";
+import { services } from "./services";
 
-export const contactEmail = "contact@hashvaultsystems.com";
+export const contactEmail = "hello@hashvaultsystems.com";
 export const discordUrl = "https://discord.gg/vzkckMfD9B";
 
 export const company = {
   name: "HashVault",
   legalName: "HashVault Systems LLP",
-  location: "Bangalore, Karnataka, India",
+  location: "Bengaluru, Karnataka, India",
   url: "https://hashvaultsystems.com",
 } as const;
 
 export const productName = "HashVault ASM";
+export const productHref = "/products/asm";
 
-// The main pages. `cta` is the header button on that page.
+// Header button on the home page and on any page without its own.
+export const defaultCta = {
+  label: "Request a quote",
+  href: "/#contact",
+} as const;
+
+// The main pages. `match` lists the path prefixes that belong to the page (nav highlight
+// and header button); `cta` is the header button there.
 export const pages = [
-  {
-    label: "Products",
-    href: "/",
-    cta: { label: "Get early access", href: "/#early-access" },
-  },
   {
     label: "Services",
     href: "/services",
-    cta: { label: "Request a scope", href: "/services#scope" },
+    match: ["/services", "/industries"],
+    cta: { label: "Request a quote", href: "/services#scope" },
   },
   {
-    label: "Workshops",
+    label: "Platform",
+    href: productHref,
+    match: ["/products"],
+    cta: { label: "Get early access", href: `${productHref}#early-access` },
+  },
+  {
+    label: "Resources",
+    href: "/resources",
+    match: ["/resources"],
+    cta: { label: "Request a quote", href: "/services#scope" },
+  },
+  {
+    label: "Training & workshops",
     href: "/workshops",
+    match: ["/workshops"],
     cta: { label: "Book a workshop", href: "/workshops#book" },
   },
   {
-    label: "About",
+    label: "About us",
     href: "/about",
+    match: ["/about"],
     cta: { label: "Get in touch", href: "/about#contact" },
   },
 ] as const;
 
+// The Company menu in the header.
+export const companyMenu = {
+  label: "Company",
+  match: ["/about", "/community", "/blog"],
+  links: [
+    { label: "About us", href: "/about", body: "Who we are and who leads the work" },
+    { label: "Community & blog", href: "/community", body: "Research and field notes" },
+  ],
+} as const;
+
+// The Services menu: every service and industry page.
+export const servicesMenu = {
+  services: services.map((s) => ({
+    slug: s.slug,
+    label: s.name,
+    href: `/services/${s.slug}`,
+  })),
+  industries: industries.map((i) => ({
+    slug: i.slug,
+    label: i.name,
+    href: `/industries/${i.slug}`,
+  })),
+} as const;
+
 export const footer = {
   tagline:
-    "Attack surface management, security testing and hands-on training, from Bangalore.",
+    "Penetration testing and AI security, with every finding verified by hand. From Bengaluru.",
   columns: [
-    {
-      title: "Product",
-      links: [
-        { label: productName, href: "/" },
-        { label: "How it works", href: "/#how-it-works" },
-        { label: "Safety model", href: "/#safety" },
-        { label: "Early access", href: "/#early-access" },
-      ],
-    },
     {
       title: "Services",
       links: [
-        { label: "Web app VAPT", href: "/services#web" },
-        { label: "API VAPT", href: "/services#api" },
-        { label: "Network VAPT", href: "/services#network" },
-        { label: "Cloud posture (CSPM)", href: "/services#cloud" },
-        { label: "Mobile app VAPT", href: "/services#mobile" },
-        { label: "AI, LLM & MCP VAPT", href: "/services#ai" },
+        ...services.map((s) => ({
+          label: s.name,
+          href: `/services/${s.slug}`,
+        })),
+        { label: "All services", href: "/services" },
+      ],
+    },
+    {
+      title: "Industries",
+      links: industries.map((i) => ({
+        label: i.name,
+        href: `/industries/${i.slug}`,
+      })),
+    },
+    {
+      title: "Platform",
+      links: [
+        { label: productName, href: productHref },
+        { label: "How it works", href: `${productHref}#how-it-works` },
+        { label: "Safety model", href: `${productHref}#safety` },
+        { label: "Early access", href: `${productHref}#early-access` },
       ],
     },
     {
       title: "Company",
       links: [
         { label: "About us", href: "/about" },
-        { label: "Workshops", href: "/workshops" },
+        { label: "Training & workshops", href: "/workshops" },
         { label: "Community & blog", href: "/community" },
+        { label: "Free subdomain finder", href: "/resources" },
         { label: "Privacy", href: "/privacy" },
       ],
     },

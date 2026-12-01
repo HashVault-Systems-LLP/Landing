@@ -8,8 +8,8 @@ import { RESEND_API_KEY } from "astro:env/server";
 export interface ContactPayload {
   name: string;
   email: string;
-  /** Which form it came from: early access, a service scope or a workshop booking. */
-  kind: "asm" | "services" | "workshops";
+  /** Which form it came from: early access, a service scope, a workshop booking or a sample report. */
+  kind: "asm" | "services" | "workshops" | "report";
   organisation: string;
   /** Optional fields; empty strings when not given. */
   phone: string;
@@ -28,6 +28,7 @@ export const KIND_LABEL: Record<ContactPayload["kind"], string> = {
   asm: "HashVault ASM early access",
   services: "Security testing enquiry",
   workshops: "Workshop enquiry",
+  report: "Sample report download",
 };
 
 // Body of the confirmation email, per form.
@@ -37,6 +38,8 @@ const THANKS_BODY: Record<ContactPayload["kind"], string> = {
     'Thank you for reaching out. We&apos;ll get back to you within&nbsp;<span style="color:#ede8f8;">24 hours</span>&nbsp;to talk through scope, and follow up with a proposal and timeline.',
   workshops:
     'Thank you for reaching out. We&apos;ll get back to you within&nbsp;<span style="color:#ede8f8;">24 hours</span>&nbsp;with a scoped proposal &mdash; including workshop track, format, and what we&apos;ll need from your end to run it well.',
+  report:
+    "Thank you for downloading a HashVault sample report. If you&apos;d like a test like it scoped for your own systems, just reply to this email.",
 };
 
 // ─── Resend fetch helper ───────────────────────────────────────────────────────
@@ -183,9 +186,9 @@ export function notificationEmailHtml(data: ContactPayload): string {
 
 // ─── Thank-you email to submitter ─────────────────────────────────────────────
 
+// Deliberately echoes nothing the submitter typed: anyone can enter someone else's address,
+// so this email must not carry text an attacker chose.
 export function thankYouEmailHtml(data: ContactPayload): string {
-  const firstName = data.name.split(" ")[0] ?? data.name;
-
   return `<!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -219,45 +222,11 @@ export function thankYouEmailHtml(data: ContactPayload): string {
         <tr>
           <td style="padding:36px 40px 0;">
             <div style="font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Monaco,Consolas,'Liberation Mono','Courier New',monospace;font-size:24px;letter-spacing:-0.03em;color:#ede8f8;line-height:1.25;margin-bottom:18px;">
-              We&apos;ve got your brief,<br/>
-              <span style="color:#8b5cf6;">${escHtml(firstName)}.</span>
+              We&apos;ve got your <span style="color:#8b5cf6;">brief.</span>
             </div>
             <p style="font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Monaco,Consolas,'Liberation Mono','Courier New',monospace;font-size:13px;line-height:1.8;color:#7a6f94;margin:0 0 28px;">
               ${THANKS_BODY[data.kind]}
             </p>
-          </td>
-        </tr>
-
-        <!-- ── Detail rows ── -->
-        <tr>
-          <td style="padding:0 40px 28px;">
-
-            <!-- Row: From -->
-            <table width="100%" cellpadding="0" cellspacing="0" border="0"
-                   style="background-color:#0d0a14;border:1px solid #261c3a;margin-bottom:6px;">
-              <tr>
-                <td width="120" style="padding:13px 16px;border-right:1px solid #261c3a;vertical-align:top;">
-                  <span style="font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Monaco,Consolas,'Liberation Mono','Courier New',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.2em;color:#5c5175;">From</span>
-                </td>
-                <td style="padding:13px 16px;vertical-align:top;">
-                  <span style="font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Monaco,Consolas,'Liberation Mono','Courier New',monospace;font-size:13px;color:#c8bfe0;">${escHtml(data.name)}</span>
-                </td>
-              </tr>
-            </table>
-
-            <!-- Row: Institution -->
-            <table width="100%" cellpadding="0" cellspacing="0" border="0"
-                   style="background-color:#0d0a14;border:1px solid #261c3a;">
-              <tr>
-                <td width="120" style="padding:13px 16px;border-right:1px solid #261c3a;vertical-align:top;">
-                  <span style="font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Monaco,Consolas,'Liberation Mono','Courier New',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.2em;color:#5c5175;">Institution</span>
-                </td>
-                <td style="padding:13px 16px;vertical-align:top;">
-                  <span style="font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Monaco,Consolas,'Liberation Mono','Courier New',monospace;font-size:13px;color:#c8bfe0;">${escHtml(data.organisation)}</span>
-                </td>
-              </tr>
-            </table>
-
           </td>
         </tr>
 
@@ -290,8 +259,8 @@ export function thankYouEmailHtml(data: ContactPayload): string {
           <td style="padding:0 40px 28px;border-top:1px solid #1a1229;">
             <div style="font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Monaco,Consolas,'Liberation Mono','Courier New',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.18em;color:#3a2f52;padding-top:20px;">
               HashVault Systems LLP &middot;
-              <a href="mailto:contact@hashvaultsystems.com"
-                 style="color:#3a2f52;text-decoration:none;">contact@hashvaultsystems.com</a>
+              <a href="mailto:hello@hashvaultsystems.com"
+                 style="color:#3a2f52;text-decoration:none;">hello@hashvaultsystems.com</a>
             </div>
           </td>
         </tr>

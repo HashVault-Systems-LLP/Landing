@@ -1,5 +1,4 @@
 ---
-import GridBackdrop from "../components/GridBackdrop.astro";
 import PostHog from "../components/posthog.astro";
 import "../styles/global.css";
 import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
@@ -87,7 +86,6 @@ const jsonLd = {
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body class="min-h-dvh">
-    <GridBackdrop />
     <slot />
     <script>
       // Reveal sections once as they enter the viewport.
@@ -122,6 +120,28 @@ const jsonLd = {
         });
         menu.addEventListener("click", (e) => {
           if (e.target instanceof HTMLAnchorElement) setOpen(false);
+        });
+      }
+
+      // Header menus: open on hover (CSS) and on click or keyboard (data-open), close on
+      // leaving, on focus moving out, or on Escape.
+      for (const dropdown of document.querySelectorAll<HTMLElement>("[data-dropdown]")) {
+        const button = dropdown.querySelector("button");
+        if (!button) continue;
+        const setOpen = (open: boolean) => {
+          dropdown.toggleAttribute("data-open", open);
+          button.setAttribute("aria-expanded", String(open));
+        };
+        button.addEventListener("click", () => setOpen(!dropdown.hasAttribute("data-open")));
+        dropdown.addEventListener("mouseleave", () => setOpen(false));
+        dropdown.addEventListener("focusout", (e) => {
+          if (!dropdown.contains(e.relatedTarget as Node | null)) setOpen(false);
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && dropdown.hasAttribute("data-open")) {
+            setOpen(false);
+            button.focus();
+          }
         });
       }
 

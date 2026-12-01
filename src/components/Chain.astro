@@ -1,0 +1,61 @@
+---
+// One engagement as a proof ledger. Agent rows are leads (hollow, dim); analyst rows are
+// reproduced findings (filled, with severity); the last row is the verdict, stamped.
+import { chain } from "../content/home";
+---
+
+<figure class="relative">
+  <div class="panel overflow-hidden shadow-[0_30px_80px_-40px_var(--shade)]">
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-hairline px-5 py-3">
+      <span class="font-mono text-[0.72rem] text-muted-foreground">{chain.header}</span>
+      <span class="flex items-center gap-3 font-mono text-[0.65rem] text-muted-foreground/80">
+        <span class="flex items-center gap-1.5"><span class="size-2 rounded-full border border-muted-foreground/60"></span>AI agent lead</span>
+        <span class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-primary"></span>analyst-verified</span>
+      </span>
+    </div>
+
+    <ol class="relative px-5 py-5">
+      <span
+        class="chain-rail absolute top-7 bottom-9 left-[1.72rem] w-px bg-gradient-to-b from-muted-foreground/30 via-primary/70 to-primary"
+        aria-hidden="true"></span>
+      {
+        chain.rows.map((row, i) => (
+          <li class="chain-row relative grid grid-cols-[1.25rem_minmax(0,1fr)] gap-3 py-2" style={`--i:${i}`}>
+            <span class="relative z-10 mt-[0.32rem] grid size-3.5 place-items-center justify-self-center" aria-hidden="true">
+              {row.actor === "agent" && <span class="size-2.5 rounded-full border border-muted-foreground/60 bg-background" />}
+              {row.actor === "human" && <span class="size-3 rounded-full bg-primary ring-4 ring-card" />}
+              {row.actor === "chain" && <span class="size-3 rotate-45 bg-foreground ring-4 ring-card" />}
+            </span>
+            <div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <p
+                class:list={[
+                  "min-w-0 text-[0.93rem] leading-snug",
+                  row.actor === "agent" && "font-mono text-[0.8rem] text-muted-foreground/80",
+                  row.actor === "chain" && "font-medium",
+                ]}
+              >
+                <span class="sr-only">{row.actor === "agent" ? "AI agent lead: " : row.actor === "human" ? "Reproduced by an analyst: " : "Chain proven: "}</span>
+                {row.text}
+              </p>
+              {"sev" in row && row.sev ? (
+                <span class:list={["sev", `sev-${row.sev}`]}>
+                  {row.sev} {row.cvss}
+                </span>
+              ) : row.actor === "agent" ? (
+                <span class="font-mono text-[0.65rem] tracking-wider text-muted-foreground/70 uppercase">lead</span>
+              ) : (
+                <span
+                  class="chain-stamp inline-block rounded border-2 border-primary px-2 py-0.5 font-mono text-[0.72rem] font-medium tracking-[0.18em] text-primary uppercase"
+                  style={`--i:${i}`}
+                >
+                  Proven
+                </span>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+  <figcaption class="mt-3 font-mono text-[0.7rem] text-muted-foreground/80">{chain.caption}</figcaption>
+</figure>

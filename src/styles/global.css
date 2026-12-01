@@ -19,12 +19,11 @@
   --success: oklch(0.77 0.15 155);
   --warning: oklch(0.83 0.15 80);
   --info: oklch(0.75 0.11 240);
+  --high: oklch(0.75 0.16 50);
   --hairline: rgb(255 255 255 / 0.08);
-  /* Recessed wells (code, inputs), drop shadows, and the background grid. */
+  /* Recessed wells (code, inputs) and drop shadows. */
   --sink: rgb(0 0 0 / 0.25);
   --shade: rgb(0 0 0 / 0.8);
-  --grid-line: rgb(255 255 255 / 0.028);
-  --grid-cell: 176 150 240;
 }
 
 /* Light theme: the same violet family on a near-white ground. The primary deepens so it
@@ -46,11 +45,10 @@
   --success: oklch(0.52 0.14 155);
   --warning: oklch(0.62 0.15 65);
   --info: oklch(0.5 0.13 240);
+  --high: oklch(0.58 0.17 45);
   --hairline: rgb(24 20 40 / 0.11);
   --sink: rgb(24 20 40 / 0.03);
   --shade: rgb(24 20 40 / 0.14);
-  --grid-line: rgb(24 20 40 / 0.04);
-  --grid-cell: 100 80 170;
 }
 
 @custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
@@ -75,6 +73,7 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-info: var(--info);
+  --color-high: var(--high);
 }
 
 html {
@@ -95,7 +94,7 @@ body {
   color: var(--foreground);
 }
 
-/* Mono label above headings: "// 01  Observe". */
+/* Mono label above headings. */
 .eyebrow {
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -124,44 +123,87 @@ body {
     0 8px 24px -12px rgb(24 20 40 / 0.1);
 }
 
-/* Four corner ticks, drawn with gradients, for panels that frame something important. */
-.ticks {
-  position: relative;
+/* Severity badge, only ever on a real (or sample) finding. */
+.sev {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.5rem;
+  border-radius: 0.3rem;
+  color: var(--sev);
+  background: color-mix(in oklch, var(--sev) 13%, transparent);
+  border: 1px solid color-mix(in oklch, var(--sev) 35%, transparent);
+  white-space: nowrap;
 }
-.ticks::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  pointer-events: none;
-  border-radius: inherit;
-  --t: color-mix(in oklch, var(--primary) 70%, transparent);
-  background:
-    linear-gradient(var(--t), var(--t)) top left / 14px 1px no-repeat,
-    linear-gradient(var(--t), var(--t)) top left / 1px 14px no-repeat,
-    linear-gradient(var(--t), var(--t)) top right / 14px 1px no-repeat,
-    linear-gradient(var(--t), var(--t)) top right / 1px 14px no-repeat,
-    linear-gradient(var(--t), var(--t)) bottom left / 14px 1px no-repeat,
-    linear-gradient(var(--t), var(--t)) bottom left / 1px 14px no-repeat,
-    linear-gradient(var(--t), var(--t)) bottom right / 14px 1px no-repeat,
-    linear-gradient(var(--t), var(--t)) bottom right / 1px 14px no-repeat;
+.sev-critical {
+  --sev: var(--destructive);
 }
-/* Corner ticks read as stray marks against a light border; the shadow frames it instead. */
-[data-theme="light"] .ticks::before {
-  display: none;
+.sev-high {
+  --sev: var(--high);
 }
-
-/* Outlined display numerals. */
-.text-outline {
-  color: transparent;
-  -webkit-text-stroke: 1px color-mix(in oklch, var(--primary) 70%, transparent);
+.sev-medium {
+  --sev: var(--warning);
+}
+.sev-low {
+  --sev: var(--info);
 }
 
-/* A faint line grid, faded at the edges by the element's own mask. */
-.line-grid {
-  background-image:
-    linear-gradient(var(--hairline) 1px, transparent 1px),
-    linear-gradient(90deg, var(--hairline) 1px, transparent 1px);
-  background-size: 56px 56px;
+/* The hero chain: rows arrive in order, the verdict stamp lands last. */
+@keyframes row-in {
+  from {
+    opacity: 0;
+    translate: -8px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    scale: 1.5;
+    rotate: -8deg;
+  }
+  60% {
+    opacity: 1;
+    scale: 0.96;
+    rotate: -4deg;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+    rotate: -4deg;
+  }
+}
+@keyframes draw {
+  from {
+    scale: 1 0;
+  }
+}
+.chain-stamp {
+  rotate: -4deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chain-row {
+    opacity: 0;
+    animation: row-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: calc(0.35s + var(--i) * 0.42s);
+  }
+  .chain-rail {
+    transform-origin: top;
+    animation: draw 3.4s cubic-bezier(0.45, 0, 0.2, 1) 0.3s both;
+  }
+  .chain-stamp {
+    opacity: 0;
+    animation: stamp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation-delay: calc(0.35s + var(--i) * 0.42s + 0.25s);
+  }
 }
 
 html[data-reveal-enabled] .reveal {
@@ -211,25 +253,6 @@ html[data-reveal-enabled] .reveal[data-shown] {
   transform: rotate(-45deg) translateY(-4px);
 }
 
-/* Endless horizontal ticker. The track holds two copies; it slides by exactly one. */
-.marquee {
-  mask-image: linear-gradient(
-    90deg,
-    transparent,
-    black 10%,
-    black 90%,
-    transparent
-  );
-}
-.marquee-track {
-  animation: marquee var(--marquee-duration, 40s) linear infinite;
-}
-@keyframes marquee {
-  to {
-    translate: -50% 0;
-  }
-}
-
 /* Diagrams are drawn for a fixed width. On phones they keep that width and zoom down
    (zoom, unlike transform, also shrinks the space they take); the parent clips and centres. */
 @media (max-width: 639px) {
@@ -258,19 +281,6 @@ html[data-reveal-enabled] .reveal[data-shown] {
   from {
     opacity: 0;
     translate: 0 4px;
-  }
-}
-
-/* Pulsing status dot. */
-.pulse-dot {
-  animation: pulse-dot 2s ease-out infinite;
-}
-@keyframes pulse-dot {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in oklch, currentColor 60%, transparent);
-  }
-  100% {
-    box-shadow: 0 0 0 8px transparent;
   }
 }
 
@@ -403,23 +413,6 @@ html[data-reveal-enabled] .reveal[data-shown] {
   font-weight: 600;
 }
 
-/* Film grain over the whole page. Fixed so it doesn't scroll or repaint. */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  pointer-events: none;
-  opacity: 0.045;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* The grain is white noise, which only reads on the dark theme. */
-[data-theme="light"] body::after {
-  display: none;
-}
-
 /* Theme switch: the header button shows the moon in light mode and the sun in dark. */
 [data-theme="light"] .theme-sun,
 :root:not([data-theme="light"]) .theme-moon {
@@ -446,9 +439,7 @@ body::after {
     transition: none;
   }
   [data-motion] *,
-  .line-in,
-  .marquee-track,
-  .pulse-dot {
+  .line-in {
     animation: none !important;
   }
 }

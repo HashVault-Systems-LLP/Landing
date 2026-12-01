@@ -1,0 +1,24 @@
+---
+// A sample report as a small document card, linking to the download form on its service page.
+import { FilePdfIcon } from "@phosphor-icons/react/dist/ssr";
+import type { Service } from "../../content/services";
+
+interface Props {
+  service: Service;
+}
+const { service } = Astro.props;
+---
+
+<a
+  href={`/services/${service.slug}#sample-report`}
+  class="group relative flex h-full flex-col overflow-hidden rounded-xl border border-hairline bg-card p-5 transition-colors hover:border-primary/35"
+>
+  <span class="absolute inset-x-0 top-0 h-1 bg-primary/70" aria-hidden="true"></span>
+  <span class="flex items-center justify-between">
+    <FilePdfIcon size={22} weight="duotone" className="text-primary" />
+    <span class="font-mono text-[11px] text-muted-foreground">PDF · {service.report.pages} pp</span>
+  </span>
+  <span class="mt-4 font-display text-lg leading-snug font-semibold tracking-tight">{service.report.title}</span>
+  <span class="mt-2 flex-1 text-sm text-pretty text-muted-foreground">{service.report.findings[0]}, and more</span>
+  <span class="mt-4 text-sm font-medium text-primary group-hover:underline">Get the report →</span>
+</a>

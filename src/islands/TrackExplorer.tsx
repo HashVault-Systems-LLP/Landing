@@ -96,7 +96,7 @@ export default function TrackExplorer({
         id={`panel-${t.id}`}
         aria-labelledby={`tab-${t.id}`}
         key={t.id}
-        className="panel ticks relative flex min-h-[22rem] flex-col overflow-hidden p-6 sm:p-8"
+        className="panel relative flex min-h-[22rem] flex-col overflow-hidden p-6 sm:p-8"
       >
         <span
           aria-hidden="true"

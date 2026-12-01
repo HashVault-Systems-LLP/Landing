@@ -20,6 +20,8 @@ type Props = {
   messagePlaceholder: string;
   submitLabel: string;
   successBody: string;
+  /** Preselects a topic, e.g. the service whose page the form is on. */
+  defaultTopic?: string;
 };
 
 type Status = "idle" | "sending" | "success" | "error";
@@ -55,7 +57,10 @@ const optional = (
 );
 
 export default function EnquiryForm(props: Props) {
-  const [values, setValues] = useState<Values>(empty);
+  const [values, setValues] = useState<Values>({
+    ...empty,
+    topic: props.defaultTopic ?? "",
+  });
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [status, setStatus] = useState<Status>("idle");
   const [errorMsg, setErrorMsg] = useState("");

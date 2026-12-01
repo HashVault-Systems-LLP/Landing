@@ -1,0 +1,453 @@
+---
+import {
+  ArrowRightIcon,
+  BuildingsIcon,
+  CheckIcon,
+  ClipboardTextIcon,
+  LockKeyIcon,
+  RocketLaunchIcon,
+} from "@phosphor-icons/react/dist/ssr";
+import Base from "../../layouts/Base.astro";
+import Faq from "../../components/Faq.astro";
+import SectionHead from "../../components/SectionHead.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import AttestationDoc from "../../components/asm/AttestationDoc.astro";
+import AttributionGraph from "../../components/asm/AttributionGraph.astro";
+import CoverageLedger from "../../components/asm/CoverageLedger.astro";
+import ChainProof from "../../components/asm/ChainProof.astro";
+import McpEvidence from "../../components/asm/McpEvidence.astro";
+import QueryConsole from "../../components/asm/QueryConsole.astro";
+import EnquiryForm from "../../islands/EnquiryForm";
+import Globe from "../../islands/Globe";
+import {
+  audiences,
+  chains,
+  earlyAccess,
+  faq,
+  hero,
+  integrations,
+  pipeline,
+  problem,
+  roadmap,
+  safeguards,
+  safetyClasses,
+  servers,
+  spine,
+} from "../../content/product";
+import { contactEmail, productName } from "../../content/site";
+import { btnPrimary, btnSecondary } from "../../lib/ui";
+
+// What the fingerprint corpus targets first: edge devices and AI infrastructure.
+const fingerprints = [
+  "Fortinet FortiOS",
+  "Ivanti Connect Secure",
+  "Citrix NetScaler",
+  "Palo Alto GlobalProtect",
+  "SonicWall",
+  "Cisco ASA",
+  "Check Point",
+  "F5 BIG-IP",
+  "Ollama",
+  "vLLM",
+  "LiteLLM",
+  "OpenAI-compatible /v1/models",
+  "n8n",
+  "Flowise",
+  "Langflow",
+  "Dify",
+  "Ray dashboard",
+  "Jupyter",
+  "MLflow",
+  "MCP · Streamable HTTP",
+  "MCP · SSE",
+];
+const aiTargets = ["Ollama on any port", "vLLM and TGI", "LiteLLM gateways", "n8n, Flowise, Langflow, Dify", "Ray jobs API", "Jupyter and MLflow", "MCP over HTTP and SSE"];
+const visuals = { easm: AttributionGraph, find: QueryConsole, prove: ChainProof, audit: AttestationDoc };
+const audienceIcons = [RocketLaunchIcon, BuildingsIcon, ClipboardTextIcon];
+const safetyTone = ["bg-success/70", "bg-info/70", "bg-primary/70", "bg-warning/70", "bg-destructive"];
+---
+
+<Base
+  title={`${productName} | Coming soon: attack surface management that proves what it finds`}
+  description="HashVault ASM is coming soon: map what you expose to the internet (EASM), find the exposures that matter, safely prove which are exploitable, and turn the results into audit evidence. Early access open."
+>
+  <SiteHeader />
+
+  <main>
+    <!-- Hero -->
+    <section class="relative isolate overflow-hidden">
+      <div class="mx-auto grid max-w-7xl items-center gap-6 px-5 pt-8 pb-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-4 lg:pt-14">
+        <div class="relative z-10">
+          <p class="inline-flex items-center gap-2 rounded-full border border-hairline bg-foreground/[0.03] px-3 py-1 text-xs text-muted-foreground sm:text-sm">
+            <span class="size-2 rounded-full bg-warning"></span>
+            {hero.badge}
+          </p>
+          <p class="mt-6 font-mono text-sm text-primary">{productName}</p>
+          <h1 class="mt-2 font-display text-[2.6rem] leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-6xl lg:text-[4.1rem]">
+            {hero.title}
+          </h1>
+          <p class="mt-5 max-w-xl text-lg text-pretty text-muted-foreground">{hero.body}</p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href="#early-access" class:list={[btnPrimary, "group h-12 px-6 text-base"]}>
+              {hero.primaryCta}
+              <ArrowRightIcon size={16} weight="bold" className="transition-transform group-hover:translate-x-0.5" />
+            </a>
+            <a href="#how-it-works" class:list={[btnSecondary, "h-12 px-6 text-base"]}>{hero.secondaryCta}</a>
+          </div>
+          <ol class="mt-8 flex flex-wrap items-center gap-1.5 font-mono text-sm" aria-label="How it will work">
+            {
+              spine.map((s, i) => (
+                <li class="flex items-center gap-1.5">
+                  {i > 0 ? <ArrowRightIcon size={12} className="text-muted-foreground" /> : null}
+                  <a href={`#${s.id}`} class="rounded-md border border-primary/30 bg-primary/[0.07] px-2.5 py-1 text-primary transition-colors hover:bg-primary/15">
+                    {s.title}
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+          <ul class="mt-8 grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm text-muted-foreground sm:max-w-md">
+            {
+              hero.facts.map((f) => (
+                <li class="flex items-center gap-2">
+                  <CheckIcon size={14} weight="bold" className="shrink-0 text-primary" />
+                  {f}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="relative mx-auto w-full max-w-[640px] lg:-mr-10 lg:max-w-none">
+          <Globe client:load servers={servers} />
+          <div class="mt-2 flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs text-muted-foreground">
+            <span class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-destructive"></span>Verified exposure</span>
+            <span class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-warning"></span>Needs review</span>
+            <span class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-primary"></span>HashVault scanner, India</span>
+            <span class="font-mono">illustrative</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mx-auto max-w-7xl px-5 pb-6 sm:px-6">
+        <p class="mb-3 font-mono text-xs text-muted-foreground">First fingerprints: edge devices and AI infrastructure</p>
+        <ul class="flex flex-wrap gap-2" aria-label="Technologies we fingerprint">
+          {
+            fingerprints.map((f) => (
+              <li class="rounded-md border border-hairline bg-foreground/[0.02] px-3 py-1.5 font-mono text-xs whitespace-nowrap text-muted-foreground">{f}</li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- How it works: EASM, find, prove, audit -->
+    <section id="how-it-works" class="reveal mx-auto max-w-7xl scroll-mt-20 px-5 py-24 sm:px-6 sm:py-32">
+      <SectionHead
+        kicker="How it will work"
+        title="EASM, then find, prove and audit"
+        body="Four steps from a company name to evidence an auditor can sample. The fast scanner underneath is plumbing; what you get is the proof built on top of it."
+      />
+      <div class="space-y-24 sm:space-y-32">
+        {
+          spine.map((s, i) => {
+            const Visual = visuals[s.id];
+            return (
+              <div id={s.id} class="grid scroll-mt-24 items-center gap-10 lg:grid-cols-2 lg:gap-16">
+                <div class:list={[i % 2 === 1 && "lg:order-2"]}>
+                  <p class="flex items-center gap-3">
+                    <span class="grid size-10 place-items-center rounded-lg border border-primary/30 bg-primary/10 font-mono text-sm text-primary">{s.step}</span>
+                    <span class="font-display text-3xl font-semibold tracking-tight">{s.title}</span>
+                  </p>
+                  <p class="mt-5 font-display text-xl text-primary">{s.lead}</p>
+                  <p class="mt-3 text-lg text-pretty text-muted-foreground">{s.body}</p>
+                  <ul class="mt-6 space-y-2.5">
+                    {s.points.map((p) => (
+                      <li class="flex gap-3 text-pretty">
+                        <CheckIcon size={16} weight="bold" className="mt-1 shrink-0 text-primary" />
+                        {p}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div class:list={["min-w-0", i % 2 === 1 && "lg:order-1"]}>
+                  <Visual />
+                </div>
+                {s.id === "easm" && (
+                  <div class="min-w-0 lg:order-3 lg:col-span-2">
+                    <CoverageLedger />
+                  </div>
+                )}
+              </div>
+            );
+          })
+        }
+      </div>
+    </section>
+
+    <!-- Problem -->
+    <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
+      <SectionHead kicker={problem.kicker} title={problem.title} wide />
+      <div class="grid border-t border-hairline md:grid-cols-3">
+        {
+          problem.points.map((p, i) => (
+            <div class:list={["py-8 md:px-8 md:first:pl-0", i > 0 && "border-t border-hairline md:border-t-0 md:border-l"]}>
+              <span class="font-mono text-sm text-destructive">0{i + 1}</span>
+              <h3 class="mt-3 font-display text-2xl font-semibold tracking-tight">{p.title}</h3>
+              <p class="mt-3 text-pretty text-muted-foreground">{p.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Pipeline -->
+    <section class="reveal border-y border-hairline bg-foreground/[0.015]">
+      <div class="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-24">
+        <SectionHead
+          kicker="Under the hood"
+          title="From a legal name to a signed attestation"
+          body="Rust engines from top to bottom, designed to sweep every port on every confirmed range at least daily."
+        />
+        <ol class="relative grid gap-3 lg:grid-cols-7 lg:gap-2" data-motion>
+          <svg class="absolute top-[26px] right-[7%] left-[7%] hidden h-px w-[86%] overflow-visible lg:block" aria-hidden="true">
+            <line x1="0" y1="0" x2="100%" y2="0" class="flow-dash stroke-primary/50" stroke-width="1"></line>
+          </svg>
+          {
+            pipeline.map((p, i) => (
+              <li class="relative flex items-center gap-4 lg:flex-col lg:items-start lg:gap-3">
+                <span class="relative z-10 grid size-[52px] shrink-0 place-items-center rounded-lg border border-hairline bg-background font-mono text-sm text-primary">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span>
+                  <span class="block font-medium">{p.name}</span>
+                  <span class="mt-0.5 block text-sm text-pretty text-muted-foreground">{p.detail}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <!-- AI and MCP -->
+    <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
+      <div class="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
+        <div>
+          <SectionHead
+            kicker="AI on the edge"
+            title="Find the AI your team forgot to lock down"
+            body="Model servers, agent builders and MCP endpoints are the newest things on the internet edge and the least watched. We look for them on any port, not just the defaults."
+          />
+          <ul class="-mt-4 flex flex-wrap gap-2">
+            {aiTargets.map((t) => <li class="rounded-md border border-hairline px-2.5 py-1 text-sm text-muted-foreground">{t}</li>)}
+          </ul>
+          <p class="mt-8 flex gap-3 rounded-lg border border-primary/25 bg-primary/[0.06] p-4 text-sm text-pretty">
+            <LockKeyIcon size={18} className="mt-0.5 shrink-0 text-primary" />
+            For MCP we only ever send initialize and the list calls. We never call a tool, read a resource or fetch a prompt.
+          </p>
+        </div>
+        <McpEvidence />
+      </div>
+    </section>
+
+    <!-- Chain catalogue -->
+    <section id="chains" class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
+      <SectionHead
+        kicker="Chain catalogue"
+        title="Short external chains, each with deterministic proof"
+        body="Three ship in the first release. Four follow. Every chain has a maximum safety class it can never exceed."
+      />
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          chains.map((c) => (
+            <article class="panel flex flex-col p-5">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-sm text-primary">{c.id}</span>
+                <span
+                  class:list={[
+                    "rounded border px-1.5 py-0.5 text-[11px] font-medium",
+                    c.status === "launch" ? "border-success/40 bg-success/10 text-success" : "border-hairline text-muted-foreground",
+                  ]}
+                >
+                  {c.status === "launch" ? "First release" : "Next"}
+                </span>
+              </div>
+              <h3 class="mt-4 font-display text-lg font-semibold tracking-tight">{c.title}</h3>
+              <ol class="mt-3 flex-1 space-y-1.5 text-sm text-muted-foreground">
+                {c.steps.map((s, i) => (
+                  <li class="flex gap-2">
+                    <span class="font-mono text-xs text-primary/70">{i + 1}</span>
+                    {s}
+                  </li>
+                ))}
+              </ol>
+              <p class="mt-4 border-t border-hairline pt-3 font-mono text-xs text-muted-foreground">max safety class {c.safety}</p>
+            </article>
+          ))
+        }
+        <article class="panel flex flex-col justify-center border-dashed p-5 text-sm text-muted-foreground">
+          <p class="font-display text-lg font-semibold text-foreground">New KEV? New check.</p>
+          <p class="mt-2 text-pretty">We're building a pipeline that turns a newly exploited edge-device CVE into a released check within 24 hours, then 12.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Interfaces -->
+    <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
+      <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
+        <SectionHead
+          kicker="Interfaces"
+          title="Search it, alert on it, pipe it anywhere"
+          body="A query language over every asset, fact and finding. Save a query and it becomes an alert. Everything is also available through the API, exports and an MCP server for your own agents."
+        />
+        <div class="mb-12 sm:mb-14">
+          <ul class="flex flex-wrap gap-2">
+            {integrations.map((t) => <li class="rounded-md border border-hairline px-2.5 py-1 font-mono text-xs text-muted-foreground">{t}</li>)}
+          </ul>
+          <p class="mt-4 text-sm text-muted-foreground">Planned integrations, arriving across the releases below.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Safety -->
+    <section id="safety" class="reveal scroll-mt-20 border-y border-hairline bg-foreground/[0.015]">
+      <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
+        <SectionHead
+          kicker="Safety model"
+          title="Built so it can't hurt you"
+          body="Every check declares a safety class, and workers refuse anything above what your signed scope allows. The top class can't even be written in the check language."
+        />
+        <div class="grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+          <ol class="space-y-2">
+            {
+              safetyClasses.map((s, i) => (
+                <li
+                  class:list={[
+                    "grid grid-cols-[3.25rem_1fr] items-center gap-4 rounded-lg border p-4 sm:grid-cols-[3.25rem_minmax(0,12rem)_1fr]",
+                    s.id === "S4" ? "border-destructive/40 bg-destructive/[0.07]" : "border-hairline bg-foreground/[0.02]",
+                  ]}
+                >
+                  <span class="flex flex-col gap-1.5">
+                    <span class:list={["font-mono text-lg font-semibold", s.id === "S4" ? "text-destructive" : "text-foreground"]}>{s.id}</span>
+                    <span class="flex gap-0.5">
+                      {[0, 1, 2, 3, 4].map((k) => (
+                        <span class:list={["h-1 w-1.5 rounded-full", k <= i ? safetyTone[i] : "bg-muted"]} />
+                      ))}
+                    </span>
+                  </span>
+                  <span>
+                    <span class="block font-medium">{s.name}</span>
+                    <span class:list={["block text-sm", s.id === "S4" ? "text-destructive" : "text-muted-foreground"]}>{s.rule}</span>
+                  </span>
+                  <span class="col-span-2 text-sm text-pretty text-muted-foreground sm:col-span-1">{s.examples}</span>
+                </li>
+              ))
+            }
+          </ol>
+          <div class="grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-1">
+            {
+              safeguards.map((g) => (
+                <div class="panel p-5">
+                  <p class="font-medium">{g.title}</p>
+                  <p class="mt-1.5 text-sm text-pretty text-muted-foreground">{g.body}</p>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Who it's for -->
+    <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
+      <SectionHead kicker="Who it's for" title="Made for the people who have to prove it" />
+      <div class="grid gap-3 md:grid-cols-3">
+        {
+          audiences.map((a, i) => {
+            const Icon = audienceIcons[i]!;
+            return (
+              <div class="panel p-6">
+                <Icon size={26} weight="duotone" className="text-primary" />
+                <h3 class="mt-5 font-display text-xl font-semibold tracking-tight">{a.title}</h3>
+                <p class="mt-2 text-pretty text-muted-foreground">{a.body}</p>
+              </div>
+            );
+          })
+        }
+      </div>
+    </section>
+
+    <!-- Roadmap -->
+    <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
+      <SectionHead
+        kicker="Roadmap"
+        title="Where we are, and what comes next"
+        body="We'd rather you know what isn't built yet than find out in a pilot."
+      />
+      <ol class="grid gap-8 lg:grid-cols-4 lg:gap-6">
+        {
+          roadmap.map((r, i) => (
+            <li class="relative border-l border-hairline pl-6 lg:border-t lg:border-l-0 lg:pt-8 lg:pl-0">
+              <span
+                class:list={[
+                  "absolute top-1 -left-[5px] size-2.5 rounded-full lg:-top-[5px] lg:left-0",
+                  i === 0 ? "bg-primary" : "border border-muted-foreground/60 bg-background",
+                ]}
+              />
+              <p class="font-mono text-xs text-muted-foreground">{r.when}</p>
+              <h3 class="mt-2 font-display text-xl font-semibold tracking-tight">{r.title}</h3>
+              <p class="mt-2 text-sm text-pretty text-muted-foreground">{r.body}</p>
+              {"milestone" in r ? (
+                <p class="mt-3 inline-flex rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">{r.milestone}</p>
+              ) : null}
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <Faq title="What people ask about it" items={faq} group="asm-faq" />
+
+    <!-- Early access -->
+    <section id="early-access" class="reveal mx-auto max-w-7xl scroll-mt-20 px-3 pb-24 sm:px-6">
+      <div class="panel px-5 py-10 sm:px-10 sm:py-14 lg:px-14">
+        <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
+          <div>
+            <p class="eyebrow">Early access</p>
+            <h2 class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{earlyAccess.title}</h2>
+            <p class="mt-5 text-lg text-pretty text-muted-foreground">{earlyAccess.body}</p>
+            <ul class="mt-8 space-y-3">
+              {
+                earlyAccess.perks.map((p) => (
+                  <li class="flex gap-3">
+                    <CheckIcon size={18} weight="bold" className="mt-0.5 shrink-0 text-primary" />
+                    {p}
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div class="rounded-xl border border-hairline bg-background/70 p-5 backdrop-blur sm:p-7">
+            <EnquiryForm
+              client:visible
+              kind="asm"
+              email={contactEmail}
+              orgLabel="Company"
+              orgPlaceholder="Company or firm name"
+              topicLabel="You are"
+              topics={earlyAccess.roles}
+              messageLabel="What would you want it to find first?"
+              messagePlaceholder="Your stack, how many domains, an upcoming audit, anything that helps."
+              submitLabel="Show interest"
+              successBody="We'll be in touch as design-partner pilot slots open. Thank you for helping shape HashVault ASM."
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</Base>

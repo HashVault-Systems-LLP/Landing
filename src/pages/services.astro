@@ -1,27 +1,21 @@
 ---
-import {
-  ArrowRightIcon,
-  BrainIcon,
-  CheckIcon,
-  CloudIcon,
-  DeviceMobileIcon,
-  GlobeIcon,
-  PlugsConnectedIcon,
-  ShareNetworkIcon,
-} from "@phosphor-icons/react/dist/ssr";
+import { ArrowRightIcon, CheckIcon, FilePdfIcon } from "@phosphor-icons/react/dist/ssr";
 import Base from "../layouts/Base.astro";
 import Faq from "../components/Faq.astro";
+import LinkCard from "../components/LinkCard.astro";
+import ScopeForm from "../components/ScopeForm.astro";
 import SectionHead from "../components/SectionHead.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import AiFunnel from "../components/services/AiFunnel.astro";
 import ReportMock from "../components/services/ReportMock.astro";
-import EnquiryForm from "../islands/EnquiryForm";
-import { aiTesting, deliverables, faq, hero, method, principles, scope, services } from "../content/services";
-import { contactEmail, productName } from "../content/site";
+import ReportTile from "../components/services/ReportTile.astro";
+import { industryIcon, serviceIcon } from "../components/services/icons";
+import { industries } from "../content/industries";
+import { fromPrice, included, pricingNote } from "../content/pricing";
+import { aiTesting, deliverables, faq, hero, method, principles, services } from "../content/services";
+import { productHref, productName } from "../content/site";
 import { btnPrimary, btnSecondary } from "../lib/ui";
-
-const icons = { web: GlobeIcon, api: PlugsConnectedIcon, network: ShareNetworkIcon, cloud: CloudIcon, mobile: DeviceMobileIcon, ai: BrainIcon };
 ---
 
 <Base
@@ -32,14 +26,9 @@ const icons = { web: GlobeIcon, api: PlugsConnectedIcon, network: ShareNetworkIc
 
   <main>
     <!-- Hero -->
-    <section class="relative isolate overflow-hidden">
-      <div
-        class="absolute inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(50%_60%_at_50%_0%,color-mix(in_oklch,var(--destructive)_14%,transparent),transparent)] light:bg-[radial-gradient(50%_60%_at_50%_0%,color-mix(in_oklch,var(--primary)_7%,transparent),transparent)]"
-        aria-hidden="true"
-      >
-      </div>
+    <section>
       <div class="mx-auto max-w-4xl px-5 pt-16 text-center sm:px-6 sm:pt-24">
-        <p class="eyebrow"><span class="text-muted-foreground">//</span><span class="ml-2">{hero.badge}</span></p>
+        <p class="eyebrow">{hero.badge}</p>
         <h1 class="mt-5 font-display text-[2.7rem] leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-7xl">{hero.title}</h1>
         <p class="mx-auto mt-6 max-w-2xl text-lg text-pretty text-muted-foreground">{hero.body}</p>
         <div class="mt-9 flex flex-wrap justify-center gap-3">
@@ -51,29 +40,31 @@ const icons = { web: GlobeIcon, api: PlugsConnectedIcon, network: ShareNetworkIc
         </div>
       </div>
 
-      <!-- The six surfaces as an index rail; a scan line sweeps across it. -->
+      <!-- The services as an index rail. -->
       <nav class="mx-auto mt-16 max-w-6xl px-5 pb-20 sm:px-6 sm:pb-24" aria-label="Services">
-        <ol class="rail relative grid grid-cols-2 overflow-hidden rounded-xl border border-hairline sm:grid-cols-3 lg:grid-cols-6" data-motion>
-          <span class="rail-scan pointer-events-none absolute inset-y-0 w-24" aria-hidden="true"></span>
+        <ol class="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-4 lg:grid-cols-7">
           {
-            services.map((s, i) => {
-              const Icon = icons[s.id as keyof typeof icons];
+            services.map((s) => {
+              const Icon = serviceIcon(s.slug);
               return (
-                <li class="border-hairline max-lg:[&:nth-child(n+3)]:border-t max-sm:even:border-l sm:max-lg:[&:not(:nth-child(3n+1))]:border-l lg:[&+&]:border-l">
-                  <a href={`#${s.id}`} class="group flex h-full flex-col gap-6 p-5 transition-colors hover:bg-foreground/[0.03]">
-                    <span class="flex items-center justify-between">
-                      <Icon size={22} weight="duotone" className="text-primary" />
-                      <span class="font-mono text-xs text-muted-foreground">0{i + 1}</span>
-                    </span>
-                    <span class="flex items-center justify-between gap-2 font-medium">
+                <li class="bg-background">
+                  <a href={`/services/${s.slug}`} class="group flex h-full flex-col gap-6 p-5 transition-colors hover:bg-foreground/[0.03]">
+                    <Icon size={22} weight="duotone" className="text-primary" />
+                    <span class="flex items-end justify-between gap-2 text-sm leading-snug font-medium">
                       {s.short}
-                      <ArrowRightIcon size={14} className="text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                      <ArrowRightIcon size={14} className="shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
                     </span>
                   </a>
                 </li>
               );
             })
           }
+          <li class="bg-background lg:hidden">
+            <a href="#reports" class="group flex h-full flex-col gap-6 p-5 transition-colors hover:bg-foreground/[0.03]">
+              <FilePdfIcon size={22} weight="duotone" className="text-primary" />
+              <span class="text-sm font-medium text-primary">Sample reports</span>
+            </a>
+          </li>
         </ol>
       </nav>
     </section>
@@ -82,7 +73,7 @@ const icons = { web: GlobeIcon, api: PlugsConnectedIcon, network: ShareNetworkIc
     <section id="ai-powered" class="reveal scroll-mt-20 border-y border-hairline bg-foreground/[0.015]">
       <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 py-24 sm:px-6 sm:py-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
         <div>
-          <SectionHead index="01" kicker={aiTesting.kicker} title={aiTesting.title} body={aiTesting.body} />
+          <SectionHead kicker={aiTesting.kicker} title={aiTesting.title} body={aiTesting.body} />
           <dl class="-mt-4 grid gap-6 sm:grid-cols-2">
             {
               aiTesting.points.map((p) => (
@@ -98,84 +89,80 @@ const icons = { web: GlobeIcon, api: PlugsConnectedIcon, network: ShareNetworkIc
       </div>
     </section>
 
-    <!-- Services, with a sticky index -->
-    <section id="services" class="mx-auto max-w-7xl scroll-mt-20 px-5 py-24 sm:px-6 sm:py-32">
-      <SectionHead index="02" kicker="What we test" title="Six surfaces, one method" body="Each engagement is scoped to your system and tested against the public methodology for that surface." />
-      <div class="grid gap-12 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16">
-        <aside class="hidden lg:block">
-          <nav class="sticky top-28" aria-label="Service index">
-            <p class="eyebrow !text-muted-foreground">Services</p>
-            <ol class="mt-4 space-y-1 border-l border-hairline">
-              {
-                services.map((s, i) => (
-                  <li>
-                    <a
-                      href={`#${s.id}`}
-                      data-spy={s.id}
-                      class="-ml-px flex gap-3 border-l border-transparent py-1.5 pl-4 text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current=true]:border-primary aria-[current=true]:text-foreground"
-                    >
-                      <span class="font-mono text-xs">0{i + 1}</span>
-                      {s.name}
-                    </a>
-                  </li>
-                ))
-              }
-            </ol>
-            <a href="#scope" class:list={[btnPrimary, "mt-8 h-10 w-full text-sm"]}>Request a scope</a>
-          </nav>
-        </aside>
+    <!-- Services -->
+    <section id="services" class="reveal mx-auto max-w-7xl scroll-mt-20 px-5 py-24 sm:px-6 sm:py-32">
+      <SectionHead kicker="What we test" title="Seven services, one method" body="Each engagement is scoped to your system and tested against the public methodology for that surface. Every service has its own page, with a sample report." />
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          services.map((s) => (
+            <LinkCard href={`/services/${s.slug}`} title={s.name} body={s.summary} icon={serviceIcon(s.slug)} note={fromPrice(s.slug)} />
+          ))
+        }
+        <a href="#scope" class="panel flex flex-col justify-center border-dashed p-6 transition-colors hover:border-primary/35">
+          <span class="font-display text-xl font-semibold tracking-tight">Not sure what you need?</span>
+          <span class="mt-2 text-sm text-pretty text-muted-foreground">Tell us what you're building and what's driving the test. We'll suggest a scope.</span>
+          <span class="mt-5 text-sm font-medium text-primary">Request a quote →</span>
+        </a>
+      </div>
+    </section>
 
-        <div class="space-y-6">
-          {
-            services.map((s, i) => {
-              const Icon = icons[s.id as keyof typeof icons];
-              return (
-                <article id={s.id} class="reveal panel scroll-mt-24 overflow-hidden">
-                  <div class="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-                    <div class="flex flex-col p-6 sm:p-8">
-                      <div class="flex items-center gap-3">
-                        <span class="grid size-11 place-items-center rounded-lg border border-primary/25 bg-primary/10 text-primary">
-                          <Icon size={22} weight="duotone" />
-                        </span>
-                        <span class="font-mono text-xs text-muted-foreground">0{i + 1} / 0{services.length}</span>
-                      </div>
-                      <h3 class="mt-5 font-display text-3xl font-semibold tracking-tight">{s.name}</h3>
-                      <p class="mt-3 text-pretty text-muted-foreground">{s.summary}</p>
-                      <ul class="mt-6 flex flex-wrap gap-1.5 md:mt-auto md:pt-6">
-                        {s.standards.map((st) => (
-                          <li class="rounded border border-hairline px-2 py-0.5 font-mono text-[11px] text-muted-foreground">{st}</li>
-                        ))}
-                      </ul>
-                    </div>
-                    <div class="border-t border-hairline bg-sink p-6 sm:p-8 md:border-t-0 md:border-l">
-                      <p class="text-sm font-medium">What we test</p>
-                      <ul class="mt-4 space-y-2.5">
-                        {s.tests.map((t) => (
-                          <li class="flex gap-3 text-pretty text-muted-foreground">
-                            <CheckIcon size={16} weight="bold" className="mt-1 shrink-0 text-primary" />
-                            {t}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                </article>
-              );
-            })
-          }
+    <!-- How pricing works: a short note, not a price list -->
+    <section id="pricing" class="reveal mx-auto max-w-7xl scroll-mt-20 px-5 pb-24 sm:px-6 sm:pb-32">
+      <div class="panel grid gap-10 p-6 sm:p-10 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <p class="eyebrow">{pricingNote.kicker}</p>
+          <h2 class="mt-4 font-display text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">{pricingNote.title}</h2>
+          <p class="mt-5 text-pretty text-muted-foreground">{pricingNote.body}</p>
+          <p class="mt-4 text-sm text-pretty text-muted-foreground">{pricingNote.payment}</p>
+        </div>
+        <div>
+          <p class="eyebrow !text-muted-foreground">Always included</p>
+          <ul class="mt-4 space-y-3">
+            {
+              included.map((item) => (
+                <li class="flex gap-3 text-sm text-pretty">
+                  <CheckIcon size={16} weight="bold" className="mt-0.5 shrink-0 text-primary" />
+                  {item}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Industries -->
+    <section id="industries" class="reveal mx-auto max-w-7xl scroll-mt-20 px-5 pb-24 sm:px-6 sm:pb-32">
+      <SectionHead kicker="Industries" title="Testing shaped to your industry" body="The threats, systems and regulations differ by sector. So does what we test first." />
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {industries.map((ind) => <LinkCard href={`/industries/${ind.slug}`} title={ind.name} body={ind.summary} icon={industryIcon(ind.slug)} />)}
+      </div>
+    </section>
+
+    <!-- Sample reports -->
+    <section id="reports" class="reveal scroll-mt-20 border-y border-hairline bg-foreground/[0.015]">
+      <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
+        <SectionHead kicker="Sample reports" title="Read what we deliver" body="A full report for every service, from fictitious engagements: executive summary, attack narrative, and every finding with evidence, CVSS score and fix." />
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {services.map((s) => <ReportTile service={s} />)}
         </div>
       </div>
     </section>
 
     <!-- Method -->
     <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
-      <SectionHead index="03" kicker="How an engagement runs" title="Five steps, from scope to closure" />
-      <ol class="grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-5" data-motion>
+      <SectionHead kicker="How an engagement runs" title="Five steps, from scope to closure" />
+      <ol class="grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-5">
         {
           method.map((m, i) => (
-            <li class="method-step relative bg-background p-6" style={`--i:${i}`}>
-              <span class="method-bar absolute inset-x-0 top-0 h-0.5 origin-left bg-primary" aria-hidden="true" />
-              <span class="font-display text-5xl font-semibold text-foreground/[0.09]">{String(i + 1).padStart(2, "0")}</span>
+            <li class="group relative bg-background p-6 transition-colors duration-300 hover:bg-[color-mix(in_oklch,var(--primary)_5%,var(--background))]">
+              <span
+                class="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
+                aria-hidden="true"
+              />
+              <span class="block font-display text-5xl font-semibold text-foreground/[0.09] transition-[color,text-shadow,translate] duration-300 group-hover:text-primary group-hover:[text-shadow:0_0_28px_color-mix(in_oklch,var(--primary)_65%,transparent)] motion-safe:group-hover:-translate-y-1">
+                {String(i + 1).padStart(2, "0")}
+              </span>
               <h3 class="mt-4 font-display text-xl font-semibold tracking-tight">{m.title}</h3>
               <p class="mt-2 text-sm text-pretty text-muted-foreground">{m.body}</p>
             </li>
@@ -188,7 +175,7 @@ const icons = { web: GlobeIcon, api: PlugsConnectedIcon, network: ShareNetworkIc
     <section class="reveal border-y border-hairline bg-foreground/[0.015]">
       <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 py-24 sm:px-6 sm:py-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
         <div>
-          <SectionHead index="04" kicker="What you get" title="A report your engineers will actually use" />
+          <SectionHead kicker="What you get" title="A report your engineers will actually use" />
           <dl class="-mt-4 grid gap-6 sm:grid-cols-2">
             {
               deliverables.map((d) => (
@@ -206,13 +193,12 @@ const icons = { web: GlobeIcon, api: PlugsConnectedIcon, network: ShareNetworkIc
 
     <!-- Principles -->
     <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
-      <SectionHead index="05" kicker="How we work" title="AI in the loop, people in charge" />
+      <SectionHead kicker="How we work" title="AI in the loop, people in charge" />
       <div class="grid gap-3 md:grid-cols-3">
         {
-          principles.map((p, i) => (
+          principles.map((p) => (
             <div class="panel p-6">
-              <span class="font-mono text-sm text-primary">0{i + 1}</span>
-              <h3 class="mt-4 font-display text-xl font-semibold tracking-tight">{p.title}</h3>
+              <h3 class="font-display text-xl font-semibold tracking-tight">{p.title}</h3>
               <p class="mt-2 text-pretty text-muted-foreground">{p.body}</p>
             </div>
           ))
@@ -220,107 +206,23 @@ const icons = { web: GlobeIcon, api: PlugsConnectedIcon, network: ShareNetworkIc
       </div>
 
       <a
-        href="/"
+        href={productHref}
         class="panel group mt-6 flex flex-col gap-4 p-6 transition-colors hover:border-foreground/15 sm:flex-row sm:items-center sm:justify-between sm:p-8"
       >
         <span>
-          <span class="font-mono text-xs text-primary">{productName} · early access</span>
+          <span class="font-mono text-xs text-primary">{productName} · in development</span>
           <span class="mt-2 block font-display text-2xl font-semibold tracking-tight">Want your external surface watched between tests?</span>
-          <span class="mt-1 block text-muted-foreground">We're building continuous, validated exposure management. Have a look.</span>
+          <span class="mt-1 block text-muted-foreground">We're building continuous, verified exposure management, with pilots from mid-2027.</span>
         </span>
         <ArrowRightIcon size={22} className="shrink-0 text-primary transition-transform group-hover:translate-x-1" />
       </a>
     </section>
 
-    <Faq index="06" title="Before you book a test" items={faq} group="services-faq" />
+    <Faq title="Before you book a test" items={faq} group="services-faq" />
 
-    <!-- Scope request -->
-    <section id="scope" class="reveal mx-auto max-w-7xl scroll-mt-20 px-3 pb-24 sm:px-6">
-      <div class="panel ticks relative isolate overflow-hidden px-5 py-10 sm:px-10 sm:py-14 lg:px-14">
-        <div
-          class="absolute inset-0 -z-10 bg-[radial-gradient(70%_80%_at_100%_0%,color-mix(in_oklch,var(--primary)_20%,transparent),transparent_70%)]"
-          aria-hidden="true"
-        >
-        </div>
-        <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
-          <div>
-            <p class="eyebrow"><span class="text-muted-foreground">//</span><span class="ml-2">Request a scope</span></p>
-            <h2 class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{scope.title}</h2>
-            <p class="mt-5 text-lg text-pretty text-muted-foreground">{scope.body}</p>
-            <ul class="mt-8 space-y-3">
-              {
-                ["A short scoping call within 24 hours", "A fixed proposal with timeline before any work starts", "Written authorisation before testing begins"].map((p) => (
-                  <li class="flex gap-3">
-                    <CheckIcon size={18} weight="bold" className="mt-0.5 shrink-0 text-primary" />
-                    {p}
-                  </li>
-                ))
-              }
-            </ul>
-          </div>
-          <div class="rounded-xl border border-hairline bg-background/70 p-5 backdrop-blur sm:p-7">
-            <EnquiryForm
-              client:visible
-              kind="services"
-              email={contactEmail}
-              orgLabel="Company"
-              orgPlaceholder="Company name"
-              topicLabel="Service"
-              topics={services.map((s) => s.name)}
-              messageLabel="What should we test?"
-              messagePlaceholder="Targets, environment (staging or production), number of roles, any deadline or audit."
-              submitLabel="Request a scope"
-              successBody="We'll get back to you within 24 hours to talk through scope, then follow up with a proposal and timeline."
-            />
-          </div>
-        </div>
-      </div>
-    </section>
+    <ScopeForm />
   </main>
 
   <SiteFooter />
 </Base>
 
-<style>
-  /* A scan line sweeps across the service rail every 6s. */
-  .rail-scan {
-    background: linear-gradient(90deg, transparent, color-mix(in oklch, var(--primary) 12%, transparent), transparent);
-    animation: rail-scan 6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-  }
-  @keyframes rail-scan {
-    from {
-      left: -6rem;
-    }
-    to {
-      left: 100%;
-    }
-  }
-  /* Method: each step's top bar fills in turn, 1.2s apart, on a 7s loop. */
-  .method-bar {
-    scale: 0 1;
-    animation: method-bar 7s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-    animation-delay: calc(var(--i) * 1.2s);
-  }
-  @keyframes method-bar {
-    0% {
-      scale: 0 1;
-      opacity: 1;
-    }
-    12%,
-    70% {
-      scale: 1 1;
-      opacity: 1;
-    }
-    85%,
-    100% {
-      scale: 1 1;
-      opacity: 0;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .method-bar {
-      scale: 1 1;
-      opacity: 0.6;
-    }
-  }
-</style>

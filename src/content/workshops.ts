@@ -2,7 +2,7 @@
 // HashVault actually delivers; add numbers here only once they can be backed up.
 
 export const hero = {
-  badge: "Practitioner-led cybersecurity training · Bangalore",
+  badge: "Practitioner-led cybersecurity training · Bengaluru",
   title: "Security training that holds up in the real world",
   body: "Hands-on workshops for colleges and technical teams, built around real attacker scenarios, structured assessments and formats institutions can run without diluting the work into theory.",
   primaryCta: "Schedule a briefing",

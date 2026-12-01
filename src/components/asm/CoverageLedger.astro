@@ -1,0 +1,107 @@
+---
+// ASM's coverage ledger, drawn: hosts × the full 65,535-port range in 32 buckets.
+// Probed, open, gap (not yet swept), review and proven cells. Illustrative data on RFC 5737
+// documentation addresses; no real hosts.
+import { servers } from "../../content/product";
+
+const BUCKETS = 32;
+const SIZE = 65536 / BUCKETS;
+
+// Small deterministic hash so the picture is stable between builds.
+const noise = (a: number, b: number) => {
+  let h = (a * 374761393 + b * 668265263) ^ 0x5bd1e995;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) % 100;
+};
+
+const rows = servers.map((s, r) => {
+  const port = Number(/:(\d+)/.exec(s.finding)?.[1] ?? 443);
+  const hit = Math.floor(port / SIZE);
+  const cells = Array.from({ length: BUCKETS }, (_, c) => {
+    if (c === hit) return s.severity === "critical" ? "crit" : "review";
+    if (r === 6 && c > 21 && c < 27) return "gap";
+    return noise(r + 1, c + 1) < 9 ? "open" : "probed";
+  });
+  return { ...s, cells };
+});
+---
+
+<figure class="relative">
+  <div class="panel overflow-hidden">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-hairline px-5 py-3">
+      <span class="font-mono text-[0.72rem] text-muted-foreground">coverage ledger · targets × 65,535 ports</span>
+      <span class="flex flex-wrap items-center gap-3 font-mono text-[0.62rem] text-muted-foreground">
+        <span class="flex items-center gap-1.5"><span class="size-2 rounded-[2px] bg-primary/25"></span>probed</span>
+        <span class="flex items-center gap-1.5"><span class="size-2 rounded-[2px] bg-primary/70"></span>open</span>
+        <span class="flex items-center gap-1.5"><span class="size-2 rounded-[2px] border border-dashed border-muted-foreground"></span>gap</span>
+        <span class="flex items-center gap-1.5"><span class="size-2 rounded-[2px] bg-warning"></span>review</span>
+        <span class="flex items-center gap-1.5"><span class="size-2 rounded-[2px] bg-destructive"></span>proven</span>
+      </span>
+    </div>
+    <div class="px-5 py-4">
+      <div class="mb-2 ml-[7.5rem] hidden justify-between font-mono text-[0.6rem] text-muted-foreground sm:flex">
+        <span>0</span><span>16k</span><span>32k</span><span>48k</span><span>65,535</span>
+      </div>
+      <ul class="grid gap-1.5" data-motion>
+        {
+          rows.map((row, r) => (
+            <li class="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-4 sm:grid-cols-[7rem_minmax(0,1fr)]">
+              <span class="font-mono text-[0.68rem] text-muted-foreground">{row.host}</span>
+              <span class="grid grid-cols-[repeat(32,minmax(0,1fr))] gap-[2px]">
+                {row.cells.map((cell, c) => (
+                  <span
+                    class:list={[
+                      "sweep-cell h-3.5 rounded-[2px]",
+                      cell === "probed" && "bg-primary/20",
+                      cell === "open" && "bg-primary/65",
+                      cell === "gap" && "border border-dashed border-muted-foreground/60",
+                      cell === "crit" && "bg-destructive shadow-[0_0_10px_var(--destructive)]",
+                      cell === "review" && "bg-warning",
+                    ]}
+                    style={`--c:${c};--r:${r}`}
+                  />
+                ))}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      <ul class="mt-5 grid gap-1.5 border-t border-hairline pt-4 font-mono text-[0.68rem] sm:grid-cols-2">
+        {
+          rows
+            .filter((r) => r.severity === "critical")
+            .slice(0, 4)
+            .map((r) => (
+              <li class="flex gap-2 text-muted-foreground">
+                <span class="mt-1 size-1.5 shrink-0 rounded-full bg-destructive" />
+                <span>
+                  <span class="text-foreground">{r.host}</span> {r.finding}
+                </span>
+              </li>
+            ))
+        }
+      </ul>
+    </div>
+  </div>
+  <figcaption class="mt-3 font-mono text-[0.7rem] text-muted-foreground">Illustrative. Addresses are from documentation ranges (RFC 5737), not real hosts.</figcaption>
+</figure>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .sweep-cell {
+      opacity: 0;
+      animation: sweep-in 0.35s ease-out forwards;
+      animation-delay: calc(0.25s + var(--c) * 45ms + var(--r) * 18ms);
+    }
+  }
+  @keyframes sweep-in {
+    from {
+      opacity: 0;
+      scale: 1 0.3;
+    }
+    to {
+      opacity: 1;
+      scale: 1 1;
+    }
+  }
+</style>

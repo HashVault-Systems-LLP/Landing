@@ -1,0 +1,145 @@
+---
+// One page per industry: its threats, the services that apply, the regulations its auditors
+// check, sample reports, questions and the scope form. Copy lives in content/industries.ts.
+import type { GetStaticPaths } from "astro";
+import { ArrowRightIcon, CaretRightIcon, InfoIcon } from "@phosphor-icons/react/dist/ssr";
+import Base from "../../layouts/Base.astro";
+import Faq from "../../components/Faq.astro";
+import LinkCard from "../../components/LinkCard.astro";
+import ScopeForm from "../../components/ScopeForm.astro";
+import SectionHead from "../../components/SectionHead.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import ReportTile from "../../components/services/ReportTile.astro";
+import { industryIcon, serviceIcon } from "../../components/services/icons";
+import { auditNote, industries, type Industry } from "../../content/industries";
+import { serviceBySlug } from "../../content/services";
+import { btnPrimary, btnSecondary } from "../../lib/ui";
+
+export const getStaticPaths = (() => industries.map((industry) => ({ params: { slug: industry.slug }, props: { industry } }))) satisfies GetStaticPaths;
+
+interface Props {
+  industry: Industry;
+}
+const { industry } = Astro.props;
+const Icon = industryIcon(industry.slug);
+const related = industry.services.flatMap((s) => {
+  const service = serviceBySlug(s.slug);
+  return service ? [{ service, why: s.why }] : [];
+});
+---
+
+<Base title={`${industry.title} | HashVault`} description={industry.summary}>
+  <SiteHeader />
+
+  <main>
+    <!-- Hero -->
+    <section>
+      <div class="mx-auto max-w-7xl px-5 pt-12 pb-20 sm:px-6 sm:pt-20 sm:pb-28">
+        <nav aria-label="Breadcrumb">
+          <ol class="flex items-center gap-1.5 text-sm text-muted-foreground">
+            <li><a href="/services" class="hover:text-foreground">Services</a></li>
+            <li aria-hidden="true"><CaretRightIcon size={12} /></li>
+            <li>Industries</li>
+            <li aria-hidden="true"><CaretRightIcon size={12} /></li>
+            <li aria-current="page" class="text-foreground">{industry.short}</li>
+          </ol>
+        </nav>
+        <div class="mt-8 max-w-4xl">
+          <span class="grid size-14 place-items-center rounded-xl border border-primary/25 bg-primary/10 text-primary">
+            <Icon size={28} weight="duotone" />
+          </span>
+          <h1 class="mt-6 font-display text-[2.6rem] leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-6xl">{industry.title}</h1>
+          <p class="mt-6 max-w-2xl text-lg text-pretty text-muted-foreground">{industry.summary}</p>
+          <ul class="mt-6 flex flex-wrap gap-1.5" aria-label="Frameworks we map evidence to">
+            {industry.frameworks.map((f) => <li class="rounded border border-hairline px-2 py-0.5 font-mono text-xs text-muted-foreground">{f}</li>)}
+          </ul>
+          <div class="mt-9 flex flex-wrap gap-3">
+            <a href="#scope" class:list={[btnPrimary, "group h-12 px-6 text-base"]}>
+              Request a quote
+              <ArrowRightIcon size={16} weight="bold" className="transition-transform group-hover:translate-x-0.5" />
+            </a>
+            <a href="#compliance" class:list={[btnSecondary, "h-12 px-6 text-base"]}>Compliance mapping</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Threats -->
+    <section class="reveal border-y border-hairline bg-foreground/[0.015]">
+      <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-28">
+        <SectionHead kicker="The threat" title="What attackers go after" />
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {
+            industry.threats.map((t, i) => (
+              <div class="panel p-6">
+                <span class="font-mono text-sm text-destructive">0{i + 1}</span>
+                <h3 class="mt-3 font-display text-xl font-semibold tracking-tight">{t.title}</h3>
+                <p class="mt-2 text-sm text-pretty text-muted-foreground">{t.body}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Services -->
+    <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
+      <SectionHead kicker="What we test" title="The services that matter here" body="Each one is AI-assisted for coverage and verified by a practitioner, with a report and a retest." />
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {related.map(({ service, why }) => <LinkCard href={`/services/${service.slug}`} title={service.name} body={why} icon={serviceIcon(service.slug)} />)}
+      </div>
+    </section>
+
+    <!-- Compliance -->
+    <section id="compliance" class="reveal scroll-mt-20 border-y border-hairline bg-foreground/[0.015]">
+      <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
+        <SectionHead
+          kicker="Compliance"
+          title="Evidence for the frameworks you answer to"
+          body="A penetration test doesn't make you compliant on its own. It gives your auditors dated, independent evidence for the controls they check."
+        />
+        <div class="overflow-x-auto rounded-xl border border-hairline">
+          <table class="w-full min-w-[44rem] text-left text-sm">
+            <thead class="bg-sink text-xs text-muted-foreground">
+              <tr>
+                <th scope="col" class="w-[30%] px-5 py-3 font-medium">Standard</th>
+                <th scope="col" class="px-5 py-3 font-medium">What it asks for</th>
+                <th scope="col" class="px-5 py-3 font-medium">How our testing helps</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-hairline">
+              {
+                industry.compliance.map((c) => (
+                  <tr class="align-top">
+                    <th scope="row" class="px-5 py-4 font-medium text-pretty">{c.standard}</th>
+                    <td class="px-5 py-4 text-pretty text-muted-foreground">{c.asks}</td>
+                    <td class="px-5 py-4 text-pretty">{c.helps}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="mt-4 flex gap-2 text-sm text-pretty text-muted-foreground">
+          <InfoIcon size={16} className="mt-0.5 shrink-0" />
+          {auditNote}
+        </p>
+      </div>
+    </section>
+
+    <!-- Sample reports -->
+    <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
+      <SectionHead kicker="Sample reports" title="See what you'll get" body="Full reports from fictitious engagements, one for each service." />
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {related.map(({ service }) => <ReportTile service={service} />)}
+      </div>
+    </section>
+
+    <Faq title="What people ask" items={industry.faq} group={`${industry.slug}-faq`} />
+
+    <ScopeForm />
+  </main>
+
+  <SiteFooter />
+</Base>

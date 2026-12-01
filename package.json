@@ -6,8 +6,8 @@
     "dev": "astro dev --port 4321",
     "build": "astro build",
     "check-types": "bun check --no-script",
-    "format": "bun fmt --no-script --check src/components src/islands src/layouts src/lib src/pages src/styles src/content/site.ts src/content/product.ts src/content/services.ts src/content/workshops.ts src/content/about.ts src/content.config.ts astro.config.mjs scripts",
-    "format:fix": "bun fmt --no-script src/components src/islands src/layouts src/lib src/pages src/styles src/content/site.ts src/content/product.ts src/content/services.ts src/content/workshops.ts src/content/about.ts src/content.config.ts astro.config.mjs scripts"
+    "format": "bun fmt --no-script --check src/components src/islands src/layouts src/lib src/pages src/styles src/content/site.ts src/content/home.ts src/content/industries.ts src/content/product.ts src/content/services.ts src/content/workshops.ts src/content/about.ts src/content/evidence.ts src/content/pricing.ts src/content/trust.ts src/content.config.ts astro.config.mjs scripts",
+    "format:fix": "bun fmt --no-script src/components src/islands src/layouts src/lib src/pages src/styles src/content/site.ts src/content/home.ts src/content/industries.ts src/content/product.ts src/content/services.ts src/content/workshops.ts src/content/about.ts src/content/evidence.ts src/content/pricing.ts src/content/trust.ts src/content.config.ts astro.config.mjs scripts"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.4",

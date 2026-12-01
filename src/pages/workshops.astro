@@ -31,22 +31,17 @@ const posts = (await getPosts()).slice(0, 3);
 
 <Base
   title="Cybersecurity workshops for colleges and teams | HashVault"
-  description="Practitioner-led, hands-on cybersecurity workshops for engineering colleges and corporate teams in Bangalore: live labs, real attacker scenarios and structured debriefs."
+  description="Practitioner-led, hands-on cybersecurity workshops for engineering colleges and corporate teams in Bengaluru: live labs, real attacker scenarios and structured debriefs."
 >
   <SiteHeader />
 
   <main>
     <!-- Hero -->
-    <section class="relative isolate overflow-hidden">
-      <div
-        class="absolute top-0 right-0 -z-10 h-[600px] w-[800px] bg-[radial-gradient(50%_50%_at_60%_40%,color-mix(in_oklch,var(--primary)_16%,transparent),transparent)]"
-        aria-hidden="true"
-      >
-      </div>
+    <section>
       <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 pt-12 pb-20 sm:px-6 sm:pt-20 sm:pb-28 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
         <div>
           <p class="inline-flex items-center gap-2 rounded-full border border-hairline bg-foreground/[0.03] px-3 py-1 text-xs text-muted-foreground sm:text-sm">
-            <span class="pulse-dot size-2 rounded-full bg-success text-success"></span>
+            <span class="size-2 rounded-full bg-success"></span>
             {hero.badge}
           </p>
           <h1 class="mt-6 font-display text-[2.7rem] leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-6xl lg:text-7xl">
@@ -88,7 +83,6 @@ const posts = (await getPosts()).slice(0, 3);
     <!-- Tracks -->
     <section id="tracks" class="reveal mx-auto max-w-7xl scroll-mt-20 px-5 py-24 sm:px-6 sm:py-32">
       <SectionHead
-        index="01"
         kicker="Workshop catalogue"
         title="Five tracks, from a first day in security to cloud exploitation"
         body="Every track runs hands-on, at your institution or office. Pick one and see what it covers."
@@ -99,7 +93,7 @@ const posts = (await getPosts()).slice(0, 3);
     <!-- Inside a session -->
     <section id="method" class="reveal scroll-mt-20 border-y border-hairline bg-foreground/[0.015]">
       <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
-        <SectionHead index="02" kicker={method.kicker} title={lab.title} body={lab.body} wide />
+        <SectionHead kicker={method.kicker} title={lab.title} body={lab.body} wide />
         <div class="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
           <LabDemo client:visible />
           <ol class="space-y-3">
@@ -126,7 +120,7 @@ const posts = (await getPosts()).slice(0, 3);
     <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
       <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-16">
         <div class="lg:sticky lg:top-28 lg:self-start">
-          <SectionHead index="03" kicker="Engagement flow" title="From first call to follow-through" body="Two or three sessions a semester compound what students learn. We'll plan it around your academic calendar." />
+          <SectionHead kicker="Engagement flow" title="From first call to follow-through" body="Two or three sessions a semester compound what students learn. We'll plan it around your academic calendar." />
         </div>
         <ol class="relative space-y-10 pl-12">
           <span class="absolute top-2 bottom-2 left-[15px] w-px bg-gradient-to-b from-primary/60 via-hairline to-transparent" aria-hidden="true"></span>
@@ -148,7 +142,7 @@ const posts = (await getPosts()).slice(0, 3);
     <!-- Testimonials -->
     <section class="reveal border-y border-hairline bg-foreground/[0.015]">
       <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
-        <SectionHead index="04" kicker="From the field" title="What organisers say" />
+        <SectionHead kicker="From the field" title="What organisers say" />
         <div class="grid gap-12 md:grid-cols-2 md:gap-16">
           {
             testimonials.map((t) => (
@@ -175,11 +169,7 @@ const posts = (await getPosts()).slice(0, 3);
 
     <!-- Who runs the sessions: the full story lives on the About page -->
     <section class="reveal mx-auto max-w-7xl px-5 pt-24 sm:px-6 sm:pt-32">
-      <a href="/about#team" class="panel group flex flex-col gap-6 p-6 transition-colors hover:border-foreground/15 sm:flex-row sm:items-center sm:p-8">
-        <span class="flex -space-x-3">
-          <img src="/team/adithyakarthik.avif" alt="" width="56" height="56" loading="lazy" class="size-14 rounded-full border-2 border-background object-cover object-top" />
-          <img src="/team/abhishek.avif" alt="" width="56" height="56" loading="lazy" class="size-14 rounded-full border-2 border-background object-cover object-top" />
-        </span>
+      <a href="/about" class="panel group flex flex-col gap-6 p-6 transition-colors hover:border-foreground/15 sm:flex-row sm:items-center sm:p-8">
         <span class="flex-1">
           <span class="block font-display text-2xl font-semibold tracking-tight">Every session is led by a practitioner</span>
           <span class="mt-1 block text-muted-foreground">The people who run our workshops also test production systems. Meet the team behind HashVault.</span>
@@ -193,7 +183,7 @@ const posts = (await getPosts()).slice(0, 3);
 
     <!-- Community -->
     <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
-      <SectionHead index="05" kicker="Community" title="Keep learning after the workshop">
+      <SectionHead kicker="Community" title="Keep learning after the workshop">
         <div slot="action" class="flex shrink-0 gap-2">
           <a href={discordUrl} target="_blank" rel="noopener noreferrer" class:list={[btnSecondary, "h-10 px-4 text-sm"]}>
             <DiscordLogoIcon size={16} weight="fill" /> Join the Discord
@@ -206,19 +196,14 @@ const posts = (await getPosts()).slice(0, 3);
       </div>
     </section>
 
-    <Faq index="06" title="Everything you need before the briefing" items={faq} group="workshops-faq" />
+    <Faq title="Everything you need before the briefing" items={faq} group="workshops-faq" />
 
     <!-- Book -->
     <section id="book" class="reveal mx-auto max-w-7xl scroll-mt-20 px-3 pb-24 sm:px-6">
-      <div class="panel ticks relative isolate overflow-hidden px-5 py-10 sm:px-10 sm:py-14 lg:px-14">
-        <div
-          class="absolute inset-0 -z-10 bg-[radial-gradient(70%_80%_at_0%_100%,color-mix(in_oklch,var(--primary)_20%,transparent),transparent_70%)]"
-          aria-hidden="true"
-        >
-        </div>
+      <div class="panel px-5 py-10 sm:px-10 sm:py-14 lg:px-14">
         <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
           <div>
-            <p class="eyebrow"><span class="text-muted-foreground">//</span><span class="ml-2">Book a workshop</span></p>
+            <p class="eyebrow">Book a workshop</p>
             <h2 class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{pipeline.title}</h2>
             <p class="mt-5 text-lg text-pretty text-muted-foreground">{pipeline.body}</p>
             <ul class="mt-8 space-y-3">

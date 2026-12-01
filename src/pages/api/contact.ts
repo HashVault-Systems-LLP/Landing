@@ -57,7 +57,12 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     return typeof v === "string" ? v.trim().slice(0, LIMITS[key]) : "";
   };
   const kind = body["kind"];
-  if (kind !== "asm" && kind !== "services" && kind !== "workshops") {
+  if (
+    kind !== "asm" &&
+    kind !== "services" &&
+    kind !== "workshops" &&
+    kind !== "report"
+  ) {
     return json({ error: "Unknown form." }, 400);
   }
   const data: ContactPayload = {

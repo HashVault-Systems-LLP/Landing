@@ -15,23 +15,30 @@ bun run build          # output in .vercel/output
 
 ## Where things live
 
-Four pages in the nav: **Products** (`/`, HashVault ASM), **Services** (`/services`),
-**Workshops** (`/workshops`) and **About** (`/about`). Light and dark themes: the header switch
-saves the choice; otherwise the site opens in light mode. The globe has its own colours for each theme. The blog lives at `/community` and `/blog/<post>`, linked from the footer.
+The home page (`/`) says what HashVault does. The nav: **Products** (`/products/asm`, HashVault
+ASM, coming soon; `/products` redirects there), **Services** (a menu of every service and
+industry page, plus the `/services` hub), **Workshops**, **Community** and **About**. Each
+service has a page at `/services/<slug>` with a sample report behind a short form, and each
+industry has one at `/industries/<slug>`. Light and dark themes: the header switch saves the
+choice; otherwise the site opens in light mode. The globe has its own colours for each theme.
+The blog lives at `/community` and `/blog/<post>`.
 
 | Path | What |
 |---|---|
-| `src/content/site.ts` | Company facts, the three pages (nav + header button), footer |
-| `src/content/product.ts` | HashVault ASM copy and globe markers, from the Project A2 SRS |
-| `src/content/services.ts` | The six VAPT/CSPM services, method, deliverables, FAQ |
+| `src/content/site.ts` | Company facts, nav (with header buttons and the Services menu), footer |
+| `src/content/home.ts` | Home page copy |
+| `src/content/product.ts` | HashVault ASM copy (EASM → Find → Prove → Audit) and globe markers, from the Project A2 SRS |
+| `src/content/services.ts` | The seven services (why, what, how, FAQ, sample report), method, deliverables, FAQ |
+| `src/content/industries.ts` | The industry pages: threats, services that apply, compliance mapping, FAQ |
+| `public/reports/` | Sample report PDFs (fictitious organisation), one per service |
 | `src/content/workshops.ts` | Workshop tracks, method, testimonials, FAQ |
 | `src/content/about.ts` | Company story, principle, founders, contact routes |
 | `src/content/blog/*.mdx` | Blog posts. The file name is the URL (`/blog/<file>`) |
 | `src/styles/global.css` | Colour tokens for both themes, panels, motion, blog prose styles |
 | `src/layouts/Base.astro` | `<head>`, SEO tags, and the script for reveal, header, menu, scrollspy and motion pausing |
-| `src/components/` | Header (with theme switch), footer, `GridBackdrop` (page-wide animated grid), section heading, FAQ, marquee; `asm/`, `services/`, `workshops/` hold page visuals |
-| `src/islands/` | Browser-side React: `Globe` (three.js), `TrackExplorer`, `LabDemo`, `EnquiryForm` |
-| `src/pages/api/contact.ts` | One endpoint for all three forms (`kind`: asm, services, workshops) |
+| `src/components/` | Header (with theme switch and Services menu), footer, `GridBackdrop` (page-wide animated grid), section heading, FAQ, marquee, `LinkCard`, `ScopeForm`; `asm/`, `services/` (icons, report tile), `workshops/` hold page visuals |
+| `src/islands/` | Browser-side React: `Globe` (three.js), `TrackExplorer`, `LabDemo`, `EnquiryForm`, `ReportRequest` (sample report form) |
+| `src/pages/api/contact.ts` | One endpoint for all forms (`kind`: asm, services, workshops, report) |
 | `scripts/globe-points.ts` | Regenerates `public/globe/land.json`, the globe's continent dots |
 
 ## Adding a blog post

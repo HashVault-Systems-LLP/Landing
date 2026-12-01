@@ -1,15 +1,14 @@
 ---
-// Section heading: a mono eyebrow ("// 02  How it works"), a display title and optional body.
+// Section heading: a mono eyebrow, a display title and optional body.
 // An `action` slot sits to the right on wide screens.
 interface Props {
-  index?: string;
   kicker: string;
   title: string;
   body?: string;
   center?: boolean;
   wide?: boolean;
 }
-const { index, kicker, title, body, center = false, wide = false } = Astro.props;
+const { kicker, title, body, center = false, wide = false } = Astro.props;
 ---
 
 <div
@@ -19,10 +18,7 @@ const { index, kicker, title, body, center = false, wide = false } = Astro.props
   ]}
 >
   <div class:list={[wide ? "max-w-4xl" : "max-w-3xl", center && "flex flex-col items-center"]}>
-    <p class="eyebrow">
-      {index ? <span class="text-muted-foreground">// {index}</span> : <span class="text-muted-foreground">//</span>}
-      <span class="ml-2">{kicker}</span>
-    </p>
+    <p class="eyebrow">{kicker}</p>
     <h2 class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{title}</h2>
     {body ? <p class="mt-5 max-w-2xl text-lg text-pretty text-muted-foreground">{body}</p> : null}
   </div>

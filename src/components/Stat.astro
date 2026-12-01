@@ -1,0 +1,27 @@
+---
+// One cited figure: the number, what it means, and where it comes from. Data lives in
+// src/content/evidence.ts. `wide` sets the number beside its text on large screens.
+import type { Stat } from "../content/evidence";
+
+interface Props {
+  stat: Stat;
+  wide?: boolean;
+  class?: string;
+}
+const { stat, wide = false, class: className } = Astro.props;
+---
+
+<figure class:list={["flex flex-col", wide && "lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-12", className]}>
+  <p class:list={["font-display text-4xl leading-none font-semibold tracking-[-0.035em] sm:text-[2.6rem]", wide && "lg:text-6xl"]}>{stat.value}</p>
+  <figcaption class:list={["mt-4 flex flex-1 flex-col", wide && "lg:mt-0"]}>
+    <span class="text-sm text-pretty text-muted-foreground">{stat.claim}</span>
+    <a
+      href={stat.source.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="mt-4 font-mono text-[0.7rem] text-muted-foreground/80 underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
+    >
+      Source: {stat.source.publisher}, {stat.source.title}
+    </a>
+  </figcaption>
+</figure>

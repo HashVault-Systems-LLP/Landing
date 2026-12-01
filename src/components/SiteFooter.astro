@@ -2,11 +2,12 @@
 import { ArrowUpIcon, DiscordLogoIcon } from "@phosphor-icons/react/dist/ssr";
 import Logo from "./Logo.astro";
 import { company, contactEmail, discordUrl, footer } from "../content/site";
+import { registrations } from "../content/trust";
 ---
 
-<footer class="relative overflow-hidden border-t border-hairline">
-  <div class="mx-auto max-w-7xl px-5 pt-16 pb-2 sm:px-6">
-    <div class="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
+<footer class="border-t border-hairline">
+  <div class="mx-auto max-w-7xl px-5 pt-16 pb-10 sm:px-6">
+    <div class="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_repeat(4,minmax(0,1fr))]">
       <div class="max-w-sm">
         <a href="/" class="flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight">
           <Logo class="size-7" />
@@ -41,7 +42,10 @@ import { company, contactEmail, discordUrl, footer } from "../content/site";
     </div>
 
     <div class="mt-14 flex flex-col-reverse items-start gap-4 border-t border-hairline pt-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-      <p>© {new Date().getFullYear()} {company.legalName}. All rights reserved.</p>
+      <div class="space-y-1">
+        <p>© {new Date().getFullYear()} {company.legalName}. All rights reserved.</p>
+        {registrations.length ? <p>{registrations.map((r) => `${r.label}: ${r.value}`).join(" · ")}</p> : null}
+      </div>
       <div class="flex items-center gap-4">
         <a
           href={discordUrl}
@@ -57,11 +61,4 @@ import { company, contactEmail, discordUrl, footer } from "../content/site";
       </div>
     </div>
   </div>
-
-  <p
-    aria-hidden="true"
-    class="pointer-events-none -mb-[0.24em] bg-gradient-to-b from-primary/[0.13] to-transparent bg-clip-text text-center font-display text-[clamp(4rem,18vw,17rem)] leading-none font-semibold tracking-[-0.06em] text-transparent select-none"
-  >
-    HashVault
-  </p>
 </footer>

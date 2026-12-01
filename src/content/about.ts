@@ -2,7 +2,7 @@
 // from the workshops page; the same rule applies: only claims we can back up.
 
 export const hero = {
-  badge: "HashVault Systems LLP · Bangalore",
+  badge: "HashVault Systems LLP · Bengaluru",
   title: "Practitioners building security that holds up",
   body: "HashVault is a security company run by people who break systems for a living. We build attack surface management, test applications and infrastructure, and train the next generation of practitioners, all with the same hands-on approach.",
 } as const;
@@ -12,8 +12,8 @@ export const pillars = [
   {
     label: "Product",
     title: "HashVault ASM",
-    body: "Continuous, validated external exposure management with evidence your auditor accepts. In early access.",
-    href: "/",
+    body: "Continuous, validated external exposure management with evidence your auditor can use. In development, with pilots from mid-2027.",
+    href: "/products/asm",
     cta: "Get early access",
   },
   {
@@ -21,7 +21,7 @@ export const pillars = [
     title: "Security testing",
     body: "AI-powered, practitioner-verified VAPT across web apps, APIs, networks, cloud, mobile and AI systems.",
     href: "/services",
-    cta: "Request a scope",
+    cta: "Request a quote",
   },
   {
     label: "Workshops",
@@ -55,26 +55,42 @@ export const problem = {
 export const principle =
   "Build practitioners who are practically ready, with industry-level exposure to the tools and techniques in use today.";
 
-export const team = {
-  kicker: "Who leads the work",
-  title: "Built by practitioners, not by people designing around the rubric",
-  founders: [
-    {
-      name: "Adithyakarthik M",
-      role: "Founder & CEO",
-      bio: "Security enthusiast focused on building software and communities: platforms, challenges and systems that make a real impact.",
-      photo: "/team/adithyakarthik.avif",
-    },
-    {
-      name: "Abhishek M L",
-      role: "Co-Founder & CTO",
-      bio: "Breaking systems to understand them, securing them to improve them. Focused on offensive security.",
-      photo: "/team/abhishek.avif",
-    },
+type Leader = {
+  name: string;
+  role: string;
+  /** Portrait in public/team. */
+  photo: string;
+  /** Profile URL. The link shows once it's set. */
+  linkedin?: string;
+};
+
+// A formal leadership block, About only: names, titles and profile links.
+export const leadership: { kicker: string; title: string; people: readonly Leader[] } = {
+  kicker: "Leadership",
+  title: "Who leads HashVault",
+  people: [
+    { name: "Adithyakarthik M", role: "Founder & CEO", photo: "/team/adithyakarthik.avif" },
+    { name: "Abhishek M L", role: "Co-Founder & CTO", photo: "/team/abhishek.avif" },
   ],
-} as const;
+};
+
+// What every client can hold us to.
+export const commitments = [
+  {
+    title: "Every finding verified by hand",
+    body: "Our analysts reproduce every issue before it reaches your report. No unverified scanner output.",
+  },
+  {
+    title: "Critical issues the same day",
+    body: "When we confirm a critical finding, you hear about it that day, not in the report two weeks later.",
+  },
+  {
+    title: "Straight answers on what we're not",
+    body: "We're not CERT-In empanelled. If your regulator needs an empanelled auditor, we'll tell you before you order.",
+  },
+] as const;
 
 export const contact = {
-  title: "Talk to the people who do the work",
-  body: "Every enquiry reaches a founder directly. Pick the route that fits, or just email us.",
+  title: "Talk to our team",
+  body: "Every enquiry is read by the people who do the work and answered within one business day. Pick the route that fits, or just email us.",
 } as const;

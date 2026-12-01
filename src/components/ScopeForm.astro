@@ -1,0 +1,60 @@
+---
+// The "request a quote" panel with the enquiry form, shared by the home, services, service
+// and industry pages.
+import { CheckIcon } from "@phosphor-icons/react/dist/ssr";
+import EnquiryForm from "../islands/EnquiryForm";
+import { scope, services } from "../content/services";
+import { contactEmail } from "../content/site";
+
+interface Props {
+  id?: string;
+  title?: string;
+  body?: string;
+  /** Service name to preselect in the form. */
+  defaultTopic?: string;
+}
+const { id = "scope", title = scope.title, body = scope.body, defaultTopic } = Astro.props;
+const promises = [
+  "A reply within one business day, then a short scoping call",
+  "A fixed quote and timeline before any work starts",
+  "Written authorisation before testing begins",
+];
+---
+
+<section id={id} class="reveal mx-auto max-w-7xl scroll-mt-20 px-3 pb-24 sm:px-6">
+  <div class="panel px-5 py-10 sm:px-10 sm:py-14 lg:px-14">
+    <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
+      <div>
+        <p class="eyebrow">Request a quote</p>
+        <h2 class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{title}</h2>
+        <p class="mt-5 text-lg text-pretty text-muted-foreground">{body}</p>
+        <ul class="mt-8 space-y-3">
+          {
+            promises.map((p) => (
+              <li class="flex gap-3">
+                <CheckIcon size={18} weight="bold" className="mt-0.5 shrink-0 text-primary" />
+                {p}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="rounded-xl border border-hairline bg-background/70 p-5 sm:p-7">
+        <EnquiryForm
+          client:visible
+          kind="services"
+          email={contactEmail}
+          orgLabel="Company"
+          orgPlaceholder="Company name"
+          topicLabel="Service"
+          topics={services.map((s) => s.name)}
+          {...(defaultTopic ? { defaultTopic } : {})}
+          messageLabel="What should we test?"
+          messagePlaceholder="Targets, environment (staging or production), number of roles, any deadline or audit."
+          submitLabel="Request a quote"
+          successBody="Thanks. Our team will reply within one business day to set up a short scoping call, then send a fixed quote and timeline."
+        />
+      </div>
+    </div>
+  </div>
+</section>
