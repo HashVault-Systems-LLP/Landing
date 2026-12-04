@@ -218,6 +218,246 @@ html[data-reveal-enabled] .reveal[data-shown] {
   translate: 0 0;
 }
 
+/* ── Motion kit (src/lib/motion.ts) ─────────────────────────────────────────────────── */
+
+/* Until motion.ts takes over, split headings and staggered children stay hidden. If the
+   script never runs they appear anyway after 2.5s. */
+@keyframes failsafe-show {
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-reveal-enabled] :is([data-split]:not([data-split-done]), [data-stagger]:not([data-stagger-done]) > *) {
+    opacity: 0;
+    animation: failsafe-show 0s 2.5s forwards;
+  }
+}
+/* Room under each masked line so descenders aren't clipped while it slides up. */
+.split-line-mask {
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+/* A glow that follows the cursor: a bright rim on the border and a soft wash inside.
+   --mx/--my are set by motion.ts. */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+  --spot: color-mix(in oklch, var(--primary) 75%, transparent);
+  --spot-wash: color-mix(in oklch, var(--primary) 10%, transparent);
+}
+[data-theme="light"] .spotlight {
+  --spot: color-mix(in oklch, var(--primary) 55%, transparent);
+  --spot-wash: color-mix(in oklch, var(--primary) 6%, transparent);
+}
+.spotlight::before,
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+.spotlight::before {
+  padding: 1px;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 65%);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+.spotlight::after {
+  z-index: -1;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--spot-wash), transparent 60%);
+}
+.spotlight:hover::before,
+.spotlight:hover::after {
+  opacity: 1;
+}
+
+/* Vertical hairlines with a light travelling down a few of them. Markup: a .beam-grid
+   layer holding <i class="beam" style="--col:3;--delay:-2s"> elements. */
+.beam-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  --cols: 8;
+  background-image: linear-gradient(to right, var(--hairline) 1px, transparent 1px);
+  background-size: calc(100% / var(--cols)) 100%;
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+}
+.beam {
+  position: absolute;
+  top: 0;
+  left: calc(100% / var(--cols) * var(--col));
+  width: 1px;
+  height: 22%;
+  background: linear-gradient(to bottom, transparent, var(--primary), transparent);
+  box-shadow: 0 0 12px 1px color-mix(in oklch, var(--primary) 60%, transparent);
+  translate: 0 -100%;
+  animation: beam-fall 7s linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+@keyframes beam-fall {
+  to {
+    translate: 0 460%;
+  }
+}
+
+/* Soft lavender light behind the hero and the statement interlude. */
+.aurora {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(60% 55% at 70% 0%, color-mix(in oklch, var(--primary) 22%, transparent), transparent 70%),
+    radial-gradient(40% 45% at 15% 10%, color-mix(in oklch, var(--info) 10%, transparent), transparent 70%);
+}
+[data-theme="light"] .aurora {
+  opacity: 0.55;
+}
+
+/* Primary button: a sheen crosses on hover and the button glows in the brand colour. */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    background-color 200ms,
+    box-shadow 300ms,
+    scale 150ms;
+}
+.btn-sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.38) 50%, transparent 70%);
+  translate: -110% 0;
+  transition: translate 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-sheen:hover::before {
+  translate: 110% 0;
+}
+.btn-sheen:hover {
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--primary) 50%, transparent), 0 8px 32px -6px color-mix(in oklch, var(--primary) 65%, transparent);
+}
+
+/* Steps that light up in order (motion.ts, [data-steps]). Without the script, or with
+   reduced motion, every step shows lit. */
+[data-steps-live] [data-step]:not([data-on]) .step-mark {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+.step-mark {
+  transition:
+    opacity 500ms ease,
+    filter 500ms ease,
+    color 500ms ease,
+    text-shadow 500ms ease;
+}
+[data-step][data-on]:not(:hover) .step-glow {
+  color: color-mix(in oklch, var(--primary) 70%, transparent);
+  text-shadow: 0 0 24px color-mix(in oklch, var(--primary) 45%, transparent);
+}
+[data-steps-rail] {
+  transform-origin: left;
+}
+[data-steps-live] [data-steps-rail] {
+  scale: 0 1;
+}
+[data-steps-rail="y"] {
+  transform-origin: top;
+}
+/* Timeline nodes (detail/Phases.astro) glow once the rail reaches them. */
+.step-node {
+  transition:
+    opacity 500ms ease,
+    filter 500ms ease,
+    box-shadow 500ms ease,
+    background-color 500ms ease;
+}
+[data-step][data-on] .step-node {
+  background: color-mix(in oklch, var(--primary) 14%, var(--background));
+  box-shadow: 0 0 22px -4px color-mix(in oklch, var(--primary) 60%, transparent);
+}
+[data-steps-live] [data-steps-rail="y"] {
+  scale: 1 0;
+}
+.case-end[data-on] .step-mark {
+  animation: alarm 1.6s ease-out 1;
+}
+@keyframes alarm {
+  0% {
+    filter: drop-shadow(0 0 0 transparent);
+  }
+  30% {
+    filter: drop-shadow(0 0 14px var(--destructive));
+  }
+  100% {
+    filter: drop-shadow(0 0 0 transparent);
+  }
+}
+
+/* The approach compare: when it reaches mid-screen the scanner column fades back and the
+   HashVault panel lights up. */
+[data-light-on-view] .compare-dim,
+[data-light-on-view] .compare-lit {
+  transition:
+    opacity 900ms ease,
+    border-color 900ms ease,
+    box-shadow 900ms ease;
+}
+[data-light-on-view][data-lit] .compare-dim {
+  opacity: 0.6;
+}
+[data-light-on-view][data-lit] .compare-lit {
+  border-color: color-mix(in oklch, var(--primary) 45%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--primary) 20%, transparent),
+    0 24px 80px -24px color-mix(in oklch, var(--primary) 45%, transparent);
+}
+
+/* A severity badge that pings once when its section appears. */
+.reveal[data-shown] .sev-ping {
+  animation: sev-ping 1.4s ease-out 0.9s 1;
+}
+@keyframes sev-ping {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--sev) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 14px transparent;
+  }
+}
+
+/* Scroll-brightened statement words (motion.ts sets --p from 0 to 1). */
+.scrub-word {
+  color: color-mix(in oklch, var(--foreground) calc(var(--p, 1) * 100%), var(--muted-foreground));
+}
+
+/* The statement interlude: a large orbit of light rising from below. */
+.orbit {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  width: 140vmax;
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+  border-top: 1px solid color-mix(in oklch, var(--primary) 70%, transparent);
+  box-shadow:
+    0 -2px 40px -4px color-mix(in oklch, var(--primary) 55%, transparent),
+    inset 0 40px 120px -40px color-mix(in oklch, var(--primary) 30%, transparent);
+  mask-image: linear-gradient(to bottom, #000, transparent 18%);
+}
+
 /* Decorative loops only run while their container is on screen (see Base.astro). */
 [data-motion]:not([data-playing]) * {
   animation-play-state: paused !important;
@@ -439,7 +679,16 @@ html[data-reveal-enabled] .reveal[data-shown] {
     transition: none;
   }
   [data-motion] *,
-  .line-in {
+  .line-in,
+  .beam,
+  .sev-ping,
+  .step-mark {
     animation: none !important;
+  }
+  .beam {
+    display: none;
+  }
+  .btn-sheen::before {
+    display: none;
   }
 }

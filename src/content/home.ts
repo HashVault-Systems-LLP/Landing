@@ -34,6 +34,63 @@ export const chain = {
   caption: string;
 };
 
+// The hero's attack graph: the same sample engagement as `chain`, drawn as the path an
+// attacker walks. Each step's evidence line comes from the sample report (`specimen` for the
+// invoice). x/y are node centres on a 560×250 stage.
+export const attackGraph = {
+  header: "zentrova shop · attack path",
+  nodes: [
+    { id: "visitor", title: "Internet", path: "anonymous visitor", x: 80, y: 52 },
+    {
+      id: "login",
+      title: "Login",
+      path: "/auth/login",
+      x: 280,
+      y: 52,
+      sev: "low",
+      cvss: "2.7",
+      request: "POST /auth/login",
+      result: "Different reply for registered numbers",
+    },
+    {
+      id: "otp",
+      title: "OTP verify",
+      path: "/auth/otp/verify",
+      x: 480,
+      y: 52,
+      sev: "critical",
+      cvss: "9.3",
+      request: "POST /auth/otp/verify ×10,000",
+      result: "Every code tried in about six minutes, no lockout",
+    },
+    {
+      id: "invoice",
+      title: "Invoice API",
+      path: "/v2/orders/{id}",
+      x: 420,
+      y: 192,
+      sev: "high",
+      cvss: "7.1",
+      request: "GET /v2/orders/100482/invoice",
+      result: "200 OK · invoice of customer 50211, token of 50388",
+    },
+    {
+      id: "pii",
+      title: "Customer data",
+      path: "any customer",
+      x: 150,
+      y: 192,
+      request: "Chain proven",
+      result: "Anonymous visitor → any customer’s personal data",
+    },
+  ],
+  caption: "From our sample web application report. Zentrova is a fictional client.",
+} as const satisfies {
+  header: string;
+  nodes: readonly { id: string; title: string; path: string; x: number; y: number; sev?: Severity; cvss?: string; request?: string; result?: string }[];
+  caption: string;
+};
+
 export const threat = {
   kicker: "The risk",
   title: "A breach in India has never cost more.",

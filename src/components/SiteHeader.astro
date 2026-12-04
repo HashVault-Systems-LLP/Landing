@@ -1,11 +1,11 @@
 ---
 // Sticky header: flat over the hero, gains a frosted backdrop and border once the page
 // scrolls (data-scrolled, set in Base.astro). The button follows the page. "Services" opens
-// a two-column menu of every service and industry page; "Company" opens About and Community
-// (data-dropdown, Base.astro).
+// a three-column menu of every service, industry and use-case page; "Company"
+// opens About and Community (data-dropdown, Base.astro).
 import { ArrowRightIcon, CaretDownIcon, FilePdfIcon, MoonIcon, SunIcon } from "@phosphor-icons/react/dist/ssr";
 import Logo from "./Logo.astro";
-import { industryIcon, serviceIcon } from "./services/icons";
+import { industryIcon, serviceIcon, useCaseIcon } from "./services/icons";
 import { companyMenu, defaultCta, pages, servicesMenu } from "../content/site";
 import { btnPrimary } from "../lib/ui";
 
@@ -39,58 +39,78 @@ const mobileSub = "block rounded-lg px-3 py-2 text-sm hover:bg-foreground/[0.05]
     </a>
 
     <nav class="mx-auto hidden items-center gap-0.5 lg:flex" aria-label="Primary">
-      <!-- Services -->
-      <div class="group/dd relative" data-dropdown>
+      <!-- Services. Not `relative`: the wide panel centres on the header bar, not the button. -->
+      <div class="group/dd" data-dropdown>
         <button type="button" aria-expanded="false" aria-controls="services-menu" data-active={servicesActive ? "" : undefined} class={menuButton}>
           {servicesPage.label}
           <CaretDownIcon size={12} weight="bold" className={caret} />
         </button>
-        <div id="services-menu" class:list={[menuPanel, "w-[44rem]"]}>
-          <div class="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-2 rounded-2xl border border-hairline bg-card p-3 shadow-[0_24px_60px_-20px_var(--shade)]">
-            <div>
-              <p class="eyebrow px-2.5 pt-1 pb-2 !text-[11px] !text-muted-foreground">Services</p>
-              <ul>
-                {
-                  servicesMenu.services.map((s) => {
-                    const Icon = serviceIcon(s.slug);
-                    return (
-                      <li>
-                        <a href={s.href} class={menuLink} aria-current={path === s.href ? "page" : undefined}>
-                          <Icon size={18} weight="duotone" className="shrink-0 text-primary" />
-                          {s.label}
-                        </a>
-                      </li>
-                    );
-                  })
-                }
-              </ul>
-              <a href={servicesPage.href} class="mt-1 flex items-center gap-1.5 px-2.5 py-2 text-sm font-medium text-primary hover:underline">
+        <div id="services-menu" class:list={[menuPanel, "w-[62rem]"]}>
+          <div class="rounded-2xl border border-hairline bg-card p-3 shadow-[0_24px_60px_-20px_var(--shade)]">
+            <div class="grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1fr)] gap-2">
+              <div class="p-2">
+                <p class="eyebrow px-2.5 pt-1 pb-2 !text-[11px] !text-muted-foreground">Services</p>
+                <ul>
+                  {
+                    servicesMenu.services.map((s) => {
+                      const Icon = serviceIcon(s.slug);
+                      return (
+                        <li>
+                          <a href={s.href} class={menuLink} aria-current={path === s.href ? "page" : undefined}>
+                            <Icon size={18} weight="duotone" className="shrink-0 text-primary" />
+                            {s.label}
+                          </a>
+                        </li>
+                      );
+                    })
+                  }
+                </ul>
+              </div>
+              <div class="rounded-xl bg-sink p-2">
+                <p class="eyebrow px-2.5 pt-1 pb-2 !text-[11px] !text-muted-foreground">Industries</p>
+                <ul>
+                  {
+                    servicesMenu.industries.map((s) => {
+                      const Icon = industryIcon(s.slug);
+                      return (
+                        <li>
+                          <a href={s.href} class={menuLink} aria-current={path === s.href ? "page" : undefined}>
+                            <Icon size={18} weight="duotone" className="shrink-0 text-primary" />
+                            {s.label}
+                          </a>
+                        </li>
+                      );
+                    })
+                  }
+                </ul>
+              </div>
+              <div class="rounded-xl bg-sink p-2">
+                <p class="eyebrow px-2.5 pt-1 pb-2 !text-[11px] !text-muted-foreground">Use cases</p>
+                <ul>
+                  {
+                    servicesMenu.useCases.map((s) => {
+                      const Icon = useCaseIcon(s.slug);
+                      return (
+                        <li>
+                          <a href={s.href} class={menuLink} aria-current={path === s.href ? "page" : undefined}>
+                            <Icon size={18} weight="duotone" className="shrink-0 text-primary" />
+                            {s.label}
+                          </a>
+                        </li>
+                      );
+                    })
+                  }
+                </ul>
+              </div>
+            </div>
+            <div class="mt-2 flex items-center justify-between gap-4 border-t border-hairline px-2.5 pt-3 pb-1">
+              <a href={servicesPage.href} class="flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
                 All services <ArrowRightIcon size={13} weight="bold" />
               </a>
-            </div>
-            <div class="flex flex-col rounded-xl bg-sink p-2">
-              <p class="eyebrow px-2.5 pt-1 pb-2 !text-[11px] !text-muted-foreground">Industries</p>
-              <ul>
-                {
-                  servicesMenu.industries.map((s) => {
-                    const Icon = industryIcon(s.slug);
-                    return (
-                      <li>
-                        <a href={s.href} class={menuLink} aria-current={path === s.href ? "page" : undefined}>
-                          <Icon size={18} weight="duotone" className="shrink-0 text-primary" />
-                          {s.label}
-                        </a>
-                      </li>
-                    );
-                  })
-                }
-              </ul>
-              <a href="/services#reports" class="mt-auto flex gap-3 rounded-lg border border-hairline bg-background/60 p-3 transition-colors hover:border-primary/40">
-                <FilePdfIcon size={20} weight="duotone" className="mt-0.5 shrink-0 text-primary" />
-                <span>
-                  <span class="block text-sm font-medium">Sample reports</span>
-                  <span class="block text-xs text-muted-foreground">See exactly what you get, for every service.</span>
-                </span>
+              <a href="/services#reports" class="group/rep flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
+                <FilePdfIcon size={18} weight="duotone" className="text-primary" />
+                Sample reports for every service
+                <ArrowRightIcon size={13} className="transition-transform group-hover/rep:translate-x-0.5" />
               </a>
             </div>
           </div>
@@ -189,6 +209,14 @@ const mobileSub = "block rounded-lg px-3 py-2 text-sm hover:bg-foreground/[0.05]
           <p class="eyebrow px-3 pt-3 pb-1 !text-[11px] !text-muted-foreground">Industries</p>
           {
             servicesMenu.industries.map((s) => (
+              <a href={s.href} aria-current={path === s.href ? "page" : undefined} class={mobileSub}>
+                {s.label}
+              </a>
+            ))
+          }
+          <p class="eyebrow px-3 pt-3 pb-1 !text-[11px] !text-muted-foreground">Use cases</p>
+          {
+            servicesMenu.useCases.map((s) => (
               <a href={s.href} aria-current={path === s.href ? "page" : undefined} class={mobileSub}>
                 {s.label}
               </a>

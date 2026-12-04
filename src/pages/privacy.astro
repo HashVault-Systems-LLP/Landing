@@ -1,7 +1,10 @@
 ---
 import Base from "../layouts/Base.astro";
 import SiteFooter from "../components/SiteFooter.astro";
+import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr";
 import SiteHeader from "../components/SiteHeader.astro";
+import DetailHero from "../components/detail/DetailHero.astro";
+import AttackField from "../components/hero/AttackField.astro";
 import { company, contactEmail } from "../content/site";
 
 const effectiveDate = "11 November 2026";
@@ -100,12 +103,18 @@ const sections: { title: string; body: string[]; list?: string[]; after?: string
   description="How HashVault Systems LLP collects, uses and protects information submitted through our website."
 >
   <SiteHeader />
-  <main class="mx-auto max-w-3xl px-6 pt-12 pb-24 sm:pt-20">
-    <p class="mb-3 text-sm font-medium text-primary">Legal</p>
-    <h1 class="font-display text-4xl font-semibold tracking-[-0.035em] sm:text-5xl">Privacy policy</h1>
-    <p class="mt-4 text-sm text-muted-foreground">Effective date: {effectiveDate}</p>
+  <AttackField path={false} />
+  <main>
+    <DetailHero
+      kind="Legal"
+      icon={ShieldCheckIcon}
+      title="Privacy policy"
+      summary={`How ${company.legalName} collects, uses and protects the information you share with us. Effective ${effectiveDate}.`}
+      primary={null}
+    />
 
-    <div class="prose-post mt-12 !text-base">
+    <div class="mx-auto max-w-7xl px-3 pb-24 sm:px-6">
+    <div class="panel prose-post mx-auto max-w-4xl [&>section:first-child>h2]:!mt-0 px-6 py-10 !text-base sm:px-12 sm:py-14">
       {
         sections.map((s, i) => (
           <section>
@@ -128,6 +137,7 @@ const sections: { title: string; body: string[]; list?: string[]; after?: string
           </section>
         ))
       }
+    </div>
     </div>
   </main>
   <SiteFooter />

@@ -1,0 +1,137 @@
+---
+// The hero every page except home shares, so the whole site reads as one family:
+// breadcrumb (optional), what kind of page it is, an icon (or the logo), the title, summary,
+// optional status badge and chips, two actions, and an aside panel (slot "aside") on wide
+// screens. Without an aside it becomes a single, narrower column. It starts under the sticky
+// header so its glow runs behind the bar, like the home hero.
+import type { Icon as IconType } from "@phosphor-icons/react";
+import { ArrowRightIcon, CaretRightIcon } from "@phosphor-icons/react/dist/ssr";
+import Logo from "../Logo.astro";
+import { btnPrimary, btnSecondary } from "../../lib/ui";
+
+interface Props {
+  crumbs?: readonly { label: string; href?: string }[];
+  kind: string;
+  /** A Phosphor icon; leave it out to show the HashVault mark instead. */
+  icon?: IconType;
+  title: string;
+  summary: string;
+  /** A status pill above the title, e.g. "Coming soon". */
+  badge?: { text: string; tone?: "success" | "warning" };
+  chips?: readonly string[];
+  chipsLabel?: string;
+  primary?: { label: string; href: string; external?: boolean } | null;
+  secondary?: { label: string; href: string; external?: boolean };
+}
+const {
+  crumbs,
+  kind,
+  icon: Icon,
+  title,
+  summary,
+  badge,
+  chips,
+  chipsLabel,
+  primary = { label: "Request a quote", href: "#scope" },
+  secondary,
+} = Astro.props;
+const hasAside = Astro.slots.has("aside");
+---
+
+<div class="relative isolate -mt-[4.25rem] pt-[4.25rem]">
+  <div class="aurora inset-0" aria-hidden="true"></div>
+  <section class="mx-auto max-w-7xl px-5 pt-10 pb-16 sm:px-6 sm:pt-14 sm:pb-20">
+    {
+      crumbs?.length ? (
+        <nav aria-label="Breadcrumb" class="mb-10">
+          <ol class="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+            {crumbs.map((c, i) => (
+              <>
+                {i > 0 ? (
+                  <li aria-hidden="true">
+                    <CaretRightIcon size={12} />
+                  </li>
+                ) : null}
+                <li aria-current={i === crumbs.length - 1 ? "page" : undefined} class:list={[i === crumbs.length - 1 && "text-foreground"]}>
+                  {c.href ? (
+                    <a href={c.href} class="hover:text-foreground">
+                      {c.label}
+                    </a>
+                  ) : (
+                    c.label
+                  )}
+                </li>
+              </>
+            ))}
+          </ol>
+        </nav>
+      ) : null
+    }
+
+    <div class:list={["grid items-center gap-12", hasAside ? "lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-16" : "max-w-4xl"]}>
+      <div>
+        <div class="flex flex-wrap items-center gap-3">
+          <span
+            class="grid size-12 place-items-center rounded-xl border border-primary/30 bg-primary/10 text-primary shadow-[0_0_32px_-6px_color-mix(in_oklch,var(--primary)_60%,transparent)]"
+          >
+            {Icon ? <Icon size={24} weight="duotone" /> : <Logo class="size-7" />}
+          </span>
+          <span class="eyebrow">{kind}</span>
+          {
+            badge ? (
+              <span class="inline-flex items-center gap-2 rounded-full border border-hairline bg-background/40 px-3 py-1 text-xs text-muted-foreground backdrop-blur-sm">
+                <span class:list={["size-2 rounded-full", badge.tone === "warning" ? "bg-warning" : "bg-success"]} />
+                {badge.text}
+              </span>
+            ) : null
+          }
+        </div>
+        <h1 data-split class="mt-6 font-display text-[2.6rem] leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-6xl">{title}</h1>
+        <p class="mt-6 max-w-2xl text-lg text-pretty text-muted-foreground">{summary}</p>
+        {
+          chips?.length ? (
+            <ul data-stagger class="mt-6 flex flex-wrap gap-1.5" aria-label={chipsLabel}>
+              {chips.map((c) => (
+                <li class="rounded-md border border-hairline bg-background/40 px-2 py-0.5 font-mono text-xs text-muted-foreground backdrop-blur-sm">{c}</li>
+              ))}
+            </ul>
+          ) : null
+        }
+        <slot name="below" />
+        {
+          primary || secondary ? (
+            <div class="mt-9 flex flex-wrap gap-3">
+              {primary ? (
+                <a
+                  href={primary.href}
+                  class:list={[btnPrimary, "group h-12 px-6 text-base"]}
+                  {...(primary.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                >
+                  {primary.label}
+                  <ArrowRightIcon size={16} weight="bold" className="transition-transform group-hover:translate-x-0.5" />
+                </a>
+              ) : null}
+              {secondary ? (
+                <a
+                  href={secondary.href}
+                  class:list={[btnSecondary, "h-12 px-6 text-base backdrop-blur-sm"]}
+                  {...(secondary.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                >
+                  {secondary.label}
+                </a>
+              ) : null}
+            </div>
+          ) : null
+        }
+        <slot name="after" />
+      </div>
+      {
+        hasAside ? (
+          <div class="min-w-0 [&_.panel]:backdrop-blur-md">
+            <slot name="aside" />
+          </div>
+        ) : null
+      }
+    </div>
+  </section>
+</div>

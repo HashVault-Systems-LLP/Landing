@@ -1,0 +1,26 @@
+---
+// The opening section of a detail page: a plain-language explanation on the left (the first
+// paragraph set larger as a lede) and supporting content on the right (default slot).
+interface Props {
+  id?: string;
+  kicker: string;
+  title: string;
+  paragraphs: readonly string[];
+}
+const { id = "overview", kicker, title, paragraphs } = Astro.props;
+const [lede, ...rest] = paragraphs;
+---
+
+<section id={id} class="reveal mx-auto max-w-7xl scroll-mt-32 px-5 py-24 sm:px-6 sm:py-28">
+  <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+    <div class="lg:sticky lg:top-36 lg:self-start">
+      <p class="eyebrow">{kicker}</p>
+      <h2 data-split class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{title}</h2>
+      {lede ? <p class="mt-6 text-xl leading-relaxed text-pretty">{lede}</p> : null}
+      {rest.map((p) => <p class="mt-4 text-lg leading-relaxed text-pretty text-muted-foreground">{p}</p>)}
+    </div>
+    <div class="min-w-0">
+      <slot />
+    </div>
+  </div>
+</section>

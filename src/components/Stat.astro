@@ -12,7 +12,7 @@ const { stat, wide = false, class: className } = Astro.props;
 ---
 
 <figure class:list={["flex flex-col", wide && "lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-12", className]}>
-  <p class:list={["font-display text-4xl leading-none font-semibold tracking-[-0.035em] sm:text-[2.6rem]", wide && "lg:text-6xl"]}>{stat.value}</p>
+  <p data-count class:list={["font-display text-4xl tabular-nums leading-none font-semibold tracking-[-0.035em] sm:text-[2.6rem]", wide && "lg:text-6xl"]}>{stat.value}</p>
   <figcaption class:list={["mt-4 flex flex-1 flex-col", wide && "lg:mt-0"]}>
     <span class="text-sm text-pretty text-muted-foreground">{stat.claim}</span>
     <a

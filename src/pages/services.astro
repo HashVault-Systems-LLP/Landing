@@ -10,11 +10,13 @@ import SiteHeader from "../components/SiteHeader.astro";
 import AiFunnel from "../components/services/AiFunnel.astro";
 import ReportMock from "../components/services/ReportMock.astro";
 import ReportTile from "../components/services/ReportTile.astro";
-import { industryIcon, serviceIcon } from "../components/services/icons";
+import AttackField from "../components/hero/AttackField.astro";
+import { industryIcon, serviceIcon, useCaseIcon } from "../components/services/icons";
 import { industries } from "../content/industries";
 import { fromPrice, included, pricingNote } from "../content/pricing";
 import { aiTesting, deliverables, faq, hero, method, principles, services } from "../content/services";
 import { productHref, productName } from "../content/site";
+import { useCases } from "../content/use-cases";
 import { btnPrimary, btnSecondary } from "../lib/ui";
 ---
 
@@ -23,13 +25,15 @@ import { btnPrimary, btnSecondary } from "../lib/ui";
   description="AI-powered penetration testing for web apps, APIs, networks, cloud (CSPM), mobile apps, and AI, LLM and MCP systems. Every finding verified by a practitioner, with reports your engineers can act on."
 >
   <SiteHeader />
+  <AttackField path={false} />
 
   <main>
-    <!-- Hero -->
-    <section>
+    <!-- Hero. It starts under the sticky header so its glow runs behind the bar. -->
+    <section class="relative isolate -mt-[4.25rem] pt-[4.25rem]">
+      <div class="aurora inset-0" aria-hidden="true"></div>
       <div class="mx-auto max-w-4xl px-5 pt-16 text-center sm:px-6 sm:pt-24">
         <p class="eyebrow">{hero.badge}</p>
-        <h1 class="mt-5 font-display text-[2.7rem] leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-7xl">{hero.title}</h1>
+        <h1 data-split class="mt-5 font-display text-[2.7rem] leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-7xl">{hero.title}</h1>
         <p class="mx-auto mt-6 max-w-2xl text-lg text-pretty text-muted-foreground">{hero.body}</p>
         <div class="mt-9 flex flex-wrap justify-center gap-3">
           <a href="#scope" class:list={[btnPrimary, "group h-12 px-6 text-base"]}>
@@ -90,9 +94,9 @@ import { btnPrimary, btnSecondary } from "../lib/ui";
     </section>
 
     <!-- Services -->
-    <section id="services" class="reveal mx-auto max-w-7xl scroll-mt-20 px-5 py-24 sm:px-6 sm:py-32">
+    <section id="services" class="reveal mx-auto max-w-7xl scroll-mt-32 px-5 py-24 sm:px-6 sm:py-32">
       <SectionHead kicker="What we test" title="Seven services, one method" body="Each engagement is scoped to your system and tested against the public methodology for that surface. Every service has its own page, with a sample report." />
-      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div data-stagger class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {
           services.map((s) => (
             <LinkCard href={`/services/${s.slug}`} title={s.name} body={s.summary} icon={serviceIcon(s.slug)} note={fromPrice(s.slug)} />
@@ -132,10 +136,18 @@ import { btnPrimary, btnSecondary } from "../lib/ui";
     </section>
 
     <!-- Industries -->
-    <section id="industries" class="reveal mx-auto max-w-7xl scroll-mt-20 px-5 pb-24 sm:px-6 sm:pb-32">
+    <section id="industries" class="reveal mx-auto max-w-7xl scroll-mt-32 px-5 pb-24 sm:px-6 sm:pb-32">
       <SectionHead kicker="Industries" title="Testing shaped to your industry" body="The threats, systems and regulations differ by sector. So does what we test first." />
-      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div data-stagger class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {industries.map((ind) => <LinkCard href={`/industries/${ind.slug}`} title={ind.name} body={ind.summary} icon={industryIcon(ind.slug)} />)}
+      </div>
+    </section>
+
+    <!-- Use cases -->
+    <section id="use-cases" class="reveal mx-auto max-w-7xl scroll-mt-32 px-5 pb-24 sm:px-6 sm:pb-32">
+      <SectionHead kicker="Use cases" title="Start from your situation" body="An audit, a launch, an enterprise deal, an AI feature: each needs a different scope. Here's what we'd test for each." />
+      <div data-stagger class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {useCases.map((u) => <LinkCard href={`/use-cases/${u.slug}`} title={u.name} body={u.summary} icon={useCaseIcon(u.slug)} />)}
       </div>
     </section>
 
@@ -143,7 +155,7 @@ import { btnPrimary, btnSecondary } from "../lib/ui";
     <section id="reports" class="reveal scroll-mt-20 border-y border-hairline bg-foreground/[0.015]">
       <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
         <SectionHead kicker="Sample reports" title="Read what we deliver" body="A full report for every service, from fictitious engagements: executive summary, attack narrative, and every finding with evidence, CVSS score and fix." />
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div data-stagger class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {services.map((s) => <ReportTile service={s} />)}
         </div>
       </div>
@@ -194,10 +206,10 @@ import { btnPrimary, btnSecondary } from "../lib/ui";
     <!-- Principles -->
     <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
       <SectionHead kicker="How we work" title="AI in the loop, people in charge" />
-      <div class="grid gap-3 md:grid-cols-3">
+      <div data-stagger class="grid gap-3 md:grid-cols-3">
         {
           principles.map((p) => (
-            <div class="panel p-6">
+            <div class="panel spotlight p-6">
               <h3 class="font-display text-xl font-semibold tracking-tight">{p.title}</h3>
               <p class="mt-2 text-pretty text-muted-foreground">{p.body}</p>
             </div>

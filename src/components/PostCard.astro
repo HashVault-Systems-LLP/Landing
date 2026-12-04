@@ -9,7 +9,7 @@ const { post, excerpt = false } = Astro.props;
 const cover = coverOf(post);
 ---
 
-<a href={`/blog/${post.id}`} class="group flex flex-col overflow-hidden rounded-xl bg-card border border-hairline transition-colors hover:border-foreground/15">
+<a href={`/blog/${post.id}`} class="spotlight group flex flex-col overflow-hidden rounded-xl border border-hairline bg-card transition-colors hover:border-primary/35">
   {
     cover ? (
       <img src={cover} alt="" width="640" height="320" loading="lazy" decoding="async" class="aspect-[2/1] w-full object-cover" />

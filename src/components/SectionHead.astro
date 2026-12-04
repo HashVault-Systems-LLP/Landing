@@ -19,7 +19,7 @@ const { kicker, title, body, center = false, wide = false } = Astro.props;
 >
   <div class:list={[wide ? "max-w-4xl" : "max-w-3xl", center && "flex flex-col items-center"]}>
     <p class="eyebrow">{kicker}</p>
-    <h2 class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{title}</h2>
+    <h2 data-split class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{title}</h2>
     {body ? <p class="mt-5 max-w-2xl text-lg text-pretty text-muted-foreground">{body}</p> : null}
   </div>
   <slot name="action" />

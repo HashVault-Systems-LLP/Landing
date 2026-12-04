@@ -16,12 +16,12 @@ const term = "font-mono text-[0.68rem] tracking-[0.14em] text-muted-foreground u
   <div class="px-6 py-7 sm:px-8">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <span class="font-mono text-xs text-muted-foreground">{f.id}</span>
-      <span class:list={["sev", `sev-${f.severity}`]}>{f.severity} · CVSS {f.cvss}</span>
+      <span class:list={["sev sev-ping", `sev-${f.severity}`]}>{f.severity} · CVSS {f.cvss}</span>
     </div>
     <h3 class="mt-3 font-display text-2xl leading-tight font-semibold tracking-tight text-balance">{f.title}</h3>
     <p class="mt-2 font-mono text-[0.68rem] break-all text-muted-foreground/80">{f.vector}</p>
 
-    <dl class="mt-6 grid gap-5 text-[0.92rem] leading-relaxed">
+    <dl data-stagger class="mt-6 grid gap-5 text-[0.92rem] leading-relaxed">
       <div class={row}>
         <dt class={term}>Affected</dt>
         <dd class="font-mono text-[0.82rem] break-all">{f.target}</dd>

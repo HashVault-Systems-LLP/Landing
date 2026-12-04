@@ -1,0 +1,32 @@
+---
+// Fixed WebGL backdrop for the home page (see attack-field.ts): the field sits behind every
+// section and the camera glides across it as the page scrolls. Purely decorative: hidden from
+// assistive tech, ignores the pointer, and fades in only once it has drawn. three.js is
+// fetched after the page has loaded, so it never delays the first paint. `path={false}` drops
+// the attack-path animation, which belongs to the home hero.
+interface Props {
+  path?: boolean;
+}
+const { path = true } = Astro.props;
+---
+
+<div class="pointer-events-none fixed inset-0 -z-10" aria-hidden="true">
+  <canvas
+    data-attack-field
+    data-path={path ? "on" : "off"}
+    class="absolute inset-0 size-full opacity-0 transition-opacity duration-[1600ms] [mask-image:linear-gradient(to_bottom,transparent_0%,#000_30%)] data-ready:opacity-100"
+  ></canvas>
+</div>
+
+<script>
+  // Phones and Data Saver connections skip the WebGL field (the aurora glow still shows):
+  // a fixed full-screen WebGL layer costs too much CPU and battery there.
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-attack-field]");
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  if (canvas && !saveData && !matchMedia("(max-width: 767px)").matches) {
+    const start = () => import("./attack-field").then(({ mountAttackField }) => mountAttackField(canvas, { path: canvas.dataset.path !== "off" })).catch(() => {});
+    const whenIdle = () => ("requestIdleCallback" in window ? requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 200));
+    if (document.readyState === "complete") whenIdle();
+    else addEventListener("load", whenIdle, { once: true });
+  }
+</script>

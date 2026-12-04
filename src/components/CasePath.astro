@@ -8,26 +8,36 @@ const icons = [GlobeIcon, FileTextIcon, CodeIcon, UploadSimpleIcon, TerminalWind
 const last = casePath.steps.length - 1;
 ---
 
-<ol class="grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-5">
-  {
-    casePath.steps.map((s, i) => {
-      const Icon = icons[i] ?? GlobeIcon;
-      const end = i === last;
-      return (
-        <li
-          class:list={[
-            "p-6",
-            end ? "bg-[color-mix(in_oklch,var(--destructive)_7%,var(--background))] sm:col-span-2 lg:col-span-1" : "bg-background",
-          ]}
-        >
-          <span class="flex items-center justify-between gap-3">
-            <Icon size={22} weight="duotone" className={end ? "text-destructive" : "text-primary"} />
-            <span class="font-mono text-xs text-muted-foreground">Step {i + 1}</span>
-          </span>
-          <h3 class:list={["mt-4 font-display text-lg font-semibold tracking-tight", end && "text-destructive"]}>{s.label}</h3>
-          <p class="mt-2 text-sm text-pretty text-muted-foreground">{s.body}</p>
-        </li>
-      );
-    })
-  }
-</ol>
+<!-- data-steps: the path lights up step by step as it scrolls through (src/lib/motion.ts). -->
+<div class="relative" data-steps>
+  <span
+    class="absolute inset-x-3 -top-px z-10 hidden h-0.5 rounded-full bg-linear-to-r from-primary via-primary to-destructive shadow-[0_0_16px_var(--primary)] lg:block"
+    data-steps-rail
+    aria-hidden="true"></span>
+  <ol class="grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-5">
+    {
+      casePath.steps.map((s, i) => {
+        const Icon = icons[i] ?? GlobeIcon;
+        const end = i === last;
+        return (
+          <li
+            data-step
+            class:list={[
+              "p-6",
+              end ? "case-end bg-[color-mix(in_oklch,var(--destructive)_7%,var(--background))] sm:col-span-2 lg:col-span-1" : "bg-background",
+            ]}
+          >
+            <span class="flex items-center justify-between gap-3">
+              <span class="step-mark">
+                <Icon size={22} weight="duotone" className={end ? "text-destructive" : "text-primary"} />
+              </span>
+              <span class="font-mono text-xs text-muted-foreground">Step {i + 1}</span>
+            </span>
+            <h3 class:list={["mt-4 font-display text-lg font-semibold tracking-tight", end && "text-destructive"]}>{s.label}</h3>
+            <p class="mt-2 text-sm text-pretty text-muted-foreground">{s.body}</p>
+          </li>
+        );
+      })
+    }
+  </ol>
+</div>

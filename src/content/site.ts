@@ -2,6 +2,7 @@
 // services.ts, industries.ts, workshops.ts and about.ts.
 import { industries } from "./industries";
 import { services } from "./services";
+import { useCases } from "./use-cases";
 
 export const contactEmail = "hello@hashvaultsystems.com";
 export const discordUrl = "https://discord.gg/vzkckMfD9B";
@@ -28,7 +29,7 @@ export const pages = [
   {
     label: "Services",
     href: "/services",
-    match: ["/services", "/industries"],
+    match: ["/services", "/industries", "/use-cases"],
     cta: { label: "Request a quote", href: "/services#scope" },
   },
   {
@@ -67,7 +68,7 @@ export const companyMenu = {
   ],
 } as const;
 
-// The Services menu: every service and industry page.
+// The Services menu: every service, industry and use-case page.
 export const servicesMenu = {
   services: services.map((s) => ({
     slug: s.slug,
@@ -78,6 +79,11 @@ export const servicesMenu = {
     slug: i.slug,
     label: i.name,
     href: `/industries/${i.slug}`,
+  })),
+  useCases: useCases.map((u) => ({
+    slug: u.slug,
+    label: u.short,
+    href: `/use-cases/${u.slug}`,
   })),
 } as const;
 
@@ -100,6 +106,13 @@ export const footer = {
       links: industries.map((i) => ({
         label: i.name,
         href: `/industries/${i.slug}`,
+      })),
+    },
+    {
+      title: "Use cases",
+      links: useCases.map((u) => ({
+        label: u.name,
+        href: `/use-cases/${u.slug}`,
       })),
     },
     {

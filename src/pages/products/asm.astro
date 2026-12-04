@@ -1,6 +1,7 @@
 ---
 import {
   ArrowRightIcon,
+  BinocularsIcon,
   BuildingsIcon,
   CheckIcon,
   ClipboardTextIcon,
@@ -12,6 +13,9 @@ import Faq from "../../components/Faq.astro";
 import SectionHead from "../../components/SectionHead.astro";
 import SiteFooter from "../../components/SiteFooter.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
+import DetailHero from "../../components/detail/DetailHero.astro";
+import PointGrid from "../../components/detail/PointGrid.astro";
+import SubNav from "../../components/detail/SubNav.astro";
 import AttestationDoc from "../../components/asm/AttestationDoc.astro";
 import AttributionGraph from "../../components/asm/AttributionGraph.astro";
 import CoverageLedger from "../../components/asm/CoverageLedger.astro";
@@ -36,7 +40,6 @@ import {
   spine,
 } from "../../content/product";
 import { contactEmail, productName } from "../../content/site";
-import { btnPrimary, btnSecondary } from "../../lib/ui";
 
 // What the fingerprint corpus targets first: edge devices and AI infrastructure.
 const fingerprints = [
@@ -66,6 +69,15 @@ const aiTargets = ["Ollama on any port", "vLLM and TGI", "LiteLLM gateways", "n8
 const visuals = { easm: AttributionGraph, find: QueryConsole, prove: ChainProof, audit: AttestationDoc };
 const audienceIcons = [RocketLaunchIcon, BuildingsIcon, ClipboardTextIcon];
 const safetyTone = ["bg-success/70", "bg-info/70", "bg-primary/70", "bg-warning/70", "bg-destructive"];
+const sections = [
+  { id: "how-it-works", label: "How it works" },
+  { id: "ai-edge", label: "AI on the edge" },
+  { id: "chains", label: "Chains" },
+  { id: "safety", label: "Safety" },
+  { id: "roadmap", label: "Roadmap" },
+  { id: "faq", label: "FAQ" },
+  { id: "early-access", label: "Early access" },
+];
 ---
 
 <Base
@@ -75,75 +87,71 @@ const safetyTone = ["bg-success/70", "bg-info/70", "bg-primary/70", "bg-warning/
   <SiteHeader />
 
   <main>
-    <!-- Hero -->
-    <section class="relative isolate overflow-hidden">
-      <div class="mx-auto grid max-w-7xl items-center gap-6 px-5 pt-8 pb-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-4 lg:pt-14">
-        <div class="relative z-10">
-          <p class="inline-flex items-center gap-2 rounded-full border border-hairline bg-foreground/[0.03] px-3 py-1 text-xs text-muted-foreground sm:text-sm">
-            <span class="size-2 rounded-full bg-warning"></span>
-            {hero.badge}
-          </p>
-          <p class="mt-6 font-mono text-sm text-primary">{productName}</p>
-          <h1 class="mt-2 font-display text-[2.6rem] leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-6xl lg:text-[4.1rem]">
-            {hero.title}
-          </h1>
-          <p class="mt-5 max-w-xl text-lg text-pretty text-muted-foreground">{hero.body}</p>
-          <div class="mt-8 flex flex-wrap gap-3">
-            <a href="#early-access" class:list={[btnPrimary, "group h-12 px-6 text-base"]}>
-              {hero.primaryCta}
-              <ArrowRightIcon size={16} weight="bold" className="transition-transform group-hover:translate-x-0.5" />
-            </a>
-            <a href="#how-it-works" class:list={[btnSecondary, "h-12 px-6 text-base"]}>{hero.secondaryCta}</a>
-          </div>
-          <ol class="mt-8 flex flex-wrap items-center gap-1.5 font-mono text-sm" aria-label="How it will work">
-            {
-              spine.map((s, i) => (
-                <li class="flex items-center gap-1.5">
-                  {i > 0 ? <ArrowRightIcon size={12} className="text-muted-foreground" /> : null}
-                  <a href={`#${s.id}`} class="rounded-md border border-primary/30 bg-primary/[0.07] px-2.5 py-1 text-primary transition-colors hover:bg-primary/15">
-                    {s.title}
-                  </a>
-                </li>
-              ))
-            }
-          </ol>
-          <ul class="mt-8 grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm text-muted-foreground sm:max-w-md">
-            {
-              hero.facts.map((f) => (
-                <li class="flex items-center gap-2">
-                  <CheckIcon size={14} weight="bold" className="shrink-0 text-primary" />
-                  {f}
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-
-        <div class="relative mx-auto w-full max-w-[640px] lg:-mr-10 lg:max-w-none">
-          <Globe client:load servers={servers} />
-          <div class="mt-2 flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs text-muted-foreground">
-            <span class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-destructive"></span>Verified exposure</span>
-            <span class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-warning"></span>Needs review</span>
-            <span class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-primary"></span>HashVault scanner, India</span>
-            <span class="font-mono">illustrative</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="mx-auto max-w-7xl px-5 pb-6 sm:px-6">
-        <p class="mb-3 font-mono text-xs text-muted-foreground">First fingerprints: edge devices and AI infrastructure</p>
-        <ul class="flex flex-wrap gap-2" aria-label="Technologies we fingerprint">
+    <DetailHero
+      kind={productName}
+      icon={BinocularsIcon}
+      badge={{ text: hero.badge, tone: "warning" }}
+      title={hero.title}
+      summary={hero.body}
+      primary={{ label: hero.primaryCta, href: "#early-access" }}
+      secondary={{ label: hero.secondaryCta, href: "#how-it-works" }}
+    >
+      <div slot="after">
+        <ol class="mt-8 flex flex-wrap items-center gap-1.5 font-mono text-sm" aria-label="How it will work">
           {
-            fingerprints.map((f) => (
-              <li class="rounded-md border border-hairline bg-foreground/[0.02] px-3 py-1.5 font-mono text-xs whitespace-nowrap text-muted-foreground">{f}</li>
+            spine.map((s, i) => (
+              <li class="flex items-center gap-1.5">
+                {i > 0 ? <ArrowRightIcon size={12} className="text-muted-foreground" /> : null}
+                <a href={`#${s.id}`} class="rounded-md border border-primary/30 bg-primary/[0.07] px-2.5 py-1 text-primary transition-colors hover:bg-primary/15">
+                  {s.title}
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+        <ul class="mt-8 grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm text-muted-foreground sm:max-w-md">
+          {
+            hero.facts.map((f) => (
+              <li class="flex items-center gap-2">
+                <CheckIcon size={14} weight="bold" className="shrink-0 text-primary" />
+                {f}
+              </li>
             ))
           }
         </ul>
       </div>
-    </section>
+      <div slot="aside" class="relative mx-auto w-full max-w-[640px] lg:max-w-none">
+        <!-- Phones get a still of the globe; the interactive WebGL one loads from tablet width up,
+             which keeps a 2s start-up task off mobile CPUs. The canvas carries the label. -->
+        <div class="relative">
+          <Globe client:media="(min-width: 768px)" servers={servers} />
+          <img src="/globe/poster-dark.webp" alt="" width="560" height="560" decoding="async" class="globe-poster globe-poster-dark" />
+          <img src="/globe/poster-light.webp" alt="" width="560" height="560" decoding="async" class="globe-poster globe-poster-light" />
+        </div>
+        <div class="mt-2 flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs text-muted-foreground">
+          <span class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-destructive"></span>Verified exposure</span>
+          <span class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-warning"></span>Needs review</span>
+          <span class="flex items-center gap-1.5"><span class="size-2 rounded-full bg-primary"></span>HashVault scanner, India</span>
+          <span class="font-mono">illustrative</span>
+        </div>
+      </div>
+    </DetailHero>
+
+    <div class="mx-auto max-w-7xl px-5 pb-10 sm:px-6">
+      <p class="mb-3 font-mono text-xs text-muted-foreground">First fingerprints: edge devices and AI infrastructure</p>
+      <ul data-stagger class="flex flex-wrap gap-2" aria-label="Technologies we fingerprint">
+        {
+          fingerprints.map((f) => (
+            <li class="rounded-md border border-hairline bg-background/40 px-3 py-1.5 font-mono text-xs whitespace-nowrap text-muted-foreground backdrop-blur-sm">{f}</li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <SubNav items={sections} />
 
     <!-- How it works: EASM, find, prove, audit -->
-    <section id="how-it-works" class="reveal mx-auto max-w-7xl scroll-mt-20 px-5 py-24 sm:px-6 sm:py-32">
+    <section id="how-it-works" class="reveal mx-auto max-w-7xl scroll-mt-32 px-5 py-24 sm:px-6 sm:py-32">
       <SectionHead
         kicker="How it will work"
         title="EASM, then find, prove and audit"
@@ -154,7 +162,7 @@ const safetyTone = ["bg-success/70", "bg-info/70", "bg-primary/70", "bg-warning/
           spine.map((s, i) => {
             const Visual = visuals[s.id];
             return (
-              <div id={s.id} class="grid scroll-mt-24 items-center gap-10 lg:grid-cols-2 lg:gap-16">
+              <div id={s.id} class="grid scroll-mt-36 items-center gap-10 lg:grid-cols-2 lg:gap-16">
                 <div class:list={[i % 2 === 1 && "lg:order-2"]}>
                   <p class="flex items-center gap-3">
                     <span class="grid size-10 place-items-center rounded-lg border border-primary/30 bg-primary/10 font-mono text-sm text-primary">{s.step}</span>
@@ -189,17 +197,7 @@ const safetyTone = ["bg-success/70", "bg-info/70", "bg-primary/70", "bg-warning/
     <!-- Problem -->
     <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
       <SectionHead kicker={problem.kicker} title={problem.title} wide />
-      <div class="grid border-t border-hairline md:grid-cols-3">
-        {
-          problem.points.map((p, i) => (
-            <div class:list={["py-8 md:px-8 md:first:pl-0", i > 0 && "border-t border-hairline md:border-t-0 md:border-l"]}>
-              <span class="font-mono text-sm text-destructive">0{i + 1}</span>
-              <h3 class="mt-3 font-display text-2xl font-semibold tracking-tight">{p.title}</h3>
-              <p class="mt-3 text-pretty text-muted-foreground">{p.body}</p>
-            </div>
-          ))
-        }
-      </div>
+      <PointGrid items={problem.points} tone="destructive" cols={3} />
     </section>
 
     <!-- Pipeline -->
@@ -232,7 +230,7 @@ const safetyTone = ["bg-success/70", "bg-info/70", "bg-primary/70", "bg-warning/
     </section>
 
     <!-- AI and MCP -->
-    <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
+    <section id="ai-edge" class="reveal mx-auto scroll-mt-32 max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
       <div class="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
         <div>
           <SectionHead
@@ -253,16 +251,16 @@ const safetyTone = ["bg-success/70", "bg-info/70", "bg-primary/70", "bg-warning/
     </section>
 
     <!-- Chain catalogue -->
-    <section id="chains" class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
+    <section id="chains" class="reveal mx-auto max-w-7xl scroll-mt-32 px-5 py-24 sm:px-6 sm:py-32">
       <SectionHead
         kicker="Chain catalogue"
         title="Short external chains, each with deterministic proof"
         body="Three ship in the first release. Four follow. Every chain has a maximum safety class it can never exceed."
       />
-      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div data-stagger class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {
           chains.map((c) => (
-            <article class="panel flex flex-col p-5">
+            <article class="panel spotlight flex flex-col p-5">
               <div class="flex items-center justify-between">
                 <span class="font-mono text-sm text-primary">{c.id}</span>
                 <span
@@ -312,7 +310,7 @@ const safetyTone = ["bg-success/70", "bg-info/70", "bg-primary/70", "bg-warning/
     </section>
 
     <!-- Safety -->
-    <section id="safety" class="reveal scroll-mt-20 border-y border-hairline bg-foreground/[0.015]">
+    <section id="safety" class="reveal scroll-mt-32 border-y border-hairline bg-foreground/[0.015]">
       <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
         <SectionHead
           kicker="Safety model"
@@ -320,7 +318,7 @@ const safetyTone = ["bg-success/70", "bg-info/70", "bg-primary/70", "bg-warning/
           body="Every check declares a safety class, and workers refuse anything above what your signed scope allows. The top class can't even be written in the check language."
         />
         <div class="grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-          <ol class="space-y-2">
+          <ol data-stagger class="space-y-2">
             {
               safetyClasses.map((s, i) => (
                 <li
@@ -346,10 +344,10 @@ const safetyTone = ["bg-success/70", "bg-info/70", "bg-primary/70", "bg-warning/
               ))
             }
           </ol>
-          <div class="grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-1">
+          <div data-stagger class="grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-1">
             {
               safeguards.map((g) => (
-                <div class="panel p-5">
+                <div class="panel spotlight p-5">
                   <p class="font-medium">{g.title}</p>
                   <p class="mt-1.5 text-sm text-pretty text-muted-foreground">{g.body}</p>
                 </div>
@@ -363,12 +361,12 @@ const safetyTone = ["bg-success/70", "bg-info/70", "bg-primary/70", "bg-warning/
     <!-- Who it's for -->
     <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
       <SectionHead kicker="Who it's for" title="Made for the people who have to prove it" />
-      <div class="grid gap-3 md:grid-cols-3">
+      <div data-stagger class="grid gap-3 md:grid-cols-3">
         {
           audiences.map((a, i) => {
             const Icon = audienceIcons[i]!;
             return (
-              <div class="panel p-6">
+              <div class="panel spotlight p-6">
                 <Icon size={26} weight="duotone" className="text-primary" />
                 <h3 class="mt-5 font-display text-xl font-semibold tracking-tight">{a.title}</h3>
                 <p class="mt-2 text-pretty text-muted-foreground">{a.body}</p>
@@ -380,13 +378,13 @@ const safetyTone = ["bg-success/70", "bg-info/70", "bg-primary/70", "bg-warning/
     </section>
 
     <!-- Roadmap -->
-    <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
+    <section id="roadmap" class="reveal mx-auto max-w-7xl scroll-mt-32 px-5 py-24 sm:px-6 sm:py-32">
       <SectionHead
         kicker="Roadmap"
         title="Where we are, and what comes next"
         body="We'd rather you know what isn't built yet than find out in a pilot."
       />
-      <ol class="grid gap-8 lg:grid-cols-4 lg:gap-6">
+      <ol data-stagger class="grid gap-8 lg:grid-cols-4 lg:gap-6">
         {
           roadmap.map((r, i) => (
             <li class="relative border-l border-hairline pl-6 lg:border-t lg:border-l-0 lg:pt-8 lg:pl-0">
@@ -411,12 +409,12 @@ const safetyTone = ["bg-success/70", "bg-info/70", "bg-primary/70", "bg-warning/
     <Faq title="What people ask about it" items={faq} group="asm-faq" />
 
     <!-- Early access -->
-    <section id="early-access" class="reveal mx-auto max-w-7xl scroll-mt-20 px-3 pb-24 sm:px-6">
+    <section id="early-access" class="reveal mx-auto max-w-7xl scroll-mt-32 px-3 pb-24 sm:px-6">
       <div class="panel px-5 py-10 sm:px-10 sm:py-14 lg:px-14">
         <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
           <div>
             <p class="eyebrow">Early access</p>
-            <h2 class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{earlyAccess.title}</h2>
+            <h2 data-split class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{earlyAccess.title}</h2>
             <p class="mt-5 text-lg text-pretty text-muted-foreground">{earlyAccess.body}</p>
             <ul class="mt-8 space-y-3">
               {
@@ -451,3 +449,22 @@ const safetyTone = ["bg-success/70", "bg-info/70", "bg-primary/70", "bg-warning/
 
   <SiteFooter />
 </Base>
+
+<style>
+  .globe-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  @media (min-width: 768px) {
+    .globe-poster {
+      display: none;
+    }
+  }
+  :global([data-theme="light"]) .globe-poster-dark,
+  :global(:root:not([data-theme="light"])) .globe-poster-light {
+    display: none;
+  }
+</style>

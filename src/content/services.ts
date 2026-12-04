@@ -23,8 +23,6 @@ export type Service = {
   why: readonly Point[];
   tests: readonly string[];
   standards: readonly string[];
-  /** How we run this kind of test, beyond the shared engagement method. */
-  how: readonly Point[];
   faq: readonly QA[];
   /** The sample report: a PDF in public/reports, and findings taken from its contents. */
   report: {
@@ -67,24 +65,6 @@ export const services: readonly Service[] = [
       "Security headers, CORS and client-side storage",
     ],
     standards: ["OWASP Top 10", "OWASP WSTG", "OWASP ASVS", "CVSS"],
-    how: [
-      {
-        title: "Map the application",
-        body: "Every page, role and request the app makes, including JavaScript bundles and endpoints the UI doesn't show.",
-      },
-      {
-        title: "Test as every role",
-        body: "Two or more accounts per role, so we can check whether one user can reach another's data or a higher role's actions.",
-      },
-      {
-        title: "Attack the workflows",
-        body: "Payments, coupons, OTPs and password resets: the flows only a person thinks to abuse.",
-      },
-      {
-        title: "Verify and chain",
-        body: "Every lead reproduced by hand, and small issues combined into the attack paths they open.",
-      },
-    ],
     faq: [
       {
         q: "Do you test behind the login?",
@@ -140,24 +120,6 @@ export const services: readonly Service[] = [
       "GraphQL introspection, batching and depth abuse",
     ],
     standards: ["OWASP API Security Top 10", "OWASP ASVS", "CVSS"],
-    how: [
-      {
-        title: "Build the inventory",
-        body: "From your OpenAPI or GraphQL schema, Postman collections and live traffic, plus the endpoints nobody documented.",
-      },
-      {
-        title: "Swap identities",
-        body: "Every role against every object: IDs, tokens and tenants exchanged between test identities to find BOLA and BFLA.",
-      },
-      {
-        title: "Abuse the inputs",
-        body: "Mass assignment, injection, SSRF in webhooks and URL fields, and GraphQL batching and depth.",
-      },
-      {
-        title: "Verify and chain",
-        body: "Every lead reproduced by hand, with the request and response that prove it.",
-      },
-    ],
     faq: [
       {
         q: "What do you need from us?",
@@ -213,24 +175,6 @@ export const services: readonly Service[] = [
       "The backend APIs the app depends on",
     ],
     standards: ["OWASP MASVS", "OWASP MASTG", "CVSS"],
-    how: [
-      {
-        title: "Take the build apart",
-        body: "Decompile the app to find secrets, endpoints, insecure configuration and deep links.",
-      },
-      {
-        title: "Run it on a test device",
-        body: "Rooted and jailbroken devices with instrumentation, to inspect storage, logs and traffic as the app runs.",
-      },
-      {
-        title: "Bypass the protections",
-        body: "Certificate pinning, root detection and anti-tampering, to see how much they really hold back.",
-      },
-      {
-        title: "Test the backend",
-        body: "The APIs the app calls, checked for authorisation and for trusting values from the device.",
-      },
-    ],
     faq: [
       {
         q: "Android, iOS or both?",
@@ -287,24 +231,6 @@ export const services: readonly Service[] = [
       "TLS configuration and certificates",
     ],
     standards: ["PTES", "NIST SP 800-115", "CIS Controls", "CVSS"],
-    how: [
-      {
-        title: "Discover",
-        body: "Your IP ranges, domains and subdomains, collected from public sources and confirmed with you before anything active runs.",
-      },
-      {
-        title: "Scan",
-        body: "Every TCP port and the key UDP services on each in-scope host, with service and version detection.",
-      },
-      {
-        title: "Test",
-        body: "Exposed services checked for known vulnerabilities, weak authentication, default credentials and misconfiguration.",
-      },
-      {
-        title: "Prove",
-        body: "Exploitability confirmed safely, with the path an attacker would take written down step by step.",
-      },
-    ],
     faq: [
       {
         q: "Will scanning disrupt our services?",
@@ -361,24 +287,6 @@ export const services: readonly Service[] = [
       "Missing patches and vulnerable internal services",
     ],
     standards: ["PTES", "NIST SP 800-115", "MITRE ATT&CK", "CVSS"],
-    how: [
-      {
-        title: "Start from a foothold",
-        body: "A standard domain user and a machine on the user network, like an attacker after a successful phish.",
-      },
-      {
-        title: "Map the domain",
-        body: "Users, groups, trusts, ACLs and certificate templates, graphed into the paths that lead to privileged accounts.",
-      },
-      {
-        title: "Move and escalate",
-        body: "Credentials, misconfigurations and weak protocols used to move laterally and escalate, carefully and step by step.",
-      },
-      {
-        title: "Prove the impact",
-        body: "How far we got, with evidence, without touching business data.",
-      },
-    ],
     faq: [
       {
         q: "Do you need to be on site?",
@@ -434,24 +342,6 @@ export const services: readonly Service[] = [
       "Privilege escalation paths between services",
     ],
     standards: ["CIS Benchmarks", "AWS Well-Architected", "CSA CCM"],
-    how: [
-      {
-        title: "Read-only access",
-        body: "You create a read-only audit role. The review never needs write access.",
-      },
-      {
-        title: "Benchmark",
-        body: "Automated checks against the CIS benchmark for your provider, reviewed by hand to cut the noise.",
-      },
-      {
-        title: "Trace attack paths",
-        body: "How an attacker would get from an exposed resource or leaked key to sensitive data or admin rights.",
-      },
-      {
-        title: "Validate",
-        body: "With your agreement, the most serious paths demonstrated safely, so the risk isn't theoretical.",
-      },
-    ],
     faq: [
       {
         q: "Which clouds do you cover?",
@@ -513,24 +403,6 @@ export const services: readonly Service[] = [
       "MCP security best practices",
       "MITRE ATLAS",
       "NIST AI RMF",
-    ],
-    how: [
-      {
-        title: "Map the system",
-        body: "The model, system prompt, retrieval sources, tools and MCP servers, and who can reach each of them.",
-      },
-      {
-        title: "Attack the prompt",
-        body: "Direct and indirect prompt injection, jailbreaks and system prompt extraction.",
-      },
-      {
-        title: "Attack the tools",
-        body: "What each tool and MCP server lets the model do, and whether authorisation holds when the model is the caller.",
-      },
-      {
-        title: "Follow the data",
-        body: "What the model can leak: other users' data, internal documents and secrets in its context.",
-      },
     ],
     faq: [
       {

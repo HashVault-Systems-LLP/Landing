@@ -1,0 +1,38 @@
+---
+// A vertical timeline of how an engagement runs. Each phase says what we do and, optionally,
+// what it produces. The rail fills and the phases light up as it scrolls past (motion.ts,
+// [data-steps]); without the script or with reduced motion, every phase shows lit.
+import { ArrowElbowDownRightIcon } from "@phosphor-icons/react/dist/ssr";
+
+interface Props {
+  phases: readonly { title: string; body: string; out?: string }[];
+}
+const { phases } = Astro.props;
+---
+
+<ol class="relative" data-steps>
+  <span class="absolute top-5 bottom-5 left-[1.2rem] w-px bg-hairline" aria-hidden="true"></span>
+  <span
+    class="absolute top-5 bottom-5 left-[1.2rem] w-px bg-linear-to-b from-primary to-primary/60 shadow-[0_0_12px_var(--primary)]"
+    data-steps-rail="y"
+    aria-hidden="true"></span>
+  {
+    phases.map((p, i) => (
+      <li data-step class="relative grid grid-cols-[2.4rem_minmax(0,1fr)] gap-5 pb-10 last:pb-0">
+        <span class="step-mark step-node relative z-10 grid size-[2.4rem] place-items-center rounded-full border border-primary/40 bg-background font-mono text-xs text-primary">
+          {String(i + 1).padStart(2, "0")}
+        </span>
+        <div class="pt-1.5">
+          <h3 class="font-display text-xl font-semibold tracking-tight">{p.title}</h3>
+          <p class="mt-2 text-pretty text-muted-foreground">{p.body}</p>
+          {p.out ? (
+            <p class="mt-3 inline-flex items-center gap-2 rounded-md border border-hairline bg-sink px-2.5 py-1 font-mono text-[0.7rem] text-muted-foreground">
+              <ArrowElbowDownRightIcon size={13} className="text-primary" />
+              {p.out}
+            </p>
+          ) : null}
+        </div>
+      </li>
+    ))
+  }
+</ol>

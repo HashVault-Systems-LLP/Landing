@@ -1,0 +1,297 @@
+---
+// The hero panel: one sample engagement drawn as an attack graph. A probe travels the path,
+// each endpoint is verified in turn (its severity appears), and the evidence console shows
+// the request that proved it. Ends on the proven chain, then replays. Without JS or with
+// reduced motion it shows the finished graph. Data: attackGraph in src/content/home.ts.
+import { attackGraph } from "../content/home";
+
+const W = 560;
+const H = 250;
+const BOX = { w: 136, h: 48 };
+const nodes = attackGraph.nodes;
+const verifiable = nodes.filter((n) => "sev" in n).length;
+
+// Edge geometry between consecutive nodes: straight when level, an S-curve when the path
+// drops to the next row.
+const edges = nodes.slice(1).map((to, i) => {
+  const from = nodes[i]!;
+  if (from.y === to.y) {
+    const dir = Math.sign(to.x - from.x);
+    return `M${from.x + (dir * BOX.w) / 2} ${from.y} L${to.x - (dir * BOX.w) / 2} ${to.y}`;
+  }
+  const y1 = from.y + BOX.h / 2;
+  const y2 = to.y - BOX.h / 2;
+  const mid = (y1 + y2) / 2;
+  return `M${from.x} ${y1} C${from.x} ${mid}, ${to.x} ${mid}, ${to.x} ${y2}`;
+});
+const last = nodes[nodes.length - 1]!;
+// What the evidence console prints for each node, handed to the script below.
+const evidence = nodes.map((n) => ("request" in n ? { request: n.request, result: n.result } : {}));
+---
+
+<figure class="relative" data-attack-graph data-evidence={JSON.stringify(evidence)}>
+  <div class="panel overflow-hidden shadow-[0_30px_80px_-40px_var(--shade)]">
+    <div class="flex items-center justify-between gap-4 border-b border-hairline px-5 py-3">
+      <span class="flex items-center gap-2 font-mono text-[0.72rem] text-muted-foreground">
+        <span class="relative flex size-2">
+          <span class="ag-live-ping absolute inset-0 rounded-full bg-success"></span>
+          <span class="relative size-2 rounded-full bg-success"></span>
+        </span>
+        {attackGraph.header}
+      </span>
+      <span class="font-mono text-[0.68rem] text-muted-foreground tabular-nums">
+        verified <span data-ag-count class="text-foreground">{verifiable}</span>/{verifiable}
+        <span data-ag-verdict class="ag-verdict ml-2 text-destructive">· chain proven</span>
+      </span>
+    </div>
+
+    <!-- The graph. Drawn on a fixed stage that zooms down to fit narrow panels. -->
+    <div class="overflow-hidden px-3 pt-5 pb-3" aria-hidden="true">
+      <div data-ag-stage class="relative mx-auto origin-top-left" style={`width:${W}px;height:${H}px`}>
+        <svg class="absolute inset-0 overflow-visible" width={W} height={H} viewBox={`0 0 ${W} ${H}`} fill="none">
+          {edges.map((d) => <path d={d} class="stroke-hairline" stroke-width="1.5" stroke-dasharray="3 5" />)}
+          {edges.map((d, i) => <path d={d} data-ag-edge={i} class="ag-edge stroke-primary" stroke-width="1.5" pathLength="1" />)}
+          <circle data-ag-packet r="3.5" class="ag-packet fill-primary" cx="-20" cy="-20" />
+        </svg>
+        {
+          nodes.map((n, i) => {
+            const sev = "sev" in n ? n.sev : undefined;
+            const end = n === last;
+            return (
+              <div
+                data-ag-node={i}
+                data-state={end ? "end" : sev ? "verified" : "start"}
+                class:list={["ag-node absolute flex flex-col justify-center rounded-lg border px-3", sev && `sev-${sev}`]}
+                style={`left:${n.x - BOX.w / 2}px;top:${n.y - BOX.h / 2}px;width:${BOX.w}px;height:${BOX.h}px`}
+              >
+                <span class="text-[0.8rem] leading-tight font-medium">{n.title}</span>
+                <span class="mt-0.5 truncate font-mono text-[0.62rem] text-muted-foreground">{n.path}</span>
+                {sev ? (
+                  <span class:list={["ag-sev sev absolute -top-2.5 right-2 !px-1.5 !py-0 !text-[0.58rem] backdrop-blur-sm", `sev-${sev}`]}>
+                    {sev} {n.cvss}
+                  </span>
+                ) : null}
+              </div>
+            );
+          })
+        }
+      </div>
+    </div>
+
+    <!-- Evidence console: the request that proved the step in focus. -->
+    <div class="border-t border-hairline bg-sink px-5 py-3 font-mono text-[0.72rem] leading-relaxed" aria-hidden="true">
+      <p class="flex items-center gap-2 text-muted-foreground">
+        <span class="text-primary">$</span>
+        <span data-ag-request class="truncate">{last.request}</span>
+        <span class="ag-caret inline-block h-3.5 w-1.5 bg-primary/70"></span>
+      </p>
+      <p data-ag-result class="mt-0.5 truncate text-destructive">{last.result}</p>
+    </div>
+  </div>
+
+  <!-- The same path, as text. -->
+  <ol class="sr-only">
+    {
+      nodes.map((n) => (
+        <li>
+          {n.title} ({n.path}){"sev" in n ? `: ${n.sev} severity, CVSS ${n.cvss}. ${n.result}` : n === last ? `: ${n.result}` : ""}
+        </li>
+      ))
+    }
+  </ol>
+  <figcaption class="mt-3 font-mono text-[0.7rem] text-muted-foreground/80">{attackGraph.caption}</figcaption>
+</figure>
+
+<style>
+  .ag-node {
+    --ring: var(--primary);
+    background: color-mix(in oklch, var(--card) 85%, transparent);
+    border-color: var(--hairline);
+    transition:
+      border-color 400ms ease,
+      box-shadow 500ms ease,
+      background-color 400ms ease;
+  }
+  .ag-node[data-state="start"] {
+    border-color: color-mix(in oklch, var(--primary) 40%, transparent);
+  }
+  .ag-node[data-state="probe"] {
+    border-color: var(--primary);
+    animation: ag-probe 1.1s ease-out infinite;
+  }
+  .ag-node[data-state="verified"] {
+    border-color: color-mix(in oklch, var(--sev) 55%, transparent);
+    box-shadow: 0 0 24px -6px color-mix(in oklch, var(--sev) 55%, transparent);
+  }
+  .ag-node[data-state="end"] {
+    border-color: color-mix(in oklch, var(--destructive) 70%, transparent);
+    background: color-mix(in oklch, var(--destructive) 10%, var(--card));
+    box-shadow: 0 0 32px -6px color-mix(in oklch, var(--destructive) 65%, transparent);
+  }
+  .ag-sev {
+    transition:
+      opacity 300ms ease,
+      translate 400ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ag-node:not([data-state="verified"]) .ag-sev {
+    opacity: 0;
+    translate: 0 4px;
+  }
+  .ag-verdict {
+    transition: opacity 400ms ease;
+  }
+  [data-ag-playing]:not([data-ag-done]) .ag-verdict {
+    opacity: 0;
+  }
+  .ag-packet {
+    filter: drop-shadow(0 0 6px var(--primary));
+  }
+  /* Once the chain is proven, traffic keeps flowing along it. */
+  [data-ag-done] .ag-edge {
+    stroke-dasharray: 4 5;
+    animation: flow-dash 1s linear infinite;
+  }
+  [data-ag-done] [data-ag-edge="3"] {
+    stroke: var(--destructive);
+  }
+  .ag-caret {
+    animation: ag-blink 1s steps(1) infinite;
+  }
+  .ag-live-ping {
+    animation: ag-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  @keyframes ag-probe {
+    from {
+      box-shadow: 0 0 0 0 color-mix(in oklch, var(--primary) 50%, transparent);
+    }
+    to {
+      box-shadow: 0 0 0 10px transparent;
+    }
+  }
+  @keyframes ag-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes ag-ping {
+    75%,
+    100% {
+      scale: 2.4;
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ag-node,
+    .ag-caret,
+    .ag-live-ping,
+    [data-ag-done] .ag-edge {
+      animation: none !important;
+    }
+  }
+</style>
+
+<script>
+  import { gsap } from "gsap";
+
+  const SEV_TEXT: Record<string, string> = { critical: "text-destructive", high: "text-high", medium: "text-warning", low: "text-info" };
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-attack-graph]")) {
+    const stage = root.querySelector<HTMLElement>("[data-ag-stage]")!;
+    const nodes = [...root.querySelectorAll<HTMLElement>("[data-ag-node]")];
+    const edges = [...root.querySelectorAll<SVGPathElement>("[data-ag-edge]")];
+    const packet = root.querySelector<SVGCircleElement>("[data-ag-packet]")!;
+    const count = root.querySelector<HTMLElement>("[data-ag-count]")!;
+    const request = root.querySelector<HTMLElement>("[data-ag-request]")!;
+    const result = root.querySelector<HTMLElement>("[data-ag-result]")!;
+    const data = nodes.map((n) => ({
+      state: n.dataset.state ?? "",
+      sev: [...n.classList].find((c) => c.startsWith("sev-"))?.slice(4),
+    }));
+
+    // Fit the fixed-size stage to the panel.
+    const stageW = stage.offsetWidth;
+    const stageH = stage.offsetHeight;
+    const fit = () => {
+      const z = Math.min(1, (stage.parentElement!.clientWidth - 24) / stageW);
+      stage.style.transform = `scale(${z})`;
+      stage.parentElement!.style.height = `${stageH * z + 32}px`;
+    };
+    new ResizeObserver(fit).observe(stage.parentElement!);
+    fit();
+
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) continue;
+
+    const evidence = JSON.parse(root.dataset.evidence ?? "[]") as { request?: string; result?: string }[];
+    let typing = 0;
+    const show = (i: number, end: boolean) => {
+      const e = evidence[i];
+      if (!e?.request) return;
+      clearInterval(typing);
+      request.textContent = "";
+      result.style.opacity = "0";
+      result.textContent = e.result ?? "";
+      result.className = `mt-0.5 truncate ${end ? "text-destructive" : (SEV_TEXT[data[i]?.sev ?? ""] ?? "text-foreground")}`;
+      let k = 0;
+      typing = window.setInterval(() => {
+        request.textContent = e.request!.slice(0, ++k);
+        if (k >= e.request!.length) {
+          clearInterval(typing);
+          gsap.to(result, { opacity: 1, duration: 0.35 });
+        }
+      }, 22);
+    };
+
+    const setState = (i: number, state: string) => nodes[i]?.setAttribute("data-state", state);
+    let verified = 0;
+    const reset = () => {
+      root.removeAttribute("data-ag-done");
+      nodes.forEach((_, i) => setState(i, i === 0 ? "start" : "idle"));
+      gsap.set(edges, { strokeDasharray: 1, strokeDashoffset: 1 });
+      gsap.set(packet, { opacity: 0 });
+      verified = 0;
+      count.textContent = "0";
+      request.textContent = "";
+      result.textContent = "";
+      clearInterval(typing);
+    };
+
+    root.setAttribute("data-ag-playing", "");
+    const tl = gsap.timeline({ repeat: -1, paused: true });
+    tl.call(reset).to({}, { duration: 0.6 });
+    edges.forEach((edge, s) => {
+      const len = edge.getTotalLength();
+      const probe = { t: 0 };
+      const to = s + 1;
+      const end = to === nodes.length - 1;
+      tl.set(packet, { opacity: 1 })
+        .to(edge, { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" }, "<")
+        .to(
+          probe,
+          {
+            t: 1,
+            duration: 0.9,
+            ease: "power2.inOut",
+            onUpdate: () => {
+              const p = edge.getPointAtLength(probe.t * len);
+              packet.setAttribute("cx", String(p.x));
+              packet.setAttribute("cy", String(p.y));
+            },
+          },
+          "<",
+        )
+        .set(packet, { opacity: 0 })
+        .call(() => setState(to, "probe"))
+        .to({}, { duration: end ? 0.5 : 0.9 })
+        .call(() => {
+          setState(to, end ? "end" : "verified");
+          if (!end) count.textContent = String(++verified);
+          else root.setAttribute("data-ag-done", "");
+          show(to, end);
+        })
+        .to({}, { duration: end ? 5 : 1.6 });
+    });
+
+    // Run only while the panel is on screen.
+    new IntersectionObserver(([entry]) => (entry?.isIntersecting ? tl.play() : tl.pause())).observe(root);
+  }
+</script>

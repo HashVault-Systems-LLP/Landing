@@ -1,9 +1,10 @@
 ---
-// The hooded-# mark. Full colour on a transparent background, the same on both themes.
+// The HashVault mark (alternate, 2026-12). Full colour on a transparent background, the same
+// on both themes. The artwork is wider than tall (763×639), so it is contained in its box.
 interface Props {
   class?: string;
 }
 const { class: className } = Astro.props;
 ---
 
-<img src="/logo-256.png" alt="" width="256" height="256" decoding="async" class:list={["object-contain", className]} />
+<img src="/logo-mark.svg" alt="" width="763" height="639" decoding="async" class:list={["object-contain", className]} />

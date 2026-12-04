@@ -1,24 +1,34 @@
 ---
-// One page per service: why you need it, what we test, how, a gated sample report, what
-// you get, questions, related pages and the quote form. Copy lives in content/services.ts,
-// the starting price in content/pricing.ts.
+// One page per service, built from the shared detail components (src/components/detail) so
+// service, industry and use-case pages read as one family: hero, "on this page" bar, what
+// the test is and why it matters, the coverage explorer, how it runs and what we need, when
+// teams bring us in, the gated sample report, what you get, questions, related pages and
+// the quote form. Copy: content/services.ts and content/service-detail.ts; price:
+// content/pricing.ts.
 import type { GetStaticPaths } from "astro";
-import { ArrowRightIcon, CaretRightIcon, CheckIcon, FilePdfIcon, WarningCircleIcon } from "@phosphor-icons/react/dist/ssr";
+import { CheckIcon, ListChecksIcon, WarningCircleIcon } from "@phosphor-icons/react/dist/ssr";
 import Base from "../../layouts/Base.astro";
 import Faq from "../../components/Faq.astro";
-import { startingPrice } from "../../content/pricing";
 import LinkCard from "../../components/LinkCard.astro";
 import ScopeForm from "../../components/ScopeForm.astro";
 import SectionHead from "../../components/SectionHead.astro";
 import SiteFooter from "../../components/SiteFooter.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
+import Coverage from "../../components/detail/Coverage.astro";
+import DetailHero from "../../components/detail/DetailHero.astro";
+import Overview from "../../components/detail/Overview.astro";
+import Phases from "../../components/detail/Phases.astro";
+import SubNav from "../../components/detail/SubNav.astro";
+import AttackField from "../../components/hero/AttackField.astro";
 import ReportMock from "../../components/services/ReportMock.astro";
-import { industryIcon, serviceIcon } from "../../components/services/icons";
+import { industryIcon, serviceIcon, useCaseIcon } from "../../components/services/icons";
 import ReportRequest from "../../islands/ReportRequest";
 import { industries } from "../../content/industries";
+import { startingPrice } from "../../content/pricing";
+import { detailFor } from "../../content/service-detail";
 import { deliverables, sampleReport, services, sharedFaq, type Service } from "../../content/services";
 import { contactEmail } from "../../content/site";
-import { btnPrimary, btnSecondary } from "../../lib/ui";
+import { useCases } from "../../content/use-cases";
 
 export const getStaticPaths = (() => services.map((service) => ({ params: { slug: service.slug }, props: { service } }))) satisfies GetStaticPaths;
 
@@ -26,9 +36,18 @@ interface Props {
   service: Service;
 }
 const { service } = Astro.props;
-const Icon = serviceIcon(service.slug);
+const detail = detailFor(service.slug);
 const usedBy = industries.filter((i) => i.services.some((s) => s.slug === service.slug));
+const cases = useCases.filter((u) => u.plan.some((p) => p.slug === service.slug));
 const others = services.filter((s) => s.slug !== service.slug);
+const sections = [
+  { id: "overview", label: "Overview" },
+  { id: "coverage", label: "What we test" },
+  { id: "method", label: "How it runs" },
+  ...(cases.length ? [{ id: "use-cases", label: "Use cases" }] : []),
+  { id: "sample-report", label: "Sample report" },
+  { id: "faq", label: "FAQ" },
+];
 ---
 
 <Base
@@ -36,139 +55,130 @@ const others = services.filter((s) => s.slug !== service.slug);
   description={`${service.summary} AI-assisted, verified by hand by our analysts, with a sample report you can download.`}
 >
   <SiteHeader />
+  <AttackField path={false} />
 
   <main>
-    <!-- Hero -->
-    <section>
-      <div class="mx-auto max-w-7xl px-5 pt-12 pb-20 sm:px-6 sm:pt-20 sm:pb-28">
-        <nav aria-label="Breadcrumb">
-          <ol class="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <li><a href="/services" class="hover:text-foreground">Services</a></li>
-            <li aria-hidden="true"><CaretRightIcon size={12} /></li>
-            <li aria-current="page" class="text-foreground">{service.short}</li>
-          </ol>
-        </nav>
-        <div class="mt-8 grid items-end gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16">
-          <div>
-            <span class="grid size-14 place-items-center rounded-xl border border-primary/25 bg-primary/10 text-primary">
-              <Icon size={28} weight="duotone" />
-            </span>
-            <h1 class="mt-6 font-display text-[2.6rem] leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-6xl">{service.name}</h1>
-            <p class="mt-6 max-w-2xl text-lg text-pretty text-muted-foreground">{service.summary}</p>
-            <div class="mt-9 flex flex-wrap gap-3">
-              <a href="#scope" class:list={[btnPrimary, "group h-12 px-6 text-base"]}>
-                Request a quote
-                <ArrowRightIcon size={16} weight="bold" className="transition-transform group-hover:translate-x-0.5" />
-              </a>
-              <a href="#sample-report" class:list={[btnSecondary, "h-12 px-6 text-base"]}>
-                <FilePdfIcon size={18} />
-                Get the sample report
-              </a>
-            </div>
-          </div>
-          <div class="panel p-6">
-            <p class="eyebrow !text-muted-foreground">Tested against</p>
-            <ul class="mt-4 flex flex-wrap gap-1.5">
-              {service.standards.map((st) => <li class="rounded border border-hairline px-2 py-0.5 font-mono text-xs text-muted-foreground">{st}</li>)}
-            </ul>
-            <p class="mt-6 eyebrow !text-muted-foreground">Every engagement includes</p>
-            <ul class="mt-3 space-y-2 text-sm">
-              {
-                ["AI-assisted coverage, every finding verified by hand", "CVSS-scored findings with proof and fixes", "A retest and closure report"].map((p) => (
-                  <li class="flex gap-2.5">
-                    <CheckIcon size={15} weight="bold" className="mt-0.5 shrink-0 text-primary" />
-                    {p}
-                  </li>
-                ))
-              }
-            </ul>
-            <p class="mt-6 border-t border-hairline pt-4 text-sm text-muted-foreground">
-              {
-                startingPrice[service.slug] ? (
-                  <>
-                    From <span class="text-foreground">{startingPrice[service.slug]}</span> + GST. Your price is fixed in a written quote after a short scoping call.
-                  </>
-                ) : (
-                  <>Quoted per scope, with a fixed price agreed in writing before we start.</>
-                )
-              }{" "}
-              <a href="/services#pricing" class="text-primary hover:underline">
-                How pricing works
-              </a>
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Why -->
-    <section class="reveal border-y border-hairline bg-foreground/[0.015]">
-      <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-28">
-        <SectionHead kicker="Why you need it" title="What's at stake without it" />
-        <div class="grid border-t border-hairline md:grid-cols-3">
+    <DetailHero
+      crumbs={[{ label: "Services", href: "/services" }, { label: service.short }]}
+      kind="Service"
+      icon={serviceIcon(service.slug)}
+      title={service.name}
+      summary={service.summary}
+      secondary={{ label: "Get the sample report", href: "#sample-report" }}
+    >
+      <div slot="aside" class="panel p-6 sm:p-7">
+        <p class="eyebrow !text-muted-foreground">Tested against</p>
+        <ul class="mt-4 flex flex-wrap gap-1.5">
+          {service.standards.map((st) => <li class="rounded border border-hairline px-2 py-0.5 font-mono text-xs text-muted-foreground">{st}</li>)}
+        </ul>
+        <p class="mt-6 eyebrow !text-muted-foreground">Every engagement includes</p>
+        <ul class="mt-3 space-y-2 text-sm">
           {
-            service.why.map((w, i) => (
-              <div class:list={["py-8 md:px-8 md:first:pl-0", i > 0 && "border-t border-hairline md:border-t-0 md:border-l"]}>
-                <h3 class="font-display text-2xl font-semibold tracking-tight">{w.title}</h3>
-                <p class="mt-3 text-pretty text-muted-foreground">{w.body}</p>
-              </div>
-            ))
-          }
-        </div>
-      </div>
-    </section>
-
-    <!-- What -->
-    <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
-      <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
-        <SectionHead kicker="What we test" title="The ground we cover" body="Scoped to your system and tested against the public methodology for this surface." />
-        <ul class="panel divide-y divide-hairline overflow-hidden">
-          {
-            service.tests.map((t) => (
-              <li class="flex gap-3 px-6 py-4 text-pretty">
-                <CheckIcon size={18} weight="bold" className="mt-0.5 shrink-0 text-primary" />
-                {t}
+            ["AI-assisted coverage, every finding verified by hand", "CVSS-scored findings with proof and fixes", "Critical issues reported the same day", "A retest and closure report"].map((p) => (
+              <li class="flex gap-2.5">
+                <CheckIcon size={15} weight="bold" className="mt-0.5 shrink-0 text-primary" />
+                {p}
               </li>
             ))
           }
         </ul>
+        <p class="mt-6 border-t border-hairline pt-4 text-sm text-muted-foreground">
+          {
+            startingPrice[service.slug] ? (
+              <>
+                From <span class="text-foreground">{startingPrice[service.slug]}</span> + GST. Your price is fixed in a written quote after a short scoping call.
+              </>
+            ) : (
+              <>Quoted per scope, with a fixed price agreed in writing before we start.</>
+            )
+          }{" "}
+          <a href="/services#pricing" class="text-primary hover:underline">How pricing works</a>
+        </p>
       </div>
-    </section>
+    </DetailHero>
 
-    <!-- How -->
-    <section class="reveal mx-auto max-w-7xl px-5 pb-24 sm:px-6 sm:pb-32">
-      <SectionHead kicker="How we test it" title="How the testing runs">
-        <a slot="action" href="/services#ai-powered" class="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-          How AI and practitioners split the work <ArrowRightIcon size={14} weight="bold" />
-        </a>
-      </SectionHead>
-      <ol class:list={["grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-2", service.how.length > 4 ? "lg:grid-cols-5" : "lg:grid-cols-4"]}>
+    <SubNav items={sections} />
+
+    <!-- What the test is, and why it matters -->
+    <Overview kicker="What it is" title="What the test is, in plain words" paragraphs={detail.overview}>
+      <p class="eyebrow !text-muted-foreground">Why you need it</p>
+      <ol data-stagger class="mt-4 grid gap-3">
         {
-          service.how.map((h, i) => (
-            <li class="group relative bg-background p-6 transition-colors duration-300 hover:bg-[color-mix(in_oklch,var(--primary)_5%,var(--background))]">
-              <span
-                class="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
-                aria-hidden="true"
-              />
-              <span class="block font-display text-5xl font-semibold text-foreground/[0.09] transition-[color,text-shadow,translate] duration-300 group-hover:text-primary group-hover:[text-shadow:0_0_28px_color-mix(in_oklch,var(--primary)_65%,transparent)] motion-safe:group-hover:-translate-y-1">
-                {String(i + 1).padStart(2, "0")}
+          service.why.map((w, i) => (
+            <li class="panel spotlight flex gap-5 p-6">
+              <span class="font-mono text-sm text-primary">{String(i + 1).padStart(2, "0")}</span>
+              <span>
+                <span class="block font-display text-xl font-semibold tracking-tight">{w.title}</span>
+                <span class="mt-2 block text-sm text-pretty text-muted-foreground">{w.body}</span>
               </span>
-              <h3 class="mt-4 font-display text-xl font-semibold tracking-tight">{h.title}</h3>
-              <p class="mt-2 text-sm text-pretty text-muted-foreground">{h.body}</p>
             </li>
           ))
         }
       </ol>
-      <p class="mt-4 text-sm text-muted-foreground">Every engagement is scoped and authorised in writing first, and ends with a report and a retest.</p>
+    </Overview>
+
+    <!-- Coverage -->
+    <section id="coverage" class="reveal mx-auto max-w-7xl scroll-mt-32 px-5 pb-24 sm:px-6 sm:pb-32">
+      <SectionHead kicker="What we test" title="The ground we cover, area by area" body="Pick an area to see the specific checks. Scope is always tailored to your system; this is what a full test of this surface includes." />
+      <Coverage areas={detail.coverage} standards={service.standards} />
     </section>
 
+    <!-- Method -->
+    <section id="method" class="reveal scroll-mt-32 border-y border-hairline bg-foreground/[0.015]">
+      <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
+        <SectionHead kicker="How it runs" title="From scope to closure, phase by phase" body="AI agents cover the breadth at machine speed; practitioners go deep, verify every lead by hand and sign off on what you receive." />
+        <div class="grid gap-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
+          <Phases phases={detail.phases} />
+          <aside class="lg:sticky lg:top-36 lg:self-start">
+            <div class="panel p-6 sm:p-7">
+              <p class="flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight">
+                <ListChecksIcon size={22} weight="duotone" className="text-primary" />
+                What we need from you
+              </p>
+              <ul class="mt-5 space-y-3">
+                {
+                  detail.needs.map((n) => (
+                    <li class="flex gap-3 text-sm text-pretty">
+                      <CheckIcon size={16} weight="bold" className="mt-0.5 shrink-0 text-primary" />
+                      {n}
+                    </li>
+                  ))
+                }
+              </ul>
+              <p class="mt-6 border-t border-hairline pt-4 text-sm text-pretty text-muted-foreground">
+                Nothing runs until scope and rules of engagement are agreed and authorised in writing.
+              </p>
+            </div>
+            <a href="/services#ai-powered" class="mt-3 flex items-center justify-between gap-3 rounded-xl border border-hairline px-5 py-4 text-sm transition-colors hover:border-primary/40">
+              How AI agents and practitioners split the work
+              <span class="text-primary">→</span>
+            </a>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Use cases -->
+    {
+      cases.length ? (
+        <section id="use-cases" class="reveal mx-auto max-w-7xl scroll-mt-32 px-5 py-24 sm:px-6 sm:py-32">
+          <SectionHead kicker="Use cases" title="When teams bring us in for this" />
+          <div data-stagger class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {cases.map((u) => (
+              <LinkCard href={`/use-cases/${u.slug}`} title={u.name} body={u.summary} icon={useCaseIcon(u.slug)} />
+            ))}
+          </div>
+        </section>
+      ) : null
+    }
+
     <!-- Sample report -->
-    <section id="sample-report" class="reveal mx-auto max-w-7xl scroll-mt-20 px-3 pb-24 sm:px-6 sm:pb-32">
+    <section id="sample-report" class="reveal mx-auto max-w-7xl scroll-mt-32 px-3 pb-24 sm:px-6 sm:pb-32">
       <div class="panel px-5 py-10 sm:px-10 sm:py-14 lg:px-14">
         <div class="grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
           <div>
             <p class="eyebrow">{sampleReport.kicker}</p>
-            <h2 class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{sampleReport.title}</h2>
+            <h2 data-split class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{sampleReport.title}</h2>
             <p class="mt-5 text-lg text-pretty text-muted-foreground">{sampleReport.body}</p>
             <div class="mt-8 rounded-xl border border-hairline bg-background/60 p-5">
               <p class="flex flex-wrap items-center justify-between gap-2">
@@ -201,7 +211,7 @@ const others = services.filter((s) => s.slug !== service.slug);
       <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 py-24 sm:px-6 sm:py-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
         <div>
           <SectionHead kicker="What you get" title="A report your engineers will actually use" />
-          <dl class="-mt-4 grid gap-6 sm:grid-cols-2">
+          <dl data-stagger class="-mt-4 grid gap-6 sm:grid-cols-2">
             {
               deliverables.map((d) => (
                 <div class="border-t border-hairline pt-4">
@@ -224,7 +234,7 @@ const others = services.filter((s) => s.slug !== service.slug);
         usedBy.length ? (
           <>
             <SectionHead kicker="Industries" title="Who we test this for" />
-            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div data-stagger class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {usedBy.map((ind) => (
                 <LinkCard
                   href={`/industries/${ind.slug}`}
@@ -246,7 +256,7 @@ const others = services.filter((s) => s.slug !== service.slug);
               <li>
                 <a
                   href={`/services/${s.slug}`}
-                  class="inline-flex items-center gap-2 rounded-lg border border-hairline px-3 py-2 text-sm transition-colors hover:border-primary/40 hover:text-primary"
+                  class="inline-flex items-center gap-2 rounded-lg border border-hairline bg-background/40 px-3 py-2 text-sm backdrop-blur-sm transition-colors hover:border-primary/40 hover:text-primary"
                 >
                   <OtherIcon size={16} weight="duotone" className="text-primary" />
                   {s.name}

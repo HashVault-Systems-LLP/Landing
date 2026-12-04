@@ -1,0 +1,157 @@
+---
+// One page per use case (the situation that brings a team to us), built from the shared
+// detail components so it matches the service and industry pages: hero with "you're here
+// if…", the challenge, the services we'd put in scope, how it runs and what you walk away
+// with, the industries it applies to, questions and the quote form. Copy: content/use-cases.ts.
+import type { GetStaticPaths } from "astro";
+import { ArrowRightIcon, CheckCircleIcon, CheckIcon } from "@phosphor-icons/react/dist/ssr";
+import Base from "../../layouts/Base.astro";
+import Faq from "../../components/Faq.astro";
+import LinkCard from "../../components/LinkCard.astro";
+import ScopeForm from "../../components/ScopeForm.astro";
+import SectionHead from "../../components/SectionHead.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import DetailHero from "../../components/detail/DetailHero.astro";
+import Phases from "../../components/detail/Phases.astro";
+import PointGrid from "../../components/detail/PointGrid.astro";
+import SubNav from "../../components/detail/SubNav.astro";
+import AttackField from "../../components/hero/AttackField.astro";
+import { industryIcon, serviceIcon, useCaseIcon } from "../../components/services/icons";
+import { industryBySlug } from "../../content/industries";
+import { serviceBySlug } from "../../content/services";
+import { useCases, type UseCase } from "../../content/use-cases";
+
+export const getStaticPaths = (() => useCases.map((useCase) => ({ params: { slug: useCase.slug }, props: { useCase } }))) satisfies GetStaticPaths;
+
+interface Props {
+  useCase: UseCase;
+}
+const { useCase } = Astro.props;
+const plan = useCase.plan.flatMap((p) => {
+  const service = serviceBySlug(p.slug);
+  return service ? [{ service, role: p.role }] : [];
+});
+const sectors = useCase.industries.flatMap((slug) => {
+  const industry = industryBySlug(slug);
+  return industry ? [industry] : [];
+});
+const others = useCases.filter((u) => u.slug !== useCase.slug);
+const sections = [
+  { id: "challenge", label: "The challenge" },
+  { id: "plan", label: "What we test" },
+  { id: "method", label: "How it runs" },
+  { id: "industries", label: "Industries" },
+  { id: "faq", label: "FAQ" },
+];
+---
+
+<Base title={`${useCase.title} | HashVault`} description={useCase.summary}>
+  <SiteHeader />
+  <AttackField path={false} />
+
+  <main>
+    <DetailHero
+      crumbs={[{ label: "Services", href: "/services" }, { label: "Use cases", href: "/services#use-cases" }, { label: useCase.short }]}
+      kind="Use case"
+      icon={useCaseIcon(useCase.slug)}
+      title={useCase.title}
+      summary={useCase.summary}
+      secondary={{ label: "How it runs", href: "#method" }}
+    >
+      <div slot="aside" class="panel p-6 sm:p-7">
+        <p class="font-display text-lg font-semibold tracking-tight">You're in the right place if…</p>
+        <ul data-stagger class="mt-5 space-y-4">
+          {
+            useCase.triggers.map((t) => (
+              <li class="flex gap-3 text-pretty">
+                <CheckCircleIcon size={20} weight="duotone" className="mt-0.5 shrink-0 text-primary" />
+                {t}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </DetailHero>
+
+    <SubNav items={sections} />
+
+    <!-- The challenge -->
+    <section id="challenge" class="reveal mx-auto max-w-7xl scroll-mt-32 px-5 py-24 sm:px-6 sm:py-28">
+      <SectionHead kicker="The challenge" title="What makes this harder than it looks" />
+      <PointGrid items={useCase.challenges} cols={3} />
+    </section>
+
+    <!-- The plan -->
+    <section id="plan" class="reveal scroll-mt-32 border-y border-hairline bg-foreground/[0.015]">
+      <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-28">
+        <SectionHead kicker="What we test" title="The testing we'd put in scope" body="A starting point, not a package. The scoping call decides what's really needed." />
+        <div data-stagger class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {plan.map(({ service, role }) => <LinkCard href={`/services/${service.slug}`} title={service.name} body={role} icon={serviceIcon(service.slug)} />)}
+        </div>
+      </div>
+    </section>
+
+    <!-- How it runs, and what you walk away with -->
+    <section id="method" class="reveal mx-auto max-w-7xl scroll-mt-32 px-5 py-24 sm:px-6 sm:py-32">
+      <SectionHead kicker="How it runs" title="Step by step, for this situation" />
+      <div class="grid gap-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
+        <Phases phases={useCase.steps} />
+        <aside class="lg:sticky lg:top-36 lg:self-start">
+          <div class="panel p-6 sm:p-7">
+            <p class="font-display text-lg font-semibold tracking-tight">What you walk away with</p>
+            <ul class="mt-5 space-y-3">
+              {
+                useCase.outcomes.map((o) => (
+                  <li class="flex gap-3 text-sm text-pretty">
+                    <CheckIcon size={16} weight="bold" className="mt-0.5 shrink-0 text-primary" />
+                    {o}
+                  </li>
+                ))
+              }
+            </ul>
+            <a href="#scope" class="mt-6 flex items-center justify-between gap-3 border-t border-hairline pt-4 text-sm font-medium text-primary">
+              Talk to us about your situation
+              <ArrowRightIcon size={14} weight="bold" />
+            </a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Industries -->
+    <section id="industries" class="reveal scroll-mt-32 border-y border-hairline bg-foreground/[0.015]">
+      <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-28">
+        <SectionHead kicker="Industries" title="Where this comes up most" />
+        <div data-stagger class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {sectors.map((ind) => <LinkCard href={`/industries/${ind.slug}`} title={ind.name} body={ind.summary} icon={industryIcon(ind.slug)} />)}
+        </div>
+        <p class="mt-14 eyebrow !text-muted-foreground">Other use cases</p>
+        <ul class="mt-4 flex flex-wrap gap-2">
+          {
+            others.map((u) => {
+              const Icon = useCaseIcon(u.slug);
+              return (
+                <li>
+                  <a
+                    href={`/use-cases/${u.slug}`}
+                    class="inline-flex items-center gap-2 rounded-lg border border-hairline bg-background/40 px-3 py-2 text-sm backdrop-blur-sm transition-colors hover:border-primary/40 hover:text-primary"
+                  >
+                    <Icon size={16} weight="duotone" className="text-primary" />
+                    {u.name}
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </div>
+    </section>
+
+    <Faq title="What people ask" items={useCase.faq} group={`${useCase.slug}-faq`} />
+
+    <ScopeForm />
+  </main>
+
+  <SiteFooter />
+</Base>

@@ -5,9 +5,12 @@ import Logo from "../components/Logo.astro";
 import SectionHead from "../components/SectionHead.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
+import DetailHero from "../components/detail/DetailHero.astro";
+import SubNav from "../components/detail/SubNav.astro";
+import AttackField from "../components/hero/AttackField.astro";
 import { commitments, contact, hero, leadership, pillars, principle, problem } from "../content/about";
 import { community, company, contactEmail, discordUrl, pages } from "../content/site";
-import { btnPrimary, btnSecondary } from "../lib/ui";
+import { btnSecondary } from "../lib/ui";
 
 // Company facts beside the hero.
 const facts = [
@@ -18,6 +21,14 @@ const facts = [
   ["Training", "Workshops for colleges and teams"],
   ["Contact", contactEmail],
 ] as const;
+
+const sections = [
+  { id: "what-we-do", label: "What we do" },
+  { id: "why", label: "Why we exist" },
+  { id: "team", label: "Leadership" },
+  { id: "community", label: "Community" },
+  { id: "contact", label: "Contact" },
+];
 ---
 
 <Base
@@ -25,44 +36,37 @@ const facts = [
   description="HashVault Systems LLP is a Bengaluru security company: penetration testing and AI security with every finding verified by hand, hands-on training, and HashVault ASM, in development."
 >
   <SiteHeader />
+  <AttackField path={false} />
 
   <main>
-    <!-- Hero -->
-    <section>
-      <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 pt-12 pb-20 sm:px-6 sm:pt-20 sm:pb-28 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
-        <div>
-          <p class="eyebrow">{hero.badge}</p>
-          <h1 class="mt-5 font-display text-[2.7rem] leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-6xl lg:text-7xl">{hero.title}</h1>
-          <p class="mt-6 max-w-xl text-lg text-pretty text-muted-foreground">{hero.body}</p>
-          <div class="mt-9 flex flex-wrap gap-3">
-            <a href="#contact" class:list={[btnPrimary, "group h-12 px-6 text-base"]}>
-              Get in touch
-              <ArrowRightIcon size={16} weight="bold" className="transition-transform group-hover:translate-x-0.5" />
-            </a>
-            <a href="#team" class:list={[btnSecondary, "h-12 px-6 text-base"]}>Leadership</a>
-          </div>
-        </div>
+    <DetailHero
+      kind={hero.badge}
+      title={hero.title}
+      summary={hero.body}
+      primary={{ label: "Get in touch", href: "#contact" }}
+      secondary={{ label: "Leadership", href: "#team" }}
+    >
+      <dl slot="aside" class="panel divide-y divide-hairline overflow-hidden text-sm">
+        {
+          facts.map(([k, v]) => (
+            <div class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-4 px-5 py-3.5 sm:px-6">
+              <dt class="text-muted-foreground">{k}</dt>
+              <dd class="break-words">{v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </DetailHero>
 
-        <dl class="panel divide-y divide-hairline overflow-hidden text-sm">
-          {
-            facts.map(([k, v]) => (
-              <div class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-4 px-5 py-3.5 sm:px-6">
-                <dt class="text-muted-foreground">{k}</dt>
-                <dd class="break-words">{v}</dd>
-              </div>
-            ))
-          }
-        </dl>
-      </div>
-    </section>
+    <SubNav items={sections} />
 
     <!-- What we do -->
-    <section class="reveal mx-auto max-w-7xl px-5 pb-24 sm:px-6 sm:pb-32">
+    <section id="what-we-do" class="reveal mx-auto max-w-7xl scroll-mt-32 px-5 py-24 sm:px-6 sm:py-28">
       <SectionHead kicker="What we do" title="One team, three ways to work with us" />
-      <div class="grid gap-3 md:grid-cols-3">
+      <div data-stagger class="grid gap-3 md:grid-cols-3">
         {
           pillars.map((p) => (
-            <a href={p.href} class="panel group flex flex-col p-6 transition-colors hover:border-foreground/15 sm:p-7">
+            <a href={p.href} class="panel spotlight group flex flex-col p-6 transition-colors hover:border-primary/35 sm:p-7">
               <span class="font-mono text-xs text-primary">{p.label}</span>
               <span class="mt-8 font-display text-2xl font-semibold tracking-tight">{p.title}</span>
               <span class="mt-2 flex-1 text-pretty text-muted-foreground">{p.body}</span>
@@ -77,12 +81,12 @@ const facts = [
     </section>
 
     <!-- Why -->
-    <section id="why" class="reveal border-y border-hairline bg-foreground/[0.015]">
+    <section id="why" class="reveal scroll-mt-32 border-y border-hairline bg-foreground/[0.015]">
       <div class="mx-auto grid max-w-7xl gap-12 px-5 py-24 sm:px-6 sm:py-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-16">
-        <div class="lg:sticky lg:top-28 lg:self-start">
+        <div class="lg:sticky lg:top-36 lg:self-start">
           <SectionHead kicker={problem.kicker} title={problem.title} />
         </div>
-        <ol class="divide-y divide-hairline border-y border-hairline">
+        <ol data-stagger class="divide-y divide-hairline border-y border-hairline">
           {
             problem.gaps.map((g) => (
               <li class="py-8">
@@ -95,17 +99,20 @@ const facts = [
       </div>
     </section>
 
-    <!-- Principle -->
-    <section class="reveal mx-auto max-w-5xl px-5 py-24 text-center sm:px-6 sm:py-32">
-      <Logo class="mx-auto size-14" />
-      <p class="eyebrow mt-8">Operating principle</p>
-      <blockquote class="mt-5 font-display text-3xl leading-tight font-semibold tracking-[-0.03em] text-balance sm:text-5xl">
-        {principle}
-      </blockquote>
+    <!-- Principle, as a statement: its words brighten as it scrolls past. -->
+    <section class="relative isolate overflow-hidden">
+      <div class="orbit" aria-hidden="true"></div>
+      <div class="mx-auto max-w-5xl px-5 py-32 text-center sm:px-6 sm:py-44">
+        <Logo class="mx-auto size-14" />
+        <p class="eyebrow mt-8">Operating principle</p>
+        <blockquote data-scrub-words class="mt-5 font-display text-3xl leading-tight font-semibold tracking-[-0.03em] text-balance sm:text-5xl">
+          {principle}
+        </blockquote>
+      </div>
     </section>
 
     <!-- Team -->
-    <section id="team" class="reveal mx-auto max-w-7xl scroll-mt-20 px-5 pb-24 sm:px-6 sm:pb-32">
+    <section id="team" class="reveal mx-auto max-w-7xl scroll-mt-32 px-5 pb-24 sm:px-6 sm:pb-32">
       <SectionHead kicker={leadership.kicker} title={leadership.title} />
       <ul class="grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline md:grid-cols-2">
         {
@@ -143,10 +150,10 @@ const facts = [
           ))
         }
       </ul>
-      <ul class="mt-3 grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline md:grid-cols-3">
+      <ul data-stagger class="mt-3 grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline md:grid-cols-3">
         {
           commitments.map((c) => (
-            <li class="flex gap-4 bg-background p-6">
+            <li class="spotlight flex gap-4 bg-background p-6">
               <CheckIcon size={18} weight="bold" className="mt-1 shrink-0 text-primary" />
               <span>
                 <span class="block font-display text-lg font-semibold tracking-tight">{c.title}</span>
@@ -159,10 +166,10 @@ const facts = [
     </section>
 
     <!-- Community -->
-    <section class="reveal mx-auto max-w-7xl px-5 pb-24 sm:px-6 sm:pb-32">
+    <section id="community" class="reveal mx-auto max-w-7xl scroll-mt-32 px-5 pb-24 sm:px-6 sm:pb-32">
       <SectionHead kicker="Community" title={community.title} body={community.body} />
-      <div class="grid gap-3 md:grid-cols-2">
-        <a href={discordUrl} target="_blank" rel="noopener noreferrer" class="panel group flex items-center gap-5 p-6 transition-colors hover:border-foreground/15 sm:p-7">
+      <div data-stagger class="grid gap-3 md:grid-cols-2">
+        <a href={discordUrl} target="_blank" rel="noopener noreferrer" class="panel spotlight group flex items-center gap-5 p-6 transition-colors hover:border-primary/35 sm:p-7">
           <span class="grid size-12 shrink-0 place-items-center rounded-lg border border-primary/25 bg-primary/10 text-primary">
             <DiscordLogoIcon size={24} weight="fill" />
           </span>
@@ -172,7 +179,7 @@ const facts = [
           </span>
           <ArrowUpRightIcon size={18} className="shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </a>
-        <a href="/community" class="panel group flex items-center gap-5 p-6 transition-colors hover:border-foreground/15 sm:p-7">
+        <a href="/community" class="panel spotlight group flex items-center gap-5 p-6 transition-colors hover:border-primary/35 sm:p-7">
           <span class="grid size-12 shrink-0 place-items-center rounded-lg border border-primary/25 bg-primary/10 text-primary">
             <NewspaperIcon size={24} weight="duotone" />
           </span>
@@ -186,12 +193,12 @@ const facts = [
     </section>
 
     <!-- Contact: route people to the right form -->
-    <section id="contact" class="reveal mx-auto max-w-7xl scroll-mt-20 px-3 pb-24 sm:px-6">
+    <section id="contact" class="reveal mx-auto max-w-7xl scroll-mt-32 px-3 pb-24 sm:px-6">
       <div class="panel px-5 py-10 sm:px-10 sm:py-14 lg:px-14">
         <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-16">
           <div>
             <p class="eyebrow">Get in touch</p>
-            <h2 class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{contact.title}</h2>
+            <h2 data-split class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{contact.title}</h2>
             <p class="mt-5 text-lg text-pretty text-muted-foreground">{contact.body}</p>
             <a href={`mailto:${contactEmail}`} class:list={[btnSecondary, "mt-8 h-11 px-5"]}>
               <EnvelopeSimpleIcon size={16} />
