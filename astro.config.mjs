@@ -12,7 +12,8 @@ export default defineConfig({
   // Hosted on Vercel: the contact endpoint deploys as a serverless function.
   adapter: vercel(),
   // One product so far: /products lands on it. Pricing now lives on the services page.
-  redirects: { "/products": "/products/asm", "/pricing": "/services#pricing" },
+  // /products/asm is the old URL from before the product moved from EASM to CTEM.
+  redirects: { "/products": "/products/ctem", "/products/asm": "/products/ctem", "/pricing": "/services#pricing" },
   integrations: [react(), mdx(), sitemap()],
   env: {
     schema: {

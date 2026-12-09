@@ -4,16 +4,16 @@
 export const hero = {
   badge: "HashVault Systems LLP · Bengaluru",
   title: "Practitioners building security that holds up",
-  body: "HashVault is a security company run by people who break systems for a living. We build attack surface management, test applications and infrastructure, and train the next generation of practitioners, all with the same hands-on approach.",
+  body: "HashVault is a security company run by people who break systems for a living. We build continuous threat exposure management, test applications and infrastructure, and train the next generation of practitioners, all with the same hands-on approach.",
 } as const;
 
 // The three lines of business, each linking to its page.
 export const pillars = [
   {
     label: "Product",
-    title: "HashVault ASM",
-    body: "Continuous, validated external exposure management with evidence your auditor can use. In development, with pilots from mid-2027.",
-    href: "/products/asm",
+    title: "HashVault CTEM",
+    body: "Continuous threat exposure management: every exposure proven, routed to its owner and re-tested, with evidence your auditor can use. In development, with pilots from mid-2027.",
+    href: "/products/ctem",
     cta: "Get early access",
   },
   {

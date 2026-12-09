@@ -1,10 +1,12 @@
-// HashVault ASM copy, drawn from the Project A2 SRS (v0.1, Nov 2026). The product is in
-// development, so features are described as what we're building, with honest status.
+// HashVault CTEM copy. The CTEM framing (Scope → Discover → Prioritise → Validate → Mobilise,
+// owners named) comes from the pre-seed deck (Dec 2026); the engine details come from the
+// Project A2 SRS (v0.1, Nov 2026). The product is in development, so features are described
+// as what we're building, with honest status.
 
 export const hero = {
   badge: "Coming soon · design-partner pilots from mid-2027",
-  title: "Attack surface management that proves what it finds",
-  body: "We're building HashVault ASM to map everything your organisation exposes to the internet, find the exposures that matter, safely prove which ones are exploitable, and turn the results into evidence an auditor can sample.",
+  title: "Threat exposure management that proves what it finds",
+  body: "We're building HashVault CTEM to run the whole exposure loop: confirm what's yours, discover everything you expose to the internet (the AI included), rank it by proven risk, safely validate what's exploitable and route each fix to the team that owns it, with evidence an auditor can sample.",
   primaryCta: "Get early access",
   secondaryCta: "See how it will work",
   facts: [
@@ -102,44 +104,58 @@ export const servers: readonly {
 ];
 
 export const problem = {
-  kicker: "Why another ASM",
+  kicker: "Why CTEM, not another ASM",
   title:
     "Most attack surface tools hand you a list. Then the real work starts.",
+  // The same three problems we solve by hand today, at /solve/*. CTEM is the continuous
+  // version of this work, not a different problem.
   points: [
     {
-      title: "Inventories without proof",
-      body: "Banner-based alerts flag versions, not exploitability. Teams spend their week confirming what the tool only suspected.",
-    },
-    {
-      title: "Coverage nobody can show",
-      body: "When an auditor asks what was tested, when and from where, most tools have no answer beyond a dashboard screenshot.",
-    },
-    {
-      title: "AI infrastructure in the blind spot",
+      title: "Unseen: AI in the blind spot",
       body: "Ollama servers, agent builders and MCP endpoints go live on odd ports behind reverse proxies, and most scanners never look.",
+      href: "/solve/ai-exposure",
+    },
+    {
+      title: "Unproven: inventories without proof",
+      body: "Banner-based alerts flag versions, not exploitability. Teams spend their week confirming what the tool only suspected.",
+      href: "/solve/exploitability",
+    },
+    {
+      title: "Unfixed: findings that never close",
+      body: "Nobody knows which team launched the system, so the alert sits in a queue, and when a fix does land someone re-checks it by hand before the ticket can close.",
+      href: "/solve/remediation",
     },
   ],
+  note: "We solve all three by hand today, in every engagement.",
+  cta: { label: "What we solve", href: "/#problems" },
 } as const;
 
-// The flow: EASM → find → prove → audit.
+export const ctem = {
+  explainer:
+    "CTEM (continuous threat exposure management) is Gartner's five-stage framework for running an exposure programme.",
+  asmLabel: "Traditional ASM stops here",
+  ourLabel: "HashVault CTEM runs all five stages, continuously",
+} as const;
+
+// The CTEM loop: scope → discover → prioritise → validate → mobilise.
 export const spine = [
   {
-    id: "easm",
+    id: "scope",
     step: "01",
-    title: "EASM",
-    lead: "Map everything you expose",
+    title: "Scope",
+    lead: "Start from what's yours",
     body: "Start from a legal name and root domains. We expand through certificate transparency, DNS, RDAP and BGP, and show you why each asset is yours before anything active runs.",
     points: [
       "Attribution with provenance for every asset",
       "Append-only observations with last-verified times",
-      "You confirm the scope; nothing active runs before that",
+      "You confirm and sign the scope; nothing active runs before that",
     ],
   },
   {
-    id: "find",
+    id: "discover",
     step: "02",
-    title: "Find",
-    lead: "Spot the exposures that matter",
+    title: "Discover",
+    lead: "Map every internet-facing asset, AI included",
     body: "Every confirmed range is swept across all ports, and every service fingerprinted, with edge devices and AI infrastructure first. A coverage ledger records exactly what was probed, and when.",
     points: [
       "All 65,535 TCP ports, IPv4 and IPv6",
@@ -148,27 +164,39 @@ export const spine = [
     ],
   },
   {
-    id: "prove",
+    id: "prioritise",
     step: "03",
-    title: "Prove",
-    lead: "Validated exposure",
+    title: "Prioritise",
+    lead: "Rank by proven risk, not raw severity",
+    body: "Exposures are ranked by what has been proven and by known-exploited versions, not by a scanner's severity score. Search every asset and finding, and save a query to turn it into an alert.",
+    points: [
+      "Versions on CISA's Known Exploited Vulnerabilities list come first",
+      "Proven exposures above inferred ones",
+      "Saved queries become alerts when something new matches",
+    ],
+  },
+  {
+    id: "validate",
+    step: "04",
+    title: "Validate",
+    lead: "Safe proof that an attacker could get in",
     body: "Deterministic, safety-classed chain checks confirm which exposures are actually exploitable, without ever causing damage. Every finding carries a confirmation level and an evidence pack.",
     points: [
       "Confirmation levels: inferred, verified-safe, proven",
       "Same input and check version, same verdict",
-      "One-click re-test produces closure evidence",
+      "Nothing above the safety class your signed scope allows",
     ],
   },
   {
-    id: "audit",
-    step: "04",
-    title: "Audit",
-    lead: "Evidence your auditor accepts",
-    body: "Turn a period of observations, findings and closures into a coverage attestation: a PDF and signed JSON that maps to the controls your auditors check.",
+    id: "mobilise",
+    step: "05",
+    title: "Mobilise",
+    lead: "Route each finding to its owner",
+    body: "Each finding is traced back to the team that launched the system and sent where they work. When they fix it, a re-test proves the exposure is closed and the closure becomes audit evidence.",
     points: [
-      "Coverage attestation as PDF + signed JSON",
-      "Evidence for ISO 27001, SOC 2, PCI DSS, DPDP and more",
-      "Connectors for Sprinto, Scrut, Vanta and Drata",
+      "The owning team named on every finding",
+      "Tickets and alerts in Jira, Linear, Slack or Microsoft Teams",
+      "One-click re-test produces closure evidence",
     ],
   },
 ] as const;
@@ -331,6 +359,18 @@ export const audiences = [
     title: "Auditors",
     body: "A coverage attestation you can sample, closure proof for every fix, and exports in the format you need.",
   },
+  {
+    title: "AI-native companies",
+    body: "Model servers, agent builders and MCP endpoints found on any port, safely proven and traced to the team that launched them.",
+  },
+  {
+    title: "SaaS companies",
+    body: "Every release changes what you expose. Re-proof between pentests, and evidence for the security reviews your enterprise customers send.",
+  },
+  {
+    title: "Fintech and regulated finance",
+    body: "Evidence your auditors can sample, stored in India by default, from checks that never exploit and never download data.",
+  },
 ] as const;
 
 export const integrations = [
@@ -375,7 +415,11 @@ export const roadmap = [
 export const faq = [
   {
     q: "Is it available today?",
-    a: "Not yet. HashVault ASM is in development, with design-partner pilots planned from mid-2027. Show interest and we'll reach out as pilot slots open.",
+    a: "Not yet. HashVault CTEM is in development, with design-partner pilots planned from mid-2027. Show interest and we'll reach out as pilot slots open.",
+  },
+  {
+    q: "What is CTEM, and how is it different from ASM?",
+    a: "CTEM (continuous threat exposure management) is Gartner's five-stage framework: scope, discover, prioritise, validate and mobilise. Attack surface management covers discovery: it tells you what's exposed. HashVault CTEM runs all five stages, so each exposure is also ranked, safely proven, routed to the team that owns it and re-tested once fixed.",
   },
   {
     q: "Will scanning damage our systems?",
@@ -400,8 +444,8 @@ export const faq = [
 ] as const;
 
 export const earlyAccess = {
-  title: "Help shape HashVault ASM",
-  body: "We're looking for a small number of design partners: startups heading into an audit, MSSPs and auditors. Tell us a little about you and we'll be in touch as pilot slots open.",
+  title: "Help shape HashVault CTEM",
+  body: "We're looking for a small number of design partners: AI-native, SaaS and fintech companies, startups heading into an audit, MSSPs and auditors. Tell us a little about you and we'll be in touch as pilot slots open.",
   perks: [
     "Pilot access from mid-2027",
     "A direct line to the team building it",
@@ -413,6 +457,9 @@ export const earlyAccess = {
     "Security or IT team",
     "MSSP",
     "Auditor",
+    "AI-native company",
+    "SaaS company",
+    "Fintech or regulated finance",
     "Other",
   ],
 } as const;

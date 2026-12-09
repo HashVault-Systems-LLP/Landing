@@ -7,7 +7,8 @@
 //   [data-count]       a figure counts up to its value; the final text is exactly the source
 //   .spotlight         a lavender glow follows the cursor across the element (CSS in global.css)
 //   [data-steps]       a row of steps lights up in order as it scrolls through; an optional
-//                      [data-steps-rail] child fills alongside (data-steps-rail="y": top down)
+//                      [data-steps-rail] child fills alongside (data-steps-rail="y": top down,
+//                      data-steps-rail="draw": wiped via --p, for a rail that isn't a bar)
 //   [data-scrub-words] a statement whose words brighten as it scrolls through the viewport
 //
 // With prefers-reduced-motion everything is shown at once and nothing moves.
@@ -151,7 +152,10 @@ function initSteps() {
       end: vertical ? "bottom 62%" : "bottom 45%",
       scrub: true,
       onUpdate: ({ progress }) => {
-        if (rail) rail.style.scale = vertical ? `1 ${progress}` : `${progress} 1`;
+        // A straight bar is scaled. A shaped rail (rounded corners, a frame) is instead
+        // wiped left to right through --p, so its geometry survives: see global.css.
+        if (rail?.dataset.stepsRail === "draw") rail.style.setProperty("--p", String(progress));
+        else if (rail) rail.style.scale = vertical ? `1 ${progress}` : `${progress} 1`;
         steps.forEach((s, i) => s.toggleAttribute("data-on", progress >= (i / steps.length) * 0.98 + 0.01));
       },
     });

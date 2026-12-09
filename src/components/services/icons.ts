@@ -37,6 +37,12 @@ export const industryIcons = {
   saas: RocketLaunchIcon,
 } as const;
 
+export const solveIcons = {
+  "ai-exposure": RobotIcon,
+  exploitability: ShieldWarningIcon,
+  remediation: SealCheckIcon,
+} as const;
+
 export const useCaseIcons = {
   "audit-compliance": SealCheckIcon,
   "pre-launch": RocketIcon,
@@ -52,3 +58,5 @@ export const industryIcon = (slug: string) =>
   industryIcons[slug as keyof typeof industryIcons] ?? BankIcon;
 export const useCaseIcon = (slug: string) =>
   useCaseIcons[slug as keyof typeof useCaseIcons] ?? SealCheckIcon;
+export const solveIcon = (slug: string) =>
+  solveIcons[slug as keyof typeof solveIcons] ?? ShieldWarningIcon;

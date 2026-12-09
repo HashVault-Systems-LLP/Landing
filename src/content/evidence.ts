@@ -69,12 +69,45 @@ export const aiRisk: readonly Stat[] = [
     },
   },
   {
-    value: "12,520",
-    claim: "MCP servers reachable from the internet in April 2026. The protocol doesn't require authentication by default.",
+    value: "Over 21,000",
+    claim: "MCP servers reachable from the internet by 6 May 2026, up from 12,520 a week earlier. The protocol doesn't require authentication by default.",
     source: {
       publisher: "Censys",
       title: "MCP servers on the internet",
       url: "https://censys.com/blog/mcp-servers-on-the-internet/",
     },
+  },
+];
+
+const vulnCheck1H2026 = {
+  publisher: "VulnCheck",
+  title: "State of Exploitation, 1H 2026",
+  url: "https://www.vulncheck.com/blog/state-of-exploitation-1h-2026",
+};
+
+const seemplicity2026 = {
+  publisher: "Seemplicity",
+  title: "2026 State of Exposure Management",
+  url: "https://seemplicity.ai/news/2026-exposure-management-report/",
+};
+
+// One figure for each of the three problems on the home page: unseen, unproven, unfixed.
+// Same order as content/solve.ts, so the cards and the numbers can't drift apart.
+export const problemStats: readonly Stat[] = [
+  {
+    value: "₹1.79 crore",
+    claim: "Added to the average cost of a data breach in India where shadow AI was present.",
+    source: ibmIndia2026,
+  },
+  {
+    value: "45%",
+    claim:
+      "More new CVEs were published in the first half of 2026 than in the six months before it, while the share of them known to be exploited fell to 1.4%.",
+    source: vulnCheck1H2026,
+  },
+  {
+    value: "61%",
+    claim: "Of organisations say more than a quarter of their findings stay unresolved.",
+    source: seemplicity2026,
   },
 ];

@@ -1,0 +1,52 @@
+---
+// One of the three problems on the home page: a cut-corner card carrying its cited figure,
+// the problem in the customer's words, and a link to the page that covers it in full.
+// Content comes from content/solve.ts; the figure from content/evidence.ts (problemStats).
+//
+// The card is not itself an <a>: the source citation has to stay clickable, and an anchor
+// can't nest. The CTA link stretches over the card instead, with the citation lifted above it.
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
+import type { Stat } from "../../content/evidence";
+import type { Solve } from "../../content/solve";
+import { solveIcon } from "../services/icons";
+
+interface Props {
+  solve: Solve;
+  stat: Stat;
+  index: number;
+  cta: string;
+}
+const { solve, stat, index, cta } = Astro.props;
+const Icon = solveIcon(solve.slug);
+---
+
+<div class="card-cut group/c">
+  <div class="card-cut-fill flex h-full flex-col p-6 pb-8 sm:p-8 sm:pb-9">
+    <div class="flex items-start justify-between gap-4">
+      <Icon size={30} weight="duotone" className="shrink-0 text-primary" />
+      <span class="font-mono text-xs text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
+    </div>
+
+    <p class="eyebrow mt-7">{solve.kicker}</p>
+    <p data-count class="mt-3 font-display text-[2.6rem] tabular-nums leading-none font-semibold tracking-[-0.04em] text-primary">{stat.value}</p>
+    <p class="mt-3 text-sm text-pretty text-muted-foreground">{stat.claim}</p>
+
+    <p class="mt-6 border-t border-hairline pt-6 text-pretty">{solve.problem}</p>
+
+    <a
+      href={`/solve/${solve.slug}`}
+      class="mt-auto flex items-center gap-1.5 pt-7 text-sm font-medium text-primary after:absolute after:inset-0 after:content-['']"
+    >
+      {cta}
+      <ArrowRightIcon size={14} weight="bold" className="transition-transform group-hover/c:translate-x-0.5" />
+    </a>
+    <a
+      href={stat.source.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="relative z-10 mt-3 w-fit font-mono text-[0.7rem] text-muted-foreground/80 underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
+    >
+      Source: {stat.source.publisher}, {stat.source.title}
+    </a>
+  </div>
+</div>

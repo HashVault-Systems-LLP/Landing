@@ -1,11 +1,11 @@
 ---
 // Sticky header: flat over the hero, gains a frosted backdrop and border once the page
 // scrolls (data-scrolled, set in Base.astro). The button follows the page. "Services" opens
-// a three-column menu of every service, industry and use-case page; "Company"
-// opens About and Community (data-dropdown, Base.astro).
+// a menu led by the three problems we solve, then a three-column list of every service,
+// industry and use-case page; "Company" opens About and Community (data-dropdown, Base.astro).
 import { ArrowRightIcon, CaretDownIcon, FilePdfIcon, MoonIcon, SunIcon } from "@phosphor-icons/react/dist/ssr";
 import Logo from "./Logo.astro";
-import { industryIcon, serviceIcon, useCaseIcon } from "./services/icons";
+import { industryIcon, serviceIcon, solveIcon, useCaseIcon } from "./services/icons";
 import { companyMenu, defaultCta, pages, servicesMenu } from "../content/site";
 import { btnPrimary } from "../lib/ui";
 
@@ -47,6 +47,24 @@ const mobileSub = "block rounded-lg px-3 py-2 text-sm hover:bg-foreground/[0.05]
         </button>
         <div id="services-menu" class:list={[menuPanel, "w-[62rem]"]}>
           <div class="rounded-2xl border border-hairline bg-card p-3 shadow-[0_24px_60px_-20px_var(--shade)]">
+            <div class="mb-2 rounded-xl border border-primary/15 bg-primary/[0.04] p-2">
+              <p class="eyebrow px-2.5 pt-1 pb-2 !text-[11px] !text-muted-foreground">What we solve</p>
+              <ul class="grid grid-cols-3 gap-1">
+                {
+                  servicesMenu.solves.map((s) => {
+                    const Icon = solveIcon(s.slug);
+                    return (
+                      <li>
+                        <a href={s.href} class={menuLink} aria-current={path === s.href ? "page" : undefined}>
+                          <Icon size={18} weight="duotone" className="shrink-0 text-primary" />
+                          {s.label}
+                        </a>
+                      </li>
+                    );
+                  })
+                }
+              </ul>
+            </div>
             <div class="grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1fr)] gap-2">
               <div class="p-2">
                 <p class="eyebrow px-2.5 pt-1 pb-2 !text-[11px] !text-muted-foreground">Services</p>
@@ -198,7 +216,15 @@ const mobileSub = "block rounded-lg px-3 py-2 text-sm hover:bg-foreground/[0.05]
           <CaretDownIcon size={16} className="text-muted-foreground transition-transform group-open/m:rotate-180" />
         </summary>
         <div class="mb-2 ml-3 border-l border-hairline pl-2">
-          <p class="eyebrow px-3 pt-2 pb-1 !text-[11px] !text-muted-foreground">Services</p>
+          <p class="eyebrow px-3 pt-2 pb-1 !text-[11px] !text-muted-foreground">What we solve</p>
+          {
+            servicesMenu.solves.map((s) => (
+              <a href={s.href} aria-current={path === s.href ? "page" : undefined} class={mobileSub}>
+                {s.label}
+              </a>
+            ))
+          }
+          <p class="eyebrow px-3 pt-3 pb-1 !text-[11px] !text-muted-foreground">Services</p>
           {
             servicesMenu.services.map((s) => (
               <a href={s.href} aria-current={path === s.href ? "page" : undefined} class={mobileSub}>

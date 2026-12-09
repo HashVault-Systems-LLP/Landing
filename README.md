@@ -15,8 +15,8 @@ bun run build          # output in .vercel/output
 
 ## Where things live
 
-The home page (`/`) says what HashVault does. The nav: **Products** (`/products/asm`, HashVault
-ASM, coming soon; `/products` redirects there), **Services** (a menu of every service and
+The home page (`/`) says what HashVault does. The nav: **Products** (`/products/ctem`, HashVault
+CTEM, coming soon; `/products` and the old `/products/asm` redirect there), **Services** (a menu of every service and
 industry page, plus the `/services` hub), **Workshops**, **Community** and **About**. Each
 service has a page at `/services/<slug>` with a sample report behind a short form, and each
 industry has one at `/industries/<slug>`. Light and dark themes: the header switch saves the
@@ -27,7 +27,7 @@ The blog lives at `/community` and `/blog/<post>`.
 |---|---|
 | `src/content/site.ts` | Company facts, nav (with header buttons and the Services menu), footer |
 | `src/content/home.ts` | Home page copy |
-| `src/content/product.ts` | HashVault ASM copy (EASM → Find → Prove → Audit) and globe markers, from the Project A2 SRS |
+| `src/content/product.ts` | HashVault CTEM copy (Scope → Discover → Prioritise → Validate → Mobilise) and globe markers, from the pre-seed deck and the Project A2 SRS |
 | `src/content/services.ts` | The seven services (why, what, how, FAQ, sample report), method, deliverables, FAQ |
 | `src/content/industries.ts` | The industry pages: threats, services that apply, compliance mapping, FAQ |
 | `public/reports/` | Sample report PDFs (fictitious organisation), one per service |

@@ -2,6 +2,7 @@
 // services.ts, industries.ts, workshops.ts and about.ts.
 import { industries } from "./industries";
 import { services } from "./services";
+import { solves } from "./solve";
 import { useCases } from "./use-cases";
 
 export const contactEmail = "hello@hashvaultsystems.com";
@@ -14,8 +15,8 @@ export const company = {
   url: "https://hashvaultsystems.com",
 } as const;
 
-export const productName = "HashVault ASM";
-export const productHref = "/products/asm";
+export const productName = "HashVault CTEM";
+export const productHref = "/products/ctem";
 
 // Header button on the home page and on any page without its own.
 export const defaultCta = {
@@ -29,7 +30,7 @@ export const pages = [
   {
     label: "Services",
     href: "/services",
-    match: ["/services", "/industries", "/use-cases"],
+    match: ["/services", "/industries", "/use-cases", "/solve"],
     cta: { label: "Request a quote", href: "/services#scope" },
   },
   {
@@ -63,13 +64,26 @@ export const companyMenu = {
   label: "Company",
   match: ["/about", "/community", "/blog"],
   links: [
-    { label: "About us", href: "/about", body: "Who we are and who leads the work" },
-    { label: "Community & blog", href: "/community", body: "Research and field notes" },
+    {
+      label: "About us",
+      href: "/about",
+      body: "Who we are and who leads the work",
+    },
+    {
+      label: "Community & blog",
+      href: "/community",
+      body: "Research and field notes",
+    },
   ],
 } as const;
 
-// The Services menu: every service, industry and use-case page.
+// The Services menu: the problems we solve, then every service, industry and use-case page.
 export const servicesMenu = {
+  solves: solves.map((s) => ({
+    slug: s.slug,
+    label: s.short,
+    href: `/solve/${s.slug}`,
+  })),
   services: services.map((s) => ({
     slug: s.slug,
     label: s.name,
@@ -87,10 +101,21 @@ export const servicesMenu = {
   })),
 } as const;
 
+/** The brand line. Defined once, so the homepage, the footer and anything else never drift. */
+export const tagline = "Always watching, always testing.";
+
 export const footer = {
-  tagline:
+  // Not the tagline: a plain description of what we do, under the logo.
+  blurb:
     "Penetration testing and AI security, with every finding verified by hand. From Bengaluru.",
   columns: [
+    {
+      title: "What we solve",
+      links: solves.map((s) => ({
+        label: s.name,
+        href: `/solve/${s.slug}`,
+      })),
+    },
     {
       title: "Services",
       links: [

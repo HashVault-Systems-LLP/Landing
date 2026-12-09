@@ -422,6 +422,80 @@ html[data-reveal-enabled] .reveal[data-shown] {
     0 24px 80px -24px color-mix(in oklch, var(--primary) 45%, transparent);
 }
 
+/* ---- The problem act (home page) ---------------------------------------------------- */
+
+/* Cut-corner card. A border can't follow a clip-path, so the edge is two stacked clipped
+   layers: a hairline-coloured outer and a card-coloured inner, inset by the 1px padding. */
+.card-cut {
+  --cut: 1.5rem;
+  padding: 1px;
+  background: var(--hairline);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+  transition: background 400ms ease;
+}
+.card-cut:hover {
+  background: color-mix(in oklch, var(--primary) 40%, transparent);
+}
+.card-cut-fill {
+  position: relative;
+  height: 100%;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% calc(var(--cut) - 1px), 100% 100%, 0 100%);
+  background: color-mix(in oklab, var(--card) 70%, transparent);
+  background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.025), transparent 40%);
+}
+/* Accent rule along the bottom, as on the reference. */
+.card-cut-fill::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: linear-gradient(to right, var(--primary), transparent 85%);
+  opacity: 0.45;
+  transition: opacity 400ms ease;
+}
+.card-cut:hover .card-cut-fill::after {
+  opacity: 1;
+}
+[data-theme="light"] .card-cut {
+  background: var(--border);
+}
+[data-theme="light"] .card-cut-fill {
+  background: var(--card);
+  background-image: none;
+}
+
+/* The loop: a four-step rail that returns on itself. The return bracket stays quiet until
+   the last step lights, so the loop is seen to close rather than just drawn closed. */
+.loop-return {
+  opacity: 0.4;
+  transition: opacity 700ms ease;
+}
+[data-steps]:has([data-step]:last-child[data-on]) .loop-return {
+  opacity: 1;
+}
+/* A rail that is a shape rather than a bar: revealed by a left-to-right wipe, so its
+   rounded corners keep their radius. Unset --p (reduced motion) leaves it fully drawn. */
+[data-steps-rail="draw"] {
+  clip-path: inset(0 calc(100% - var(--p, 1) * 100%) 0 0);
+}
+[data-steps-live] [data-steps-rail="draw"] {
+  --p: 0;
+}
+
+.loop-pill {
+  transition:
+    color 500ms ease,
+    border-color 500ms ease,
+    background-color 500ms ease,
+    box-shadow 500ms ease;
+}
+[data-step][data-on] .loop-pill {
+  color: var(--primary-foreground);
+  border-color: transparent;
+  background: var(--primary);
+  box-shadow: 0 0 28px -6px color-mix(in oklch, var(--primary) 70%, transparent);
+}
+
 /* A severity badge that pings once when its section appears. */
 .reveal[data-shown] .sev-ping {
   animation: sev-ping 1.4s ease-out 0.9s 1;

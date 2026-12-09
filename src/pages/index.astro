@@ -1,6 +1,6 @@
 ---
 // Home, in the order a buyer needs it: what we do, why it matters (cited risk), the
-// services, our approach and what's next (ASM), a real attack path, AI as the newest attack
+// services, our approach and what's next (CTEM), a real attack path, AI as the newest attack
 // surface, what you receive, what you can hold us to, how an engagement runs, industries,
 // and the quote form. The founders appear on About only.
 import { ArrowRightIcon, BinocularsIcon, CheckIcon, MinusIcon, WarningIcon } from "@phosphor-icons/react/dist/ssr";
@@ -10,20 +10,27 @@ import AttackField from "../components/hero/AttackField.astro";
 import AttackGraph from "../components/AttackGraph.astro";
 import FindingSheet from "../components/FindingSheet.astro";
 import LinkCard from "../components/LinkCard.astro";
+import LoopCycle from "../components/problem/LoopCycle.astro";
+import LoopRecord from "../components/problem/LoopRecord.astro";
+import ProblemCard from "../components/problem/ProblemCard.astro";
 import ScopeForm from "../components/ScopeForm.astro";
 import SectionHead from "../components/SectionHead.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import Stat from "../components/Stat.astro";
-import { industryIcon, serviceIcon } from "../components/services/icons";
-import { aiRisk, testingSaves, threat as threatStats } from "../content/evidence";
-import { ai, approach, casePath, contact, engagement, hero, offer, specimen, threat, why } from "../content/home";
+import { industryIcon, serviceIcon, solveIcon } from "../components/services/icons";
+import { aiRisk, problemStats, testingSaves, threat as threatStats } from "../content/evidence";
+import { ai, approach, casePath, contact, engagement, hero, offer, problemAct, specimen, threat, why } from "../content/home";
 import { industries } from "../content/industries";
 import { fromPrice } from "../content/pricing";
 import { method, services } from "../content/services";
-import { productHref } from "../content/site";
+import { productHref, tagline } from "../content/site";
+import { solves } from "../content/solve";
 import { credentials } from "../content/trust";
 import { btnPrimary, btnSecondary } from "../lib/ui";
+
+// The brand line, with its two verbs lit. The string itself stays in content/site.ts.
+const taglineParts = tagline.split(/(watching|testing)/);
 ---
 
 <Base
@@ -83,8 +90,84 @@ import { btnPrimary, btnSecondary } from "../lib/ui";
       </div>
     </section>
 
+    <!-- The problem act: the old world, the new world, and the loop that closes it.
+         Copy lives in content/home.ts (problemAct). -->
+    <!-- A. Old world: the problem, in its three parts. -->
+    <section id="problems" class="reveal relative isolate scroll-mt-32 border-y border-hairline bg-foreground/[0.015]">
+      <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
+        <div class="mx-auto flex max-w-4xl flex-col items-center text-center">
+          <p class="eyebrow !text-muted-foreground">{problemAct.old.kicker}</p>
+          <h2 data-split class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">
+            {problemAct.old.title.before}
+            {
+              problemAct.old.title.verbs.map((v, i) => (
+                <>
+                  <span class="text-muted-foreground">{v}</span>
+                  {i < problemAct.old.title.verbs.length - 2 ? ", " : i === problemAct.old.title.verbs.length - 2 ? " or " : "."}
+                </>
+              ))
+            }
+          </h2>
+          <p class="mt-5 max-w-2xl text-lg text-pretty text-muted-foreground">{problemAct.old.body}</p>
+        </div>
+
+        <div data-stagger class="mt-14 grid gap-3 lg:grid-cols-3">
+          {solves.map((s, i) => <ProblemCard solve={s} stat={problemStats[i]!} index={i} cta={problemAct.old.cta} />)}
+        </div>
+      </div>
+    </section>
+
+    <!-- B. New world: what closing the loop actually hands you. The record lights as the
+         section reaches mid-screen ([data-light-on-view] + .compare-lit, src/lib/motion.ts). -->
+    <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32" data-light-on-view>
+      <div class="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
+        <div class="lg:sticky lg:top-28">
+          <p class="eyebrow">{problemAct.new.kicker}</p>
+          <h2 data-split class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">
+            {problemAct.new.title}
+          </h2>
+          <p class="mt-5 text-lg text-pretty text-muted-foreground">{problemAct.new.body}</p>
+
+          <p class="mt-10 font-mono text-xs tracking-wider text-primary uppercase">{problemAct.new.today.label}</p>
+          <ul data-stagger class="mt-5 space-y-4">
+            {
+              problemAct.new.today.points.map((point) => (
+                <li class="flex gap-3 text-pretty">
+                  <CheckIcon size={18} weight="bold" className="mt-0.5 shrink-0 text-primary" />
+                  {point}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <LoopRecord />
+      </div>
+    </section>
+
+    <!-- C. The loop, and the line that closes the act. -->
+    <section class="reveal mx-auto max-w-7xl px-5 pb-24 sm:px-6 sm:pb-32">
+      <div class="max-w-4xl">
+        <p class="eyebrow">{problemAct.loop.kicker}</p>
+        <h2 data-split class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">
+          {problemAct.loop.segments.map((seg) => (seg.lit ? <span class="text-primary">{seg.t}</span> : seg.t))}
+        </h2>
+      </div>
+
+      <div class="mt-14">
+        <LoopCycle />
+      </div>
+
+      <div class="mt-16 border-t border-hairline pt-12">
+        <p class="font-display text-3xl font-semibold tracking-[-0.035em] text-balance sm:text-4xl">
+          {taglineParts.map((part) => (/^(watching|testing)$/.test(part) ? <span class="text-primary">{part}</span> : part))}
+        </p>
+        <p class="mt-5 max-w-2xl text-pretty text-muted-foreground">{problemAct.loop.note}</p>
+      </div>
+    </section>
+
     <!-- What we do -->
-    <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
+    <section class="reveal mx-auto max-w-7xl px-5 pb-24 sm:px-6 sm:pb-32">
       <SectionHead kicker={offer.kicker} title={offer.title} body={offer.body}>
         <a slot="action" href="/services" class="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-primary hover:underline">
           All services <ArrowRightIcon size={14} weight="bold" />
@@ -92,7 +175,7 @@ import { btnPrimary, btnSecondary } from "../lib/ui";
       </SectionHead>
       <div data-stagger class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {services.map((s) => <LinkCard href={`/services/${s.slug}`} title={s.name} body={s.summary} icon={serviceIcon(s.slug)} note={fromPrice(s.slug)} />)}
-        <LinkCard href={productHref} title={offer.asm.title} body={offer.asm.body} icon={BinocularsIcon} note={offer.asm.note} />
+        <LinkCard href={productHref} title={offer.ctem.title} body={offer.ctem.body} icon={BinocularsIcon} note={offer.ctem.note} />
       </div>
     </section>
 
@@ -125,6 +208,10 @@ import { btnPrimary, btnSecondary } from "../lib/ui";
               ))
             }
           </ul>
+          <a href="/solve/exploitability" class="mt-7 inline-flex items-center gap-1.5 border-t border-hairline pt-5 text-sm font-medium text-primary hover:underline">
+            Why findings you can't act on are the problem
+            <ArrowRightIcon size={14} weight="bold" />
+          </a>
         </div>
       </div>
       <ol class="mt-3 grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-4">
@@ -292,6 +379,28 @@ import { btnPrimary, btnSecondary } from "../lib/ui";
           ))
         }
       </ol>
+      </div>
+
+      <!-- Closure: the step most tests leave to the client. -->
+      <div class="panel mt-3 grid gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-16">
+        <div>
+          <h3 class="font-display text-2xl font-semibold tracking-tight text-pretty">{engagement.closure.title}</h3>
+          <p class="mt-4 text-pretty text-muted-foreground">{engagement.closure.body}</p>
+          <a href={engagement.closure.cta.href} class="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+            {engagement.closure.cta.label}
+            <ArrowRightIcon size={14} weight="bold" />
+          </a>
+        </div>
+        <ul data-stagger class="grid gap-3 sm:grid-cols-3 lg:gap-4">
+          {
+            engagement.closure.points.map((p) => (
+              <li class="rounded-xl border border-hairline bg-background/40 p-4 text-sm text-pretty">
+                <CheckIcon size={16} weight="bold" className="text-primary" />
+                <span class="mt-3 block text-muted-foreground">{p}</span>
+              </li>
+            ))
+          }
+        </ul>
       </div>
     </section>
 

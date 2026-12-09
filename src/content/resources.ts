@@ -30,5 +30,5 @@ export const nextStep = {
   title: "Found names you didn't expect?",
   body: "We can test what's actually exposed on them and show you which ones matter.",
   cta: { label: "Scope an external test", href: "/services/external-network" },
-  secondary: { label: "HashVault ASM, in development", href: "/products/asm" },
+  secondary: { label: "HashVault CTEM, in development", href: "/products/ctem" },
 } as const;
