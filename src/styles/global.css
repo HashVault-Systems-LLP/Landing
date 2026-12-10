@@ -3,55 +3,322 @@
 @import "@fontsource-variable/space-grotesk";
 @import "@fontsource-variable/jetbrains-mono";
 
-/* HashVault v2: near-black violet, hairline panels, one lavender accent, and signal
-   colours reserved for what they mean (red: critical, amber: review, green: fixed). */
+/* ===========================================================================
+   HashVault design system
+   ---------------------------------------------------------------------------
+   Three layers, in order:
+
+     1. PRIMITIVES   raw brand values. Never used directly by a component.
+     2. TONES        named surfaces (paper / surface / mist / ink / brand / deep).
+                     Each tone publishes a full contract: bg, fg, muted, hairline,
+                     card, accent. Both themes define every tone, so a dark block
+                     on a light page and the same block in dark mode keep their
+                     *relationship* rather than their literal hex.
+     3. CONTRACT     --section-* holds the tone currently in force. It defaults to
+                     the page tone and is re-pointed by .tone-* (see Section.astro).
+
+   Tailwind's colour utilities and the legacy --foreground/--card/... aliases both
+   resolve to --section-*, so `text-muted-foreground` or `var(--hairline)` inside a
+   <Section tone="ink"> re-skins itself with no change to the component.
+   =========================================================================== */
+
+/* ---------- 1. PRIMITIVES ---------- */
 :root {
-  color-scheme: dark;
-  --background: oklch(0.13 0.013 295);
-  --foreground: oklch(0.97 0.01 300);
-  --card: oklch(0.165 0.016 295);
-  --muted: oklch(0.21 0.018 295);
-  --muted-foreground: oklch(0.72 0.025 295);
-  --border: oklch(0.28 0.022 295);
-  --primary: oklch(0.78 0.12 300);
-  --primary-foreground: oklch(0.17 0.03 295);
-  --destructive: oklch(0.68 0.2 25);
-  --success: oklch(0.77 0.15 155);
-  --warning: oklch(0.83 0.15 80);
-  --info: oklch(0.75 0.11 240);
-  --high: oklch(0.75 0.16 50);
-  --hairline: rgb(255 255 255 / 0.08);
-  /* Recessed wells (code, inputs) and drop shadows. */
-  --sink: rgb(0 0 0 / 0.25);
-  --shade: rgb(0 0 0 / 0.8);
+  --paper: #f5f7fb;
+  --surface: #ffffff;
+  --mist: #eaf0f8;
+  --ink: #122139;
+  --deep: #0b1626;
+
+  --brand: #4258e8;
+  --brand-deep: #2f41c4;
+  --brand-lift: #8fa3ff;
+
+  /* Coral is the action colour. --signal is for marks, rules and icons only;
+     anything filled that carries white text must use --signal-solid, which is
+     darkened to clear 4.5:1 (mitiga.io's own coral sits at ~2.8:1 and fails). */
+  --signal: #ff6b4a;
+  --signal-solid: #d43f12;
+  --signal-lift: #ff8a6b;
+  --verified: #12a97a;
 }
 
-/* Light theme: the same violet family on a near-white ground. The primary deepens so it
-   keeps contrast as text and as a button fill. */
-/* Light theme: ink on paper. Near-neutral greys carry the structure (solid white cards
-   with a border and a soft shadow); violet is kept for the accent only, deepened so it
-   holds contrast as text and as a button fill. */
+/* ---------- 2. TONES, light theme ---------- */
+:root,
 :root[data-theme="light"] {
   color-scheme: light;
-  --background: oklch(0.982 0.003 290);
-  --foreground: oklch(0.18 0.02 290);
-  --card: oklch(1 0 0);
-  --muted: oklch(0.955 0.005 290);
-  --muted-foreground: oklch(0.45 0.018 290);
-  --border: oklch(0.89 0.008 290);
-  --primary: oklch(0.5 0.21 293);
-  --primary-foreground: oklch(0.99 0.003 290);
-  --destructive: oklch(0.55 0.21 25);
-  --success: oklch(0.52 0.14 155);
-  --warning: oklch(0.62 0.15 65);
-  --info: oklch(0.5 0.13 240);
-  --high: oklch(0.58 0.17 45);
-  --hairline: rgb(24 20 40 / 0.11);
-  --sink: rgb(24 20 40 / 0.03);
-  --shade: rgb(24 20 40 / 0.14);
+  --page-bg: var(--paper);
+
+  --tone-paper-bg: #f5f7fb;
+  --tone-paper-fg: #122139;
+  --tone-paper-muted: #536176;
+  --tone-paper-hairline: rgb(18 33 57 / 0.11);
+  --tone-paper-card: #ffffff;
+  --tone-paper-accent: #4258e8;
+
+  --tone-surface-bg: #ffffff;
+  --tone-surface-fg: #122139;
+  --tone-surface-muted: #536176;
+  --tone-surface-hairline: rgb(18 33 57 / 0.11);
+  --tone-surface-card: #f5f7fb;
+  --tone-surface-accent: #4258e8;
+
+  --tone-mist-bg: #eaf0f8;
+  --tone-mist-fg: #122139;
+  --tone-mist-muted: #4e5c72;
+  --tone-mist-hairline: rgb(18 33 57 / 0.13);
+  --tone-mist-card: #ffffff;
+  --tone-mist-accent: #3147d8;
+
+  --tone-ink-bg: #122139;
+  --tone-ink-fg: #eef3fa;
+  --tone-ink-muted: #9fb0c8;
+  --tone-ink-hairline: rgb(226 234 247 / 0.14);
+  --tone-ink-card: #1b2d4a;
+  --tone-ink-accent: #93a6ff;
+
+  --tone-brand-bg: #4258e8;
+  --tone-brand-fg: #ffffff;
+  --tone-brand-muted: rgb(255 255 255 / 0.76);
+  --tone-brand-hairline: rgb(255 255 255 / 0.24);
+  --tone-brand-card: rgb(255 255 255 / 0.08);
+  --tone-brand-accent: #ffffff;
+
+  --tone-deep-bg: #0b1626;
+  --tone-deep-fg: #eef3fa;
+  --tone-deep-muted: #93a5bd;
+  --tone-deep-hairline: rgb(226 234 247 / 0.12);
+  --tone-deep-card: #142338;
+  --tone-deep-accent: #93a6ff;
+
+  --sink: rgb(18 33 57 / 0.035);
+  --shade: rgb(18 33 57 / 0.16);
+  --lift-1: 0 1px 2px rgb(18 33 57 / 0.05), 0 8px 24px -14px rgb(18 33 57 / 0.14);
+  --lift-2: 0 2px 4px rgb(18 33 57 / 0.06), 0 18px 44px -20px rgb(18 33 57 / 0.22);
+}
+
+/* ---------- 2b. TONES, dark theme ----------
+   ink and deep invert direction here: on a dark page the "dark block" reads as a
+   block by going *below* the page, not above it. brand deepens so a full-bleed
+   cobalt section is not blinding against a dark surround. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page-bg: #101827;
+
+  --tone-paper-bg: #101827;
+  --tone-paper-fg: #eef3fa;
+  --tone-paper-muted: #a6b4c8;
+  --tone-paper-hairline: rgb(226 234 247 / 0.11);
+  --tone-paper-card: #172438;
+  --tone-paper-accent: #8fa3ff;
+
+  --tone-surface-bg: #172438;
+  --tone-surface-fg: #eef3fa;
+  --tone-surface-muted: #a6b4c8;
+  --tone-surface-hairline: rgb(226 234 247 / 0.12);
+  --tone-surface-card: #1d2b43;
+  --tone-surface-accent: #8fa3ff;
+
+  --tone-mist-bg: #17243a;
+  --tone-mist-fg: #eef3fa;
+  --tone-mist-muted: #a6b4c8;
+  --tone-mist-hairline: rgb(226 234 247 / 0.13);
+  --tone-mist-card: #1f2f4a;
+  --tone-mist-accent: #8fa3ff;
+
+  --tone-ink-bg: #0a111d;
+  --tone-ink-fg: #eef3fa;
+  --tone-ink-muted: #9fb0c8;
+  --tone-ink-hairline: rgb(226 234 247 / 0.13);
+  --tone-ink-card: #142338;
+  --tone-ink-accent: #93a6ff;
+
+  --tone-brand-bg: #2f41c4;
+  --tone-brand-fg: #ffffff;
+  --tone-brand-muted: rgb(255 255 255 / 0.74);
+  --tone-brand-hairline: rgb(255 255 255 / 0.22);
+  --tone-brand-card: rgb(255 255 255 / 0.07);
+  --tone-brand-accent: #ffffff;
+
+  --tone-deep-bg: #070d17;
+  --tone-deep-fg: #eef3fa;
+  --tone-deep-muted: #93a5bd;
+  --tone-deep-hairline: rgb(226 234 247 / 0.11);
+  --tone-deep-card: #111e30;
+  --tone-deep-accent: #93a6ff;
+
+  --sink: rgb(0 0 0 / 0.25);
+  --shade: rgb(0 0 0 / 0.8);
+  --lift-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -14px rgb(0 0 0 / 0.5);
+  --lift-2: 0 2px 4px rgb(0 0 0 / 0.35), 0 18px 44px -20px rgb(0 0 0 / 0.6);
+}
+
+/* ---------- 3. THE SECTION CONTRACT ---------- */
+/* Page default. .tone-* re-points these for everything inside it. */
+:root {
+  --section-bg: var(--tone-paper-bg);
+  --section-fg: var(--tone-paper-fg);
+  --section-muted: var(--tone-paper-muted);
+  --section-hairline: var(--tone-paper-hairline);
+  --section-card: var(--tone-paper-card);
+  --section-accent: var(--tone-paper-accent);
+}
+
+.tone-paper {
+  --section-bg: var(--tone-paper-bg);
+  --section-fg: var(--tone-paper-fg);
+  --section-muted: var(--tone-paper-muted);
+  --section-hairline: var(--tone-paper-hairline);
+  --section-card: var(--tone-paper-card);
+  --section-accent: var(--tone-paper-accent);
+}
+.tone-surface {
+  --section-bg: var(--tone-surface-bg);
+  --section-fg: var(--tone-surface-fg);
+  --section-muted: var(--tone-surface-muted);
+  --section-hairline: var(--tone-surface-hairline);
+  --section-card: var(--tone-surface-card);
+  --section-accent: var(--tone-surface-accent);
+}
+.tone-mist {
+  --section-bg: var(--tone-mist-bg);
+  --section-fg: var(--tone-mist-fg);
+  --section-muted: var(--tone-mist-muted);
+  --section-hairline: var(--tone-mist-hairline);
+  --section-card: var(--tone-mist-card);
+  --section-accent: var(--tone-mist-accent);
+}
+.tone-ink {
+  --section-bg: var(--tone-ink-bg);
+  --section-fg: var(--tone-ink-fg);
+  --section-muted: var(--tone-ink-muted);
+  --section-hairline: var(--tone-ink-hairline);
+  --section-card: var(--tone-ink-card);
+  --section-accent: var(--tone-ink-accent);
+}
+.tone-brand {
+  --section-bg: var(--tone-brand-bg);
+  --section-fg: var(--tone-brand-fg);
+  --section-muted: var(--tone-brand-muted);
+  --section-hairline: var(--tone-brand-hairline);
+  --section-card: var(--tone-brand-card);
+  --section-accent: var(--tone-brand-accent);
+}
+.tone-deep {
+  --section-bg: var(--tone-deep-bg);
+  --section-fg: var(--tone-deep-fg);
+  --section-muted: var(--tone-deep-muted);
+  --section-hairline: var(--tone-deep-hairline);
+  --section-card: var(--tone-deep-card);
+  --section-accent: var(--tone-deep-accent);
+}
+
+/* Every tone paints itself and sets its own colour-scheme for form controls. */
+.tone-paper, .tone-surface, .tone-mist, .tone-ink, .tone-brand, .tone-deep {
+  background-color: var(--section-bg);
+  color: var(--section-fg);
+}
+.tone-ink, .tone-brand, .tone-deep {
+  color-scheme: dark;
+}
+:root[data-theme="dark"] :is(.tone-paper, .tone-surface, .tone-mist) {
+  color-scheme: dark;
+}
+
+/* ---------- 3b. LEGACY ALIASES ----------
+   Hand-written CSS across the site reads these names. Pointing them at the
+   contract makes that CSS tone-aware.
+
+   They must be re-declared on every tone, not just :root. A custom property
+   resolves its var() where it is *declared* and descendants inherit the
+   resolved value — so an alias declared only on :root would freeze at the
+   paper tone, and var(--hairline) inside an ink section would stay paper-grey.
+   (Tailwind utilities don't have this problem: @theme inline writes
+   var(--section-*) straight into each utility.) */
+:root,
+.tone-paper,
+.tone-surface,
+.tone-mist,
+.tone-ink,
+.tone-brand,
+.tone-deep {
+  --background: var(--section-bg);
+  --foreground: var(--section-fg);
+  --card: var(--section-card);
+  --muted: var(--section-card);
+  --muted-foreground: var(--section-muted);
+  --border: var(--section-hairline);
+  --hairline: var(--section-hairline);
+  --primary: var(--section-accent);
+  --primary-foreground: var(--section-bg);
+}
+/* Fixed signal colours are literal values, so inheriting them is correct. */
+:root {
+  --destructive: #e5484d;
+  --success: var(--verified);
+  --warning: #e0a111;
+  --info: #4e8df5;
+  --high: #f76b15;
+}
+:root[data-theme="dark"] {
+  --destructive: #ff6369;
+  --success: #3dd9a0;
+  --warning: #f5c344;
+  --info: #7fb0ff;
+  --high: #ff8f4d;
+}
+/* On a cobalt block the brand accent *is* white, so severity and link colours
+   need lifting off the background rather than tinting into it. */
+.tone-brand {
+  --destructive: #ffd2c8;
+  --success: #bff3df;
+  --warning: #ffe9b0;
+  --info: #d9e4ff;
+  --high: #ffd9bf;
+  --primary-foreground: var(--brand-deep);
+}
+
+/* ---------- 4. SCALE TOKENS ---------- */
+:root {
+  /* Type. One fluid scale, so pages stop inventing their own clamps.
+     Display tracking is -0.035em: -0.07em reads as a trend, not an institution. */
+  --t-display: clamp(3rem, 6.1vw, 5.25rem);
+  --t-h1: clamp(2.5rem, 4.6vw, 4rem);
+  --t-h2: clamp(2.05rem, 3.4vw, 3.15rem);
+  --t-h3: clamp(1.25rem, 1.7vw, 1.6rem);
+  --t-lead: clamp(1.02rem, 1.3vw, 1.18rem);
+  --t-body: 1rem;
+  --t-small: 0.875rem;
+  --t-caption: 0.78rem;
+  --t-label: 0.69rem;
+
+  --track-display: -0.035em;
+  --track-head: -0.025em;
+  --track-label: 0.14em;
+
+  /* Geometry. Squarer than before: technical, not consumer-app. */
+  --r-xs: 2px;
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 10px;
+  --r-pill: 999px;
+
+  /* Rhythm. */
+  --shell: 80rem;
+  --gutter: 1.5rem;
+  --section-y: clamp(4.5rem, 7vw, 7.5rem);
+  --section-y-lg: clamp(6rem, 10vw, 10rem);
+
+  /* Motion. Shared by CSS and GSAP so the whole site eases alike. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 180ms;
+  --dur: 420ms;
+  --dur-slow: 760ms;
 }
 
 @custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+@custom-variant tone-dark (&:where(.tone-ink, .tone-brand, .tone-deep, .tone-ink *, .tone-brand *, .tone-deep *));
 
 @theme inline {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
@@ -59,26 +326,41 @@
     "Space Grotesk Variable", "Inter Variable", ui-sans-serif, sans-serif;
   --font-mono:
     "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-border: var(--border);
-  --color-hairline: var(--hairline);
-  --color-sink: var(--sink);
-  --color-primary: var(--primary);
+
+  /* Colour utilities resolve through the section contract. */
+  --color-background: var(--section-bg);
+  --color-foreground: var(--section-fg);
+  --color-card: var(--section-card);
+  --color-muted: var(--section-card);
+  --color-muted-foreground: var(--section-muted);
+  --color-border: var(--section-hairline);
+  --color-hairline: var(--section-hairline);
+  --color-primary: var(--section-accent);
   --color-primary-foreground: var(--primary-foreground);
+  --color-sink: var(--sink);
   --color-destructive: var(--destructive);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-info: var(--info);
   --color-high: var(--high);
+
+  /* Fixed brand colours, not tone-dependent. */
+  --color-brand: var(--brand);
+  --color-signal: var(--signal);
+  --color-signal-solid: var(--signal-solid);
+  --color-verified: var(--verified);
+
+  --radius-xs: var(--r-xs);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+
+  --ease-out: var(--ease-out);
 }
 
 html {
   scroll-behavior: smooth;
-  background: var(--background);
+  background: var(--page-bg);
 }
 
 body {
@@ -94,33 +376,57 @@ body {
   color: var(--foreground);
 }
 
-/* Mono label above headings. */
+/* Mono label above headings. Sits on the section accent, so it re-tints per tone. */
 .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--primary);
-}
-[data-theme="light"] .eyebrow {
+  font-size: var(--t-label);
   font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--section-accent);
+}
+/* A short rule before the label: the cheapest device that reads "enterprise". */
+.eyebrow::before {
+  content: "";
+  width: 1.6rem;
+  height: 1px;
+  flex: none;
+  background: currentColor;
+  opacity: 0.55;
+}
+.eyebrow-bare::before {
+  display: none;
 }
 
-/* The v2 surface: a hairline box with a faint top highlight. */
-.panel {
-  border: 1px solid var(--hairline);
-  background:
-    linear-gradient(to bottom, rgb(255 255 255 / 0.025), transparent 40%),
-    color-mix(in oklab, var(--card) 70%, transparent);
-  border-radius: 0.875rem;
+/* Surface treatment, split by whether the tone underneath is light or dark.
+   On a light tone a translucent box disappears, so it goes solid with a soft lift;
+   on a dark tone it stays translucent with a faint top highlight. */
+:root,
+:root[data-theme="light"] :is(.tone-paper, .tone-surface, .tone-mist) {
+  --panel-sheen: transparent;
+  --panel-fill: var(--section-card);
+  --panel-elev: var(--lift-1);
 }
-/* On paper a translucent box disappears, so panels go solid with a soft lift. */
-[data-theme="light"] .panel {
-  border-color: var(--border);
-  background: var(--card);
-  box-shadow:
-    0 1px 2px rgb(24 20 40 / 0.04),
-    0 8px 24px -12px rgb(24 20 40 / 0.1);
+.tone-ink,
+.tone-brand,
+.tone-deep,
+:root[data-theme="dark"],
+:root[data-theme="dark"] :is(.tone-paper, .tone-surface, .tone-mist) {
+  --panel-sheen: rgb(255 255 255 / 0.04);
+  --panel-fill: color-mix(in oklab, var(--section-card) 72%, transparent);
+  --panel-elev: none;
+}
+
+.panel {
+  border: 1px solid var(--section-hairline);
+  background:
+    linear-gradient(to bottom, var(--panel-sheen), transparent 42%),
+    var(--panel-fill);
+  border-radius: var(--r-md);
+  box-shadow: var(--panel-elev);
 }
 
 /* Severity badge, only ever on a real (or sample) finding. */
@@ -247,7 +553,7 @@ html[data-reveal-enabled] .reveal[data-shown] {
   --spot: color-mix(in oklch, var(--primary) 75%, transparent);
   --spot-wash: color-mix(in oklch, var(--primary) 10%, transparent);
 }
-[data-theme="light"] .spotlight {
+:root[data-theme="light"] :is(.tone-paper, .tone-surface, .tone-mist) .spotlight {
   --spot: color-mix(in oklch, var(--primary) 55%, transparent);
   --spot-wash: color-mix(in oklch, var(--primary) 6%, transparent);
 }
@@ -308,7 +614,7 @@ html[data-reveal-enabled] .reveal[data-shown] {
   }
 }
 
-/* Soft lavender light behind the hero and the statement interlude. */
+/* Soft brand light behind the hero and the statement interlude. */
 .aurora {
   position: absolute;
   pointer-events: none;
@@ -317,11 +623,11 @@ html[data-reveal-enabled] .reveal[data-shown] {
     radial-gradient(60% 55% at 70% 0%, color-mix(in oklch, var(--primary) 22%, transparent), transparent 70%),
     radial-gradient(40% 45% at 15% 10%, color-mix(in oklch, var(--info) 10%, transparent), transparent 70%);
 }
-[data-theme="light"] .aurora {
+:root[data-theme="light"] :is(.tone-paper, .tone-surface, .tone-mist) .aurora {
   opacity: 0.55;
 }
 
-/* Primary button: a sheen crosses on hover and the button glows in the brand colour. */
+/* Primary button: a sheen crosses on hover and the button glows in cobalt. */
 .btn-sheen {
   position: relative;
   overflow: hidden;
@@ -440,8 +746,8 @@ html[data-reveal-enabled] .reveal[data-shown] {
   position: relative;
   height: 100%;
   clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% calc(var(--cut) - 1px), 100% 100%, 0 100%);
-  background: color-mix(in oklab, var(--card) 70%, transparent);
-  background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.025), transparent 40%);
+  background: var(--panel-fill);
+  background-image: linear-gradient(to bottom, var(--panel-sheen), transparent 42%);
 }
 /* Accent rule along the bottom, as on the reference. */
 .card-cut-fill::after {
@@ -456,14 +762,6 @@ html[data-reveal-enabled] .reveal[data-shown] {
 .card-cut:hover .card-cut-fill::after {
   opacity: 1;
 }
-[data-theme="light"] .card-cut {
-  background: var(--border);
-}
-[data-theme="light"] .card-cut-fill {
-  background: var(--card);
-  background-image: none;
-}
-
 /* The loop: a four-step rail that returns on itself. The return bracket stays quiet until
    the last step lights, so the loop is seen to close rather than just drawn closed. */
 .loop-return {
@@ -764,5 +1062,314 @@ html[data-reveal-enabled] .reveal[data-shown] {
   }
   .btn-sheen::before {
     display: none;
+  }
+}
+
+
+/* ===========================================================================
+   SECTION SYSTEM (src/components/Section.astro)
+   =========================================================================== */
+
+/* Every section is a full-bleed colour block with a constrained shell inside it.
+   That split is what lets a tone paint edge to edge while the copy stays on grid. */
+.section {
+  position: relative;
+  isolation: isolate;
+  padding-block: var(--section-y);
+}
+.section-lg {
+  padding-block: var(--section-y-lg);
+}
+.section-flush {
+  padding-block: 0;
+}
+.section-tight {
+  padding-block: clamp(2.25rem, 3.5vw, 3.5rem);
+}
+
+.shell {
+  width: min(100% - (var(--gutter) * 2), var(--shell));
+  margin-inline: auto;
+}
+.shell-narrow {
+  width: min(100% - (var(--gutter) * 2), 52rem);
+  margin-inline: auto;
+}
+
+/* A hairline between two sections of the same tone, so the rhythm never mushes. */
+.section-rule {
+  border-top: 1px solid var(--section-hairline);
+}
+
+/* Faint vertical column grid. Blueprint texture, not decoration: it reads as
+   measurement, which is the whole brand. */
+.section-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--section-fg) 6%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 8.3333% 100%;
+  mask-image: linear-gradient(to right, transparent, #000 32%, #000 86%, transparent);
+}
+
+/* Diagonal cut between two colour blocks. Used sparingly, at tone changes. */
+.section-notch::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3rem;
+  background: var(--notch, transparent);
+  clip-path: polygon(0 100%, 100% 0, 100% 100%);
+  pointer-events: none;
+}
+
+/* ===========================================================================
+   TYPE
+   =========================================================================== */
+
+.t-display,
+.t-h1,
+.t-h2,
+.t-h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  text-wrap: balance;
+  color: var(--section-fg);
+}
+.t-display {
+  font-size: var(--t-display);
+  letter-spacing: var(--track-display);
+  line-height: 1.02;
+}
+.t-h1 {
+  font-size: var(--t-h1);
+  letter-spacing: var(--track-display);
+  line-height: 1.06;
+}
+.t-h2 {
+  font-size: var(--t-h2);
+  letter-spacing: var(--track-head);
+  line-height: 1.1;
+}
+.t-h3 {
+  font-size: var(--t-h3);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.t-lead {
+  font-size: var(--t-lead);
+  line-height: 1.7;
+  color: var(--section-muted);
+  text-wrap: pretty;
+}
+.t-body {
+  font-size: var(--t-body);
+  line-height: 1.68;
+  color: var(--section-muted);
+  text-wrap: pretty;
+}
+.t-caption {
+  font-size: var(--t-caption);
+  line-height: 1.55;
+  color: var(--section-muted);
+}
+/* Mono micro-label, the cluster that was copy-pasted across a dozen components. */
+.t-mono {
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}
+
+/* A highlighted clause inside a heading. */
+.t-accent {
+  color: var(--section-accent);
+}
+
+/* ===========================================================================
+   SMALL PRIMITIVES
+   =========================================================================== */
+
+/* Pill / chip. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--section-hairline);
+  border-radius: var(--r-sm);
+  background: color-mix(in oklab, var(--section-fg) 4%, transparent);
+  color: var(--section-muted);
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Square icon tile, the repeated LinkCard cluster. */
+.icon-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid color-mix(in oklab, var(--section-accent) 28%, transparent);
+  border-radius: var(--r-sm);
+  background: color-mix(in oklab, var(--section-accent) 11%, transparent);
+  color: var(--section-accent);
+  transition:
+    background var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out);
+}
+.group:hover .icon-tile,
+a:hover > .icon-tile {
+  background: color-mix(in oklab, var(--section-accent) 18%, transparent);
+  border-color: color-mix(in oklab, var(--section-accent) 45%, transparent);
+}
+
+/* Numeric index, 01 / 02 / 03. */
+.index-mark {
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  font-weight: 500;
+  letter-spacing: var(--track-label);
+  color: color-mix(in oklab, var(--section-fg) 42%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===========================================================================
+   MARQUEE  (Marquee.astro) — pauses off screen via the [data-motion] hook
+   =========================================================================== */
+
+.marquee {
+  display: flex;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  user-select: none;
+}
+.marquee-track {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--marquee-gap, 3rem);
+  padding-right: var(--marquee-gap, 3rem);
+  min-width: 100%;
+  animation: marquee-run var(--marquee-dur, 38s) linear infinite;
+  will-change: transform;
+}
+.marquee-reverse .marquee-track {
+  animation-direction: reverse;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee-run {
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+/* ===========================================================================
+   MOTION HOOKS added by src/lib/motion.ts
+   =========================================================================== */
+
+/* Magnetic buttons. motion.ts writes --mgx/--mgy; CSS owns the transform so a
+   reduced-motion user simply never gets the offset. */
+[data-magnetic] {
+  transition: transform var(--dur) var(--ease-out);
+  will-change: transform;
+}
+[data-magnetic][data-magnet-on] {
+  transform: translate3d(var(--mgx, 0), var(--mgy, 0), 0);
+  transition-duration: var(--dur-fast);
+}
+
+/* Depth parallax. --py is written per frame by ScrollTrigger. */
+[data-parallax] {
+  will-change: transform;
+  transform: translate3d(0, var(--py, 0px), 0);
+}
+
+/* Pinned step sequence (the engagement method). */
+/* The stage itself does not clip: cards run out to the viewport edge, and the section
+   that holds it clips horizontally instead (overflow-x: clip, so sticky still works). */
+.pin-stage {
+  position: relative;
+}
+.pin-rail {
+  height: 1px;
+  background: var(--section-hairline);
+  overflow: hidden;
+}
+.pin-rail > span {
+  display: block;
+  height: 100%;
+  background: var(--section-accent);
+  transform: scaleX(var(--pin-p, 0));
+  transform-origin: left;
+}
+.pin-static .pin-rail > span {
+  transform: scaleX(1);
+}
+.pin-track {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(1rem, 2vw, 1.75rem);
+  will-change: transform;
+}
+.pin-card {
+  flex: none;
+  width: min(85vw, 25rem);
+  opacity: 0.38;
+  transition:
+    opacity var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out);
+}
+.pin-card[data-on] {
+  opacity: 1;
+}
+/* Without JS, or with reduced motion, the track becomes a plain responsive grid. */
+.pin-static .pin-track {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  transform: none !important;
+}
+.pin-static .pin-card {
+  width: auto;
+  opacity: 1;
+}
+
+/* Page transition wipe (Astro ClientRouter). */
+@keyframes hv-wipe-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+  [data-magnetic][data-magnet-on] {
+    transform: none;
+  }
+  [data-parallax] {
+    transform: none;
+  }
+  .pin-card {
+    opacity: 1;
   }
 }

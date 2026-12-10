@@ -29,7 +29,7 @@ const levelClass = {
     {
       steps.map((s, i) => (
         <li class="step relative flex items-start gap-4" style={`--i:${i}`}>
-          <span class="step-icon relative z-10 grid size-9 shrink-0 place-items-center rounded-lg border border-hairline bg-card text-muted-foreground">
+          <span class="step-icon relative z-10 grid size-9 shrink-0 place-items-center rounded-sm border border-hairline bg-card text-muted-foreground">
             <s.Icon size={17} weight="duotone" />
           </span>
           <span class="min-w-0 flex-1 pt-0.5">
@@ -44,7 +44,7 @@ const levelClass = {
     }
   </ol>
 
-  <div class="mt-5 flex flex-wrap items-center gap-3 rounded-lg border border-hairline bg-sink px-3 py-2.5">
+  <div class="mt-5 flex flex-wrap items-center gap-3 rounded-sm border border-hairline bg-sink px-3 py-2.5">
     <PackageIcon size={16} className="text-primary" />
     <span class="text-sm">Evidence pack</span>
     <span class="font-mono text-xs text-muted-foreground">sha256:9f2c…e41a · 4 requests · redacted</span>

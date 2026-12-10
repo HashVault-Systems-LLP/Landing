@@ -40,7 +40,7 @@ const timeline = [
     }
   </dl>
 
-  <div class="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-hairline bg-sink px-3 py-2.5">
+  <div class="mt-4 flex flex-wrap items-center gap-3 rounded-sm border border-hairline bg-sink px-3 py-2.5">
     <TicketIcon size={16} className="text-primary" />
     <span class="text-sm">Routed to the owner</span>
     <span class="font-mono text-xs text-muted-foreground">Jira MLP-214 · #ml-platform on Slack</span>
@@ -51,7 +51,7 @@ const timeline = [
       timeline.map((s) => (
         <li
           class:list={[
-            "rounded-lg border px-3 py-2",
+            "rounded-sm border px-3 py-2",
             s.closed ? "border-success/40 bg-success/10" : "border-hairline",
           ]}
         >

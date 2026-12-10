@@ -3,11 +3,14 @@ import PostHog from "../components/posthog.astro";
 import "../styles/global.css";
 import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import groteskLatin from "@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url";
+import monoLatin from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
+import { ClientRouter } from "astro:transitions";
 import { company, contactEmail } from "../content/site";
 
 interface Props {
   title: string;
   description: string;
+  defaultTheme?: "light" | "dark";
   noindex?: boolean;
   /** Absolute URL when the page's original lives elsewhere (blog posts first published on Medium). */
   canonical?: string;
@@ -15,7 +18,7 @@ interface Props {
   type?: "website" | "article";
 }
 
-const { title, description, noindex = false, canonical: canonicalOverride, image, type = "website" } = Astro.props;
+const { title, description, defaultTheme = "light", noindex = false, canonical: canonicalOverride, image, type = "website" } = Astro.props;
 const canonical = canonicalOverride ?? new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = image ?? new URL("/og.png", Astro.site).href;
 
@@ -42,12 +45,13 @@ const jsonLd = {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-default-theme={defaultTheme}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin="anonymous" />
     <link rel="preload" href={groteskLatin} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href={monoLatin} as="font" type="font/woff2" crossorigin="anonymous" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -68,121 +72,192 @@ const jsonLd = {
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <meta name="theme-color" content="#0d0a12" />
+    <meta name="theme-color" content={defaultTheme === "light" ? "#f5f7fb" : "#101827"} />
     <script is:inline>
-      // Theme before first paint: a saved choice wins, otherwise dark.
+      // Theme before first paint: a saved choice wins, otherwise use the page default.
       (() => {
         let t;
         try {
           t = localStorage.getItem("theme");
         } catch {}
-        if (t !== "light" && t !== "dark") t = "dark";
+        if (t !== "light" && t !== "dark") t = document.documentElement.dataset.defaultTheme;
         document.documentElement.dataset.theme = t;
-        document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t === "light" ? "#fbfafd" : "#0d0a12");
+        document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t === "light" ? "#f5f7fb" : "#101827");
       })();
     </script>
     <PostHog />
     <script is:inline>if ("IntersectionObserver" in window) document.documentElement.setAttribute("data-reveal-enabled", "");</script>
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <ClientRouter />
+    <script is:inline>
+      // ClientRouter replaces <html>'s attributes on swap, so re-apply the theme and
+      // the reveal flag before the new document paints. Without this every navigation
+      // flashes the page default.
+      document.addEventListener("astro:after-swap", () => {
+        let t;
+        try {
+          t = localStorage.getItem("theme");
+        } catch {}
+        if (t !== "light" && t !== "dark") t = document.documentElement.dataset.defaultTheme;
+        document.documentElement.dataset.theme = t;
+        if ("IntersectionObserver" in window) document.documentElement.setAttribute("data-reveal-enabled", "");
+      });
+    </script>
   </head>
   <body class="min-h-dvh">
     <slot />
     <script>
       // Reveals, split headings, count-ups, spotlight cards and smooth scroll.
-      import "../lib/motion";
+      import { initMotion, teardownMotion } from "../lib/motion";
 
-      // Mobile menu: toggle the panel, and close it when a link is followed.
-      const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
-      const menu = document.getElementById("mobile-menu");
-      if (toggle && menu) {
-        const setOpen = (open: boolean) => {
-          menu.classList.toggle("hidden", !open);
-          toggle.setAttribute("aria-expanded", String(open));
-          toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-        };
-        toggle.addEventListener("click", () => setOpen(menu.classList.contains("hidden")));
-        document.addEventListener("keydown", (e) => {
-          if (e.key === "Escape") {
-            const wasOpen = !menu.classList.contains("hidden");
-            setOpen(false);
-            if (wasOpen) toggle.focus();
-          }
-        });
-        menu.addEventListener("click", (e) => {
-          if (e.target instanceof HTMLAnchorElement) setOpen(false);
-        });
+      // ── ClientRouter lifecycle ────────────────────────────────────────────────
+      // A module script executes once per browser session, not once per navigation,
+      // so everything below has to be (re)bound on astro:page-load against the new
+      // document. Listeners on document/window and any observers would otherwise
+      // accumulate one copy per page visited, so they hang off an AbortController
+      // that is tripped before each swap.
+      let chrome: AbortController | null = null;
+      let observers: IntersectionObserver[] = [];
+
+      function teardownChrome() {
+        chrome?.abort();
+        chrome = null;
+        for (const o of observers) o.disconnect();
+        observers = [];
       }
 
-      // Header menus: open on hover (CSS) and on click or keyboard (data-open), close on
-      // leaving, on focus moving out, or on Escape.
-      for (const dropdown of document.querySelectorAll<HTMLElement>("[data-dropdown]")) {
-        const button = dropdown.querySelector("button");
-        if (!button) continue;
-        const setOpen = (open: boolean) => {
-          dropdown.toggleAttribute("data-open", open);
-          button.setAttribute("aria-expanded", String(open));
-        };
-        button.addEventListener("click", () => setOpen(!dropdown.hasAttribute("data-open")));
-        dropdown.addEventListener("mouseleave", () => setOpen(false));
-        dropdown.addEventListener("focusout", (e) => {
-          if (!dropdown.contains(e.relatedTarget as Node | null)) setOpen(false);
-        });
-        document.addEventListener("keydown", (e) => {
-          if (e.key === "Escape" && dropdown.hasAttribute("data-open")) {
-            setOpen(false);
-            button.focus();
-          }
-        });
-      }
+      function setupChrome() {
+        teardownChrome();
+        chrome = new AbortController();
+        const { signal } = chrome;
 
-      // Header: gains a backdrop once the page scrolls.
-      const header = document.querySelector("[data-nav]");
-      if (header) {
-        const onScroll = () => header.toggleAttribute("data-scrolled", window.scrollY > 8);
-        onScroll();
-        window.addEventListener("scroll", onScroll, { passive: true });
-      }
-
-      // Scrollspy: any link with data-spy="<section id>" is marked current while its section
-      // crosses a thin band in the middle of the viewport.
-      const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-spy]")];
-      if (links.length) {
-        const spy = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (!entry.isIntersecting) continue;
-              for (const link of links) link.setAttribute("aria-current", String(link.dataset.spy === entry.target.id));
-            }
-          },
-          { rootMargin: "-45% 0px -54% 0px" },
-        );
-        for (const link of links) {
-          const section = document.getElementById(link.dataset.spy ?? "");
-          if (section) spy.observe(section);
-        }
-      }
-
-      // Theme switch in the header. The choice is remembered; the swap crossfades where supported.
-      for (const button of document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]")) {
-        button.addEventListener("click", () => {
-          const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-          const apply = () => {
-            document.documentElement.dataset.theme = next;
-            document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "light" ? "#fbfafd" : "#0d0a12");
+        // Mobile menu: toggle the panel, and close it when a link is followed.
+        const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+        const menu = document.getElementById("mobile-menu");
+        if (toggle && menu) {
+          const setOpen = (open: boolean) => {
+            menu.classList.toggle("hidden", !open);
+            toggle.setAttribute("aria-expanded", String(open));
+            toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
           };
-          try {
-            localStorage.setItem("theme", next);
-          } catch {}
-          if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(apply);
-          else apply();
+          toggle.addEventListener("click", () => setOpen(menu.classList.contains("hidden")), { signal });
+          document.addEventListener(
+            "keydown",
+            (e) => {
+              if (e.key === "Escape") {
+                const wasOpen = !menu.classList.contains("hidden");
+                setOpen(false);
+                if (wasOpen) toggle.focus();
+              }
+            },
+            { signal },
+          );
+          menu.addEventListener(
+            "click",
+            (e) => {
+              if (e.target instanceof HTMLAnchorElement) setOpen(false);
+            },
+            { signal },
+          );
+        }
+
+        // Header menus: open on hover (CSS) and on click or keyboard (data-open), close on
+        // leaving, on focus moving out, or on Escape.
+        for (const dropdown of document.querySelectorAll<HTMLElement>("[data-dropdown]")) {
+          const button = dropdown.querySelector("button");
+          if (!button) continue;
+          const setOpen = (open: boolean) => {
+            dropdown.toggleAttribute("data-open", open);
+            button.setAttribute("aria-expanded", String(open));
+          };
+          button.addEventListener("click", () => setOpen(!dropdown.hasAttribute("data-open")), { signal });
+          dropdown.addEventListener("mouseleave", () => setOpen(false), { signal });
+          dropdown.addEventListener(
+            "focusout",
+            (e) => {
+              if (!dropdown.contains(e.relatedTarget as Node | null)) setOpen(false);
+            },
+            { signal },
+          );
+          document.addEventListener(
+            "keydown",
+            (e) => {
+              if (e.key === "Escape" && dropdown.hasAttribute("data-open")) {
+                setOpen(false);
+                button.focus();
+              }
+            },
+            { signal },
+          );
+        }
+
+        // Header: gains a backdrop once the page scrolls.
+        const header = document.querySelector("[data-nav]");
+        if (header) {
+          const onScroll = () => header.toggleAttribute("data-scrolled", window.scrollY > 8);
+          onScroll();
+          window.addEventListener("scroll", onScroll, { passive: true, signal });
+        }
+
+        // Scrollspy: any link with data-spy="<section id>" is marked current while its section
+        // crosses a thin band in the middle of the viewport.
+        const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-spy]")];
+        if (links.length) {
+          const spy = new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (!entry.isIntersecting) continue;
+                for (const link of links) link.setAttribute("aria-current", String(link.dataset.spy === entry.target.id));
+              }
+            },
+            { rootMargin: "-45% 0px -54% 0px" },
+          );
+          for (const link of links) {
+            const section = document.getElementById(link.dataset.spy ?? "");
+            if (section) spy.observe(section);
+          }
+          observers.push(spy);
+        }
+
+        // Theme switch in the header. The choice is remembered; the swap crossfades where supported.
+        for (const button of document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]")) {
+          button.addEventListener(
+            "click",
+            () => {
+              const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+              const apply = () => {
+                document.documentElement.dataset.theme = next;
+                document
+                  .querySelector('meta[name="theme-color"]')
+                  ?.setAttribute("content", next === "light" ? "#f5f7fb" : "#101827");
+              };
+              try {
+                localStorage.setItem("theme", next);
+              } catch {}
+              if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+                document.startViewTransition(apply);
+              else apply();
+            },
+            { signal },
+          );
+        }
+
+        // Pause decorative CSS loops while they are off screen.
+        const motion = new IntersectionObserver((entries) => {
+          for (const entry of entries) entry.target.toggleAttribute("data-playing", entry.isIntersecting);
         });
+        for (const el of document.querySelectorAll("[data-motion]")) motion.observe(el);
+        observers.push(motion);
       }
 
-      // Pause decorative CSS loops while they are off screen.
-      const motion = new IntersectionObserver((entries) => {
-        for (const entry of entries) entry.target.toggleAttribute("data-playing", entry.isIntersecting);
+      document.addEventListener("astro:page-load", () => {
+        setupChrome();
+        initMotion();
       });
-      for (const el of document.querySelectorAll("[data-motion]")) motion.observe(el);
+      document.addEventListener("astro:before-swap", () => {
+        teardownChrome();
+        teardownMotion();
+      });
     </script>
   </body>
 </html>

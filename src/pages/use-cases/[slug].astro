@@ -83,7 +83,7 @@ const sections = [
     </section>
 
     <!-- The plan -->
-    <section id="plan" class="reveal scroll-mt-32 border-y border-hairline bg-foreground/[0.015]">
+    <section id="plan" class="reveal scroll-mt-32 tone-ink section-grid relative isolate border-y border-hairline">
       <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-28">
         <SectionHead kicker="What we test" title="The testing we'd put in scope" body="A starting point, not a package. The scoping call decides what's really needed." />
         <div data-stagger class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -120,7 +120,7 @@ const sections = [
     </section>
 
     <!-- Industries -->
-    <section id="industries" class="reveal scroll-mt-32 border-y border-hairline bg-foreground/[0.015]">
+    <section id="industries" class="reveal scroll-mt-32 tone-mist border-y border-hairline">
       <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-28">
         <SectionHead kicker="Industries" title="Where this comes up most" />
         <div data-stagger class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -135,7 +135,7 @@ const sections = [
                 <li>
                   <a
                     href={`/use-cases/${u.slug}`}
-                    class="inline-flex items-center gap-2 rounded-lg border border-hairline bg-background/40 px-3 py-2 text-sm backdrop-blur-sm transition-colors hover:border-primary/40 hover:text-primary"
+                    class="inline-flex items-center gap-2 rounded-sm border border-hairline bg-background/40 px-3 py-2 text-sm backdrop-blur-sm transition-colors hover:border-primary/40 hover:text-primary"
                   >
                     <Icon size={16} weight="duotone" className="text-primary" />
                     {u.name}

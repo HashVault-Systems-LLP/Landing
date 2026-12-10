@@ -17,7 +17,7 @@ import { fromPrice, included, pricingNote } from "../content/pricing";
 import { aiTesting, deliverables, faq, hero, method, principles, services } from "../content/services";
 import { productHref, productName } from "../content/site";
 import { useCases } from "../content/use-cases";
-import { btnPrimary, btnSecondary } from "../lib/ui";
+import { btnSecondary, btnSignal, btnSize } from "../lib/ui";
 ---
 
 <Base
@@ -33,10 +33,10 @@ import { btnPrimary, btnSecondary } from "../lib/ui";
       <div class="aurora inset-0" aria-hidden="true"></div>
       <div class="mx-auto max-w-4xl px-5 pt-16 text-center sm:px-6 sm:pt-24">
         <p class="eyebrow">{hero.badge}</p>
-        <h1 data-split class="mt-5 font-display text-[2.7rem] leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-7xl">{hero.title}</h1>
+        <h1 data-split class="mt-5 t-display">{hero.title}</h1>
         <p class="mx-auto mt-6 max-w-2xl text-lg text-pretty text-muted-foreground">{hero.body}</p>
         <div class="mt-9 flex flex-wrap justify-center gap-3">
-          <a href="#scope" class:list={[btnPrimary, "group h-12 px-6 text-base"]}>
+          <a href="#scope" class:list={[btnSignal, btnSize.lg]} data-magnetic>
             {hero.primaryCta}
             <ArrowRightIcon size={16} weight="bold" className="transition-transform group-hover:translate-x-0.5" />
           </a>
@@ -46,7 +46,7 @@ import { btnPrimary, btnSecondary } from "../lib/ui";
 
       <!-- The services as an index rail. -->
       <nav class="mx-auto mt-16 max-w-6xl px-5 pb-20 sm:px-6 sm:pb-24" aria-label="Services">
-        <ol class="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-4 lg:grid-cols-7">
+        <ol class="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-hairline bg-hairline sm:grid-cols-4 lg:grid-cols-7">
           {
             services.map((s) => {
               const Icon = serviceIcon(s.slug);
@@ -74,7 +74,7 @@ import { btnPrimary, btnSecondary } from "../lib/ui";
     </section>
 
     <!-- AI-powered testing -->
-    <section id="ai-powered" class="reveal scroll-mt-20 border-y border-hairline bg-foreground/[0.015]">
+    <section id="ai-powered" class="reveal scroll-mt-20 tone-ink section-grid relative isolate border-y border-hairline">
       <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 py-24 sm:px-6 sm:py-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
         <div>
           <SectionHead kicker={aiTesting.kicker} title={aiTesting.title} body={aiTesting.body} />
@@ -152,7 +152,7 @@ import { btnPrimary, btnSecondary } from "../lib/ui";
     </section>
 
     <!-- Sample reports -->
-    <section id="reports" class="reveal scroll-mt-20 border-y border-hairline bg-foreground/[0.015]">
+    <section id="reports" class="reveal scroll-mt-20 tone-mist border-y border-hairline">
       <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
         <SectionHead kicker="Sample reports" title="Read what we deliver" body="A full report for every service, from fictitious engagements: executive summary, attack narrative, and every finding with evidence, CVSS score and fix." />
         <div data-stagger class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -164,7 +164,7 @@ import { btnPrimary, btnSecondary } from "../lib/ui";
     <!-- Method -->
     <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
       <SectionHead kicker="How an engagement runs" title="Five steps, from scope to closure" />
-      <ol class="grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-5">
+      <ol class="grid gap-px overflow-hidden rounded-md border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-5">
         {
           method.map((m, i) => (
             <li class="group relative bg-background p-6 transition-colors duration-300 hover:bg-[color-mix(in_oklch,var(--primary)_5%,var(--background))]">
@@ -184,7 +184,7 @@ import { btnPrimary, btnSecondary } from "../lib/ui";
     </section>
 
     <!-- Deliverables -->
-    <section class="reveal border-y border-hairline bg-foreground/[0.015]">
+    <section class="reveal tone-mist border-y border-hairline">
       <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 py-24 sm:px-6 sm:py-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
         <div>
           <SectionHead kicker="What you get" title="A report your engineers will actually use" />

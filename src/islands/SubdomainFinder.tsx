@@ -13,9 +13,9 @@ type Result = { apex: string; total: number; subdomains: Subdomain[] };
 type Status = "idle" | "loading" | "done" | "error";
 
 const input =
-  "h-12 w-full rounded-lg border border-hairline bg-sink px-4 font-mono text-sm text-foreground transition-[border-color,box-shadow] placeholder:text-muted-foreground/60 focus:border-primary/60 focus:ring-2 focus:ring-primary/25 focus:outline-none disabled:opacity-60";
+  "h-12 w-full rounded-sm border border-hairline bg-sink px-4 font-mono text-sm text-foreground transition-[border-color,box-shadow] placeholder:text-muted-foreground/60 focus:border-primary/60 focus:ring-2 focus:ring-primary/25 focus:outline-none disabled:opacity-60";
 const button =
-  "group inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-6 font-medium whitespace-nowrap text-primary-foreground transition-[background-color,scale] hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60";
+  "group inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-sm bg-primary px-6 font-medium whitespace-nowrap text-primary-foreground transition-[background-color,scale] hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60";
 
 const year = (iso: string) => (iso ? iso.slice(0, 4) : "");
 
@@ -111,7 +111,7 @@ export default function SubdomainFinder() {
 
       {status === "error" ? (
         <p
-          className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          className="rounded-sm border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
           role="alert"
         >
           {error}
@@ -143,12 +143,12 @@ export default function SubdomainFinder() {
                   placeholder="Filter…"
                   value={filter}
                   onChange={(e) => setFilter(e.target.value)}
-                  className="h-9 w-full rounded-lg border border-hairline bg-sink px-3 font-mono text-xs focus:border-primary/60 focus:outline-none sm:w-44"
+                  className="h-9 w-full rounded-sm border border-hairline bg-sink px-3 font-mono text-xs focus:border-primary/60 focus:outline-none sm:w-44"
                 />
                 <button
                   type="button"
                   onClick={copy}
-                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-hairline px-3 text-xs font-medium hover:bg-foreground/[0.05]"
+                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-sm border border-hairline px-3 text-xs font-medium hover:bg-foreground/[0.05]"
                 >
                   {copied ? <CheckIcon size={14} weight="bold" /> : <CopyIcon size={14} />}
                   {copied ? "Copied" : "Copy"}

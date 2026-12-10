@@ -43,7 +43,7 @@ const pageUrl = (n: number) => (n === 1 ? "/community" : `/community/${n}`);
       featured.length > 0 ? (
         <section id="posts" class="reveal mx-auto max-w-7xl scroll-mt-32 px-5 sm:px-6">
           <p class="eyebrow">Latest</p>
-          <h2 data-split class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] sm:text-5xl">Latest from the field</h2>
+          <h2 data-split class="mt-4 t-h2">Latest from the field</h2>
           <div data-stagger class="mt-10 grid gap-4 md:grid-cols-3">
             {featured.map((post) => <PostCard post={post} excerpt />)}
           </div>
@@ -53,7 +53,7 @@ const pageUrl = (n: number) => (n === 1 ? "/community" : `/community/${n}`);
 
     <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-28">
       <div class="flex items-end justify-between gap-4">
-        <h2 data-split class="font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] sm:text-5xl">Everything we've published</h2>
+        <h2 data-split class="t-h2">Everything we've published</h2>
         {page.lastPage > 1 ? <p class="shrink-0 text-sm text-muted-foreground">Page {page.currentPage} of {page.lastPage}</p> : null}
       </div>
       <ol data-stagger class="panel mt-8 overflow-hidden">
@@ -94,7 +94,7 @@ const pageUrl = (n: number) => (n === 1 ? "/community" : `/community/${n}`);
                 <a
                   href={pageUrl(n)}
                   aria-current={n === page.currentPage ? "page" : undefined}
-                  class="grid size-9 place-items-center rounded-lg text-sm text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"
+                  class="grid size-9 place-items-center rounded-sm text-sm text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"
                 >
                   {n}
                 </a>

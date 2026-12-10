@@ -7,7 +7,7 @@ import SiteFooter from "../../components/SiteFooter.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import AttackField from "../../components/hero/AttackField.astro";
 import { coverOf, excerptOf, formatDate, getPosts, type Post } from "../../lib/blog";
-import { btnPrimary } from "../../lib/ui";
+import { btnSignal } from "../../lib/ui";
 
 export const getStaticPaths = (async () =>
   (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }))) satisfies GetStaticPaths;
@@ -42,7 +42,7 @@ const original = post.data.originalUrl;
         <div class="mt-8 flex flex-wrap gap-1.5">
           {post.data.tags.map((tag) => <span class="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">{tag}</span>)}
         </div>
-        <h1 data-split class="font-display mt-4 text-4xl leading-[1.08] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{post.data.title}</h1>
+        <h1 data-split class="t-h1 mt-4">{post.data.title}</h1>
         {post.data.subtitle ? <p class="mt-4 text-xl text-pretty text-muted-foreground">{post.data.subtitle}</p> : null}
         <p class="mt-6 text-sm text-muted-foreground">
           {post.data.author} · {formatDate(post.data.date)}
@@ -54,12 +54,12 @@ const original = post.data.originalUrl;
       {
         cover ? (
           <div class="mx-auto mt-10 max-w-5xl px-4 sm:px-6">
-            <img src={cover} alt="" width="1400" height="700" decoding="async" class="aspect-[2/1] w-full rounded-xl object-cover border border-hairline" />
+            <img src={cover} alt="" width="1400" height="700" decoding="async" class="aspect-[2/1] w-full rounded-md object-cover border border-hairline" />
           </div>
         ) : null
       }
 
-      <div class="prose-post mx-auto my-12 max-w-3xl [&>*:first-child]:!mt-0 rounded-2xl border border-hairline bg-background/80 px-6 py-10 backdrop-blur-md sm:my-16 sm:px-12 sm:py-14">
+      <div class="prose-post mx-auto my-12 max-w-3xl [&>*:first-child]:!mt-0 rounded-md border border-hairline bg-background/80 px-6 py-10 backdrop-blur-md sm:my-16 sm:px-12 sm:py-14">
         <Content />
       </div>
 
@@ -69,7 +69,7 @@ const original = post.data.originalUrl;
             <p class="font-semibold">Want this taught hands-on?</p>
             <p class="mt-1 text-sm text-muted-foreground">We run practitioner-led workshops for colleges and technical teams.</p>
           </div>
-          <a href="/#contact" class:list={[btnPrimary, "h-10 shrink-0 px-4 text-sm"]}>Book a briefing</a>
+          <a href="/#contact" class:list={[btnSignal, "h-10 shrink-0 px-4 text-sm"]}>Book a briefing</a>
         </div>
         {
           original ? (

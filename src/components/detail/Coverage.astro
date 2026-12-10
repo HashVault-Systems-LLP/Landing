@@ -30,7 +30,7 @@ const total = areas.reduce((n, a) => n + a.checks.length, 0);
             aria-controls={`${uid}-panel-${i}`}
             aria-selected={i === 0 ? "true" : "false"}
             tabindex={i === 0 ? 0 : -1}
-            class="group relative flex shrink-0 items-center justify-between gap-4 rounded-lg px-4 py-3 text-left transition-colors hover:bg-foreground/[0.04] aria-selected:bg-primary/10 lg:w-full"
+            class="group relative flex shrink-0 items-center justify-between gap-4 rounded-sm px-4 py-3 text-left transition-colors hover:bg-foreground/[0.04] aria-selected:bg-primary/10 lg:w-full"
           >
             <span
               class="absolute inset-y-2 left-0 hidden w-0.5 rounded-full bg-primary opacity-0 shadow-[0_0_10px_var(--primary)] transition-opacity group-aria-selected:opacity-100 lg:block"
@@ -57,7 +57,7 @@ const total = areas.reduce((n, a) => n + a.checks.length, 0);
             <p class="mt-1.5 text-pretty text-muted-foreground">{a.summary}</p>
             <ul class="mt-6 grid gap-2">
               {a.checks.map((c, k) => (
-                <li class="cov-check flex gap-3 rounded-lg border border-hairline bg-background/40 px-4 py-3 text-pretty" style={`--k:${k}`}>
+                <li class="cov-check flex gap-3 rounded-sm border border-hairline bg-background/40 px-4 py-3 text-pretty" style={`--k:${k}`}>
                   <CheckIcon size={17} weight="bold" className="mt-0.5 shrink-0 text-primary" />
                   {c}
                 </li>

@@ -85,7 +85,7 @@ const sections = [
     </section>
 
     <!-- What we do about it today -->
-    <section id="today" class="reveal scroll-mt-32 border-y border-hairline bg-foreground/[0.015]">
+    <section id="today" class="reveal scroll-mt-32 tone-ink section-grid relative isolate border-y border-hairline">
       <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
         <SectionHead kicker="What we do" title="How we solve it today" body="Everything here is part of a normal engagement. Nothing on this page depends on software we haven't shipped." />
         <div class="grid gap-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
@@ -122,7 +122,7 @@ const sections = [
     </section>
 
     <!-- What CTEM will add. In development, every time. -->
-    <section id="next" class="reveal scroll-mt-32 border-y border-hairline bg-foreground/[0.015]">
+    <section id="next" class="reveal scroll-mt-32 tone-mist border-y border-hairline">
       <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-28">
         <SectionHead kicker="What's next" title={`${productName} will work on this continuously`} />
         <div class="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
@@ -166,7 +166,7 @@ const sections = [
               <li>
                 <a
                   href={`/solve/${s.slug}`}
-                  class="inline-flex items-center gap-2 rounded-lg border border-hairline bg-background/40 px-3 py-2 text-sm backdrop-blur-sm transition-colors hover:border-primary/40 hover:text-primary"
+                  class="inline-flex items-center gap-2 rounded-sm border border-hairline bg-background/40 px-3 py-2 text-sm backdrop-blur-sm transition-colors hover:border-primary/40 hover:text-primary"
                 >
                   <Icon size={16} weight="duotone" className="text-primary" />
                   {s.name}

@@ -5,6 +5,14 @@
 // flare red, get linked into a chain, then turn green once "verified and fixed", echoing the
 // attack graph beside the headline. Loaded lazily by AttackField.astro, so three.js stays off
 // the critical path.
+//
+// Hero mode (opts.scan): a bright scan band sweeps the field from the horizon towards the
+// viewer, and the attack path is timed to light up as the band reaches it — so the visitor
+// watches a scan find the chain, then sees it verified and fixed. Scrolling the hero pushes
+// the band forward, so the page reads as an instrument rather than a screensaver.
+//
+// mountAttackField returns dispose(). Under Astro's ClientRouter the canvas is replaced on
+// every navigation, so the old renderer, its rAF loop and its listeners must all be released.
 import {
   AdditiveBlending,
   BufferAttribute,
@@ -42,6 +50,8 @@ const vertex = /* glsl */ `
   uniform vec3 uMouse;   // x, z on the field; y = hover strength 0..1
   uniform float uSize;
   uniform float uTravel; // how far the camera has glided, in field units
+  uniform float uScanZ;  // depth of the scan band (hero mode)
+  uniform float uScanOn; // 0..1 strength of the scan band
   attribute float aSeed;
   varying float vAlpha;
   varying float vHot;
@@ -53,7 +63,12 @@ const vertex = /* glsl */ `
     p.z = mod(p.z - ${FIELD.z0.toFixed(1)} + uTravel, ${LEN.toFixed(1)}) + ${FIELD.z0.toFixed(1)};
     p.y += wave(p.xz, uTime);
     float hot = smoothstep(3.2, 0.0, distance(p.xz, uMouse.xz)) * uMouse.y;
-    p.y += hot * 0.45;
+    // The scan: a thin band of raised, brightened points, with a soft trailing wake.
+    float band = smoothstep(0.85, 0.0, abs(p.z - uScanZ));
+    float wake = smoothstep(4.0, 0.0, uScanZ - p.z) * step(p.z, uScanZ) * 0.35;
+    float scan = max(band, wake) * uScanOn;
+    hot = max(hot, scan);
+    p.y += hot * 0.45 + band * uScanOn * 0.25;
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
     float depth = -mv.z;
@@ -121,8 +136,12 @@ const smooth = (a: number, b: number, t: number) => {
   return x * x * (3 - 2 * x);
 };
 
-/** `path: false` keeps the field and drops the attack-path animation (inner pages). */
-export function mountAttackField(canvas: HTMLCanvasElement, opts: { path?: boolean } = {}) {
+/**
+ * `path: false` keeps the field and drops the attack-path animation (inner pages).
+ * `scan: true` adds the hero scan band and times the attack path to it.
+ * Returns dispose(), which releases the GPU context, the loop and every listener.
+ */
+export function mountAttackField(canvas: HTMLCanvasElement, opts: { path?: boolean; scan?: boolean } = {}): () => void {
   const host = canvas.parentElement!;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const small = matchMedia("(max-width: 767px)").matches;
@@ -161,6 +180,8 @@ export function mountAttackField(canvas: HTMLCanvasElement, opts: { path?: boole
     uColor: { value: new Color() },
     uHot: { value: new Color() },
     uOpacity: { value: 1 },
+    uScanZ: { value: -100 },
+    uScanOn: { value: opts.scan ? 1 : 0 },
   };
   const fieldMat = new ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, transparent: true, depthWrite: false, uniforms: field });
   scene.add(new Points(fieldGeo, fieldMat));
@@ -280,10 +301,18 @@ export function mountAttackField(canvas: HTMLCanvasElement, opts: { path?: boole
       lastCycle = cycle;
       if (cycle > 0) pickPath();
     }
-    const c = reduced ? 3.5 : t - cycle * CYCLE;
-    const drawn = smooth(0.9, 2.8, c) * (NODES - 1);
-    const fade = 1 - smooth(5.8, 6.8, c);
-    const toFixed = smooth(3.6, 4.4, c);
+    const c = reduced ? 4.6 : t - cycle * CYCLE;
+    // Scan mode shifts the path ~1.2s later so it lights as the band arrives, and the
+    // band itself is pushed forward by scroll.
+    const lag = opts.scan ? 1.2 : 0;
+    if (opts.scan) {
+      const sweep = smooth(0, 2.6, c);
+      field.uScanZ.value = FIELD.z0 + 6 + sweep * (FIELD.z1 - FIELD.z0 - 4) + Math.min(past, 1) * 3;
+      field.uScanOn.value = (1 - smooth(2.6, 3.4, c)) * (1 - smooth(0.2, 0.7, past));
+    }
+    const drawn = smooth(0.9 + lag, 2.8 + lag, c) * (NODES - 1);
+    const fade = 1 - smooth(5.8 + lag * 0.6, 6.8 + lag * 0.6, c);
+    const toFixed = smooth(3.6 + lag * 0.8, 4.4 + lag * 0.8, c);
     const color = palette.attack.clone().lerp(palette.fixed, toFixed);
     node.uColor.value = color;
     linkMat.color = color;
@@ -295,7 +324,7 @@ export function mountAttackField(canvas: HTMLCanvasElement, opts: { path?: boole
     });
     at.forEach((v, i) => {
       nodePos.setXYZ(i, v.x, v.y, v.z);
-      nodeAlpha.setX(i, smooth(i * 0.25, i * 0.25 + 0.6, c) * fade * pathShown);
+      nodeAlpha.setX(i, smooth(lag + i * 0.25, lag + i * 0.25 + 0.6, c) * fade * pathShown);
     });
     // Segment s runs from node s towards node s+1, drawn as far as `drawn` allows.
     for (let s = 0; s < NODES - 1; s++) {
@@ -347,4 +376,20 @@ export function mountAttackField(canvas: HTMLCanvasElement, opts: { path?: boole
   const onVisibility = () => (document.hidden ? pause() : play());
   document.addEventListener("visibilitychange", onVisibility);
   play();
+
+  return () => {
+    pause();
+    io.disconnect();
+    sizeWatch.disconnect();
+    themeWatch.disconnect();
+    document.removeEventListener("visibilitychange", onVisibility);
+    window.removeEventListener("pointermove", onPointer);
+    document.documentElement.removeEventListener("pointerleave", onLeave);
+    for (const g of [fieldGeo, nodeGeo, linkGeo]) g.dispose();
+    for (const m of [fieldMat, nodeMat, linkMat]) m.dispose();
+    renderer.dispose();
+    // Hand the context back now rather than waiting for GC: browsers cap live WebGL
+    // contexts at ~16, and a long SPA session would otherwise hit it.
+    renderer.forceContextLoss();
+  };
 }

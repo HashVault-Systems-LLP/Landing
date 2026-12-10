@@ -36,9 +36,9 @@ function validate(field: Field, value: string): string {
 
 const label = "mb-1.5 block text-sm font-medium";
 const input =
-  "h-11 w-full rounded-lg border border-hairline bg-sink px-3.5 text-sm text-foreground transition-[border-color,box-shadow] placeholder:text-muted-foreground/60 focus:border-primary/60 focus:ring-2 focus:ring-primary/25 focus:outline-none disabled:opacity-60 aria-[invalid=true]:border-destructive/70";
+  "h-11 w-full rounded-sm border border-hairline bg-sink px-3.5 text-sm text-foreground transition-[border-color,box-shadow] placeholder:text-muted-foreground/60 focus:border-primary/60 focus:ring-2 focus:ring-primary/25 focus:outline-none disabled:opacity-60 aria-[invalid=true]:border-destructive/70";
 const button =
-  "group inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-6 font-medium whitespace-nowrap text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] transition-[background-color,scale] hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60";
+  "group inline-flex h-12 items-center justify-center gap-2 rounded-sm bg-[var(--signal-solid)] px-6 font-medium whitespace-nowrap text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.22)] transition-[background-color,scale] hover:bg-[color-mix(in_oklab,var(--signal-solid)_88%,black)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60";
 
 export default function ReportRequest(props: Props) {
   const [values, setValues] = useState<Values>(empty);
@@ -114,7 +114,7 @@ export default function ReportRequest(props: Props) {
   if (status === "unlocked") {
     return (
       <div className="flex flex-col items-start gap-4" role="status">
-        <span className="grid size-11 place-items-center rounded-lg bg-primary/12 text-primary">
+        <span className="grid size-11 place-items-center rounded-sm bg-primary/12 text-primary">
           <FilePdfIcon size={24} weight="duotone" />
         </span>
         <p className="font-display text-2xl font-semibold tracking-tight">
@@ -191,7 +191,7 @@ export default function ReportRequest(props: Props) {
 
       {status === "error" ? (
         <p
-          className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          className="rounded-sm border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
           role="alert"
         >
           {errorMsg}
@@ -201,7 +201,7 @@ export default function ReportRequest(props: Props) {
       <button type="submit" disabled={sending} className={button}>
         {sending ? (
           <>
-            <span className="size-3.5 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
+            <span className="size-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
             Sending…
           </>
         ) : (

@@ -1,17 +1,27 @@
-// Site-wide motion, loaded once from Base.astro. Each effect is opt-in through a class or
-// data attribute, so pages that don't use one pay nothing for it:
+// Site-wide motion. Each effect is opt-in through a class or data attribute, so pages that
+// don't use one pay nothing for it:
 //
 //   .reveal            section fades and rises once on entering the viewport
 //   [data-stagger]     its children arrive one after another when the section reveals
 //   [data-split]       heading reveals line by line (immediately for the hero, else on reveal)
 //   [data-count]       a figure counts up to its value; the final text is exactly the source
-//   .spotlight         a lavender glow follows the cursor across the element (CSS in global.css)
+//   .spotlight         a cobalt glow follows the cursor across the element (CSS in global.css)
 //   [data-steps]       a row of steps lights up in order as it scrolls through; an optional
 //                      [data-steps-rail] child fills alongside (data-steps-rail="y": top down,
 //                      data-steps-rail="draw": wiped via --p, for a rail that isn't a bar)
 //   [data-scrub-words] a statement whose words brighten as it scrolls through the viewport
+//   [data-magnetic]    a button that leans towards the cursor
+//   [data-parallax]    drifts against the scroll by its value in px (default 60)
+//   [data-pin-sequence] a horizontal step sequence that scrubs while the section is pinned
 //
 // With prefers-reduced-motion everything is shown at once and nothing moves.
+//
+// ── ClientRouter ──────────────────────────────────────────────────────────────────────
+// Base.astro calls initMotion() on astro:page-load and teardownMotion() on
+// astro:before-swap. Anything bound to an element in the swapped document must be created
+// per page and torn down, or ScrollTrigger accumulates one dead copy per navigation and
+// scroll positions drift. Things bound to window/document (Lenis, the gsap ticker, the
+// pointer listeners) outlive the swap and are created exactly once.
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
@@ -23,27 +33,92 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const finePointer = matchMedia("(pointer: fine)").matches;
 const EASE = "expo.out";
 
+// Per-page resources, released by teardownMotion().
+let triggers: ScrollTrigger[] = [];
+let splits: SplitText[] = [];
+let observers: IntersectionObserver[] = [];
+
+// Created once for the session, not once per page.
+let globalsReady = false;
+let lenis: Lenis | null = null;
+
+function track(t: ScrollTrigger | undefined | null) {
+  if (t) triggers.push(t);
+  return t;
+}
+
+// ── one-time, window-level ────────────────────────────────────────────────────────────
+
 // Smooth wheel scrolling on mouse and trackpad. Touch keeps the native feel.
 function initSmoothScroll() {
   if (reduced || !finePointer) return;
-  const lenis = new Lenis({ anchors: true, allowNestedScroll: true, lerp: 0.12 });
+  lenis = new Lenis({ anchors: true, allowNestedScroll: true, lerp: 0.12 });
   lenis.on("scroll", ScrollTrigger.update);
-  gsap.ticker.add((time) => lenis.raf(time * 1000));
+  gsap.ticker.add((time) => lenis?.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
 }
+
+// The cursor position, relative to the hovered element, for the CSS glow and the magnet.
+// One delegated listener covers every card and button on every page.
+function initPointerEffects() {
+  if (!finePointer) return;
+  document.addEventListener(
+    "pointermove",
+    (e) => {
+      const target = e.target as Element | null;
+
+      const spot = target?.closest?.<HTMLElement>(".spotlight");
+      if (spot) {
+        const r = spot.getBoundingClientRect();
+        spot.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        spot.style.setProperty("--my", `${e.clientY - r.top}px`);
+      }
+
+      if (reduced) return;
+      const magnet = target?.closest?.<HTMLElement>("[data-magnetic]");
+      if (!magnet) return;
+      const r = magnet.getBoundingClientRect();
+      // Pull is a fraction of the distance from centre, capped so it never detaches
+      // from its own hit area.
+      const strength = Number(magnet.dataset.magnetic) || 0.22;
+      magnet.style.setProperty("--mgx", `${(e.clientX - (r.left + r.width / 2)) * strength}px`);
+      magnet.style.setProperty("--mgy", `${(e.clientY - (r.top + r.height / 2)) * strength}px`);
+      magnet.setAttribute("data-magnet-on", "");
+    },
+    { passive: true },
+  );
+
+  document.addEventListener(
+    "pointerout",
+    (e) => {
+      const magnet = (e.target as Element | null)?.closest?.<HTMLElement>("[data-magnetic]");
+      if (!magnet || magnet.contains(e.relatedTarget as Node | null)) return;
+      magnet.removeAttribute("data-magnet-on");
+      magnet.style.removeProperty("--mgx");
+      magnet.style.removeProperty("--mgy");
+    },
+    { passive: true },
+  );
+}
+
+// ── per-page effects ──────────────────────────────────────────────────────────────────
 
 // Line-by-line heading reveal. The split is undone once the lines have landed, so the
 // heading reflows normally on resize and reads as one string to assistive tech.
 function splitIn(el: HTMLElement, delay = 0) {
   if (reduced) return el.setAttribute("data-split-done", "");
   const split = SplitText.create(el, { type: "lines", mask: "lines", linesClass: "split-line" });
+  splits.push(split);
   gsap.from(split.lines, {
     yPercent: 105,
     duration: 1.05,
     ease: EASE,
     stagger: 0.09,
     delay,
-    onComplete: () => split.revert(),
+    onComplete: () => {
+      split.revert();
+      splits = splits.filter((s) => s !== split);
+    },
   });
   el.setAttribute("data-split-done", "");
 }
@@ -84,13 +159,13 @@ function countUp(el: HTMLElement) {
 
 function revealSection(section: Element) {
   for (const el of section.querySelectorAll<HTMLElement>("[data-split]:not([data-split-done])")) splitIn(el, 0.05);
-  for (const el of section.querySelectorAll("[data-stagger]")) staggerIn(el, 0.15);
+  for (const el of section.querySelectorAll("[data-stagger]:not([data-stagger-done])")) staggerIn(el, 0.15);
   for (const el of section.querySelectorAll<HTMLElement>("[data-count]")) countUp(el);
   section.setAttribute("data-shown", "");
 }
 
 function initReveals() {
-  const sections = document.querySelectorAll(".reveal");
+  const sections = document.querySelectorAll(".reveal:not([data-shown])");
   if (!("IntersectionObserver" in window)) {
     for (const s of sections) s.setAttribute("data-shown", "");
     return;
@@ -106,32 +181,17 @@ function initReveals() {
     { rootMargin: "0px 0px -10% 0px" },
   );
   for (const s of sections) observer.observe(s);
+  observers.push(observer);
 }
 
 // Headings outside a .reveal section (the hero) play straight away; so do their staggers.
 function initIntro() {
-  for (const el of document.querySelectorAll<HTMLElement>("[data-split]")) {
+  for (const el of document.querySelectorAll<HTMLElement>("[data-split]:not([data-split-done])")) {
     if (!el.closest(".reveal")) splitIn(el, 0.1);
   }
-  for (const el of document.querySelectorAll("[data-stagger]")) {
+  for (const el of document.querySelectorAll("[data-stagger]:not([data-stagger-done])")) {
     if (!el.closest(".reveal")) staggerIn(el, 0.55);
   }
-}
-
-// The cursor position, relative to the hovered .spotlight element, for the CSS glow.
-function initSpotlight() {
-  if (!finePointer) return;
-  document.addEventListener(
-    "pointermove",
-    (e) => {
-      const el = (e.target as Element | null)?.closest?.<HTMLElement>(".spotlight");
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      el.style.setProperty("--mx", `${e.clientX - r.left}px`);
-      el.style.setProperty("--my", `${e.clientY - r.top}px`);
-    },
-    { passive: true },
-  );
 }
 
 // Steps light up in order as the row scrolls from the lower third to the upper middle.
@@ -145,20 +205,22 @@ function initSteps() {
       continue;
     }
     row.setAttribute("data-steps-live", "");
-    ScrollTrigger.create({
-      trigger: row,
-      // A vertical timeline tracks the middle of the screen, so a phase lights as it gets there.
-      start: vertical ? "top 62%" : "top 78%",
-      end: vertical ? "bottom 62%" : "bottom 45%",
-      scrub: true,
-      onUpdate: ({ progress }) => {
-        // A straight bar is scaled. A shaped rail (rounded corners, a frame) is instead
-        // wiped left to right through --p, so its geometry survives: see global.css.
-        if (rail?.dataset.stepsRail === "draw") rail.style.setProperty("--p", String(progress));
-        else if (rail) rail.style.scale = vertical ? `1 ${progress}` : `${progress} 1`;
-        steps.forEach((s, i) => s.toggleAttribute("data-on", progress >= (i / steps.length) * 0.98 + 0.01));
-      },
-    });
+    track(
+      ScrollTrigger.create({
+        trigger: row,
+        // A vertical timeline tracks the middle of the screen, so a phase lights as it gets there.
+        start: vertical ? "top 62%" : "top 78%",
+        end: vertical ? "bottom 62%" : "bottom 45%",
+        scrub: true,
+        onUpdate: ({ progress }) => {
+          // A straight bar is scaled. A shaped rail (rounded corners, a frame) is instead
+          // wiped left to right through --p, so its geometry survives: see global.css.
+          if (rail?.dataset.stepsRail === "draw") rail.style.setProperty("--p", String(progress));
+          else if (rail) rail.style.scale = vertical ? `1 ${progress}` : `${progress} 1`;
+          steps.forEach((s, i) => s.toggleAttribute("data-on", progress >= (i / steps.length) * 0.98 + 0.01));
+        },
+      }),
+    );
   }
 }
 
@@ -170,11 +232,13 @@ function initScrubWords() {
   for (const el of document.querySelectorAll<HTMLElement>("[data-scrub-words]")) {
     if (reduced) continue;
     const split = SplitText.create(el, { type: "words", wordsClass: "scrub-word", aria: "none" });
-    gsap.fromTo(
+    splits.push(split);
+    const tween = gsap.fromTo(
       split.words,
       { "--p": 0 },
       { "--p": 1, ease: "none", stagger: 0.1, scrollTrigger: { trigger: el, start: "top 80%", end: "bottom 40%", scrub: true } },
     );
+    track(tween.scrollTrigger);
   }
 }
 
@@ -186,14 +250,79 @@ function initLightOnView() {
       el.setAttribute("data-lit", "");
       continue;
     }
-    ScrollTrigger.create({ trigger: el, start: "top 65%", onEnter: () => el.setAttribute("data-lit", "") });
+    track(ScrollTrigger.create({ trigger: el, start: "top 65%", onEnter: () => el.setAttribute("data-lit", "") }));
   }
 }
 
-function init() {
-  initSmoothScroll();
+// Depth: an element drifts against the scroll. CSS owns the transform via --py so the
+// reduced-motion rule can neutralise it without the JS knowing.
+function initParallax() {
+  if (reduced) return;
+  for (const el of document.querySelectorAll<HTMLElement>("[data-parallax]")) {
+    const distance = Number(el.dataset.parallax) || 60;
+    track(
+      ScrollTrigger.create({
+        trigger: el,
+        start: "top bottom",
+        end: "bottom top",
+        scrub: true,
+        // -1..1 across the pass, so the element is at its neutral position mid-screen.
+        onUpdate: ({ progress }) => el.style.setProperty("--py", `${(progress - 0.5) * -2 * distance}px`),
+      }),
+    );
+  }
+}
+
+// Horizontal step sequence: the section pins and the track scrubs sideways, lighting each
+// card as it reaches the middle. Below the breakpoint, or with reduced motion, .pin-static
+// turns the same markup into an ordinary responsive grid (see global.css).
+function initPinSequence() {
+  for (const stage of document.querySelectorAll<HTMLElement>("[data-pin-sequence]")) {
+    const track_ = stage.querySelector<HTMLElement>(".pin-track");
+    const cards = [...stage.querySelectorAll<HTMLElement>(".pin-card")];
+    if (!track_ || cards.length < 2) continue;
+
+    if (reduced || !matchMedia("(min-width: 900px)").matches) {
+      stage.classList.add("pin-static");
+      for (const c of cards) c.setAttribute("data-on", "");
+      continue;
+    }
+    stage.classList.remove("pin-static");
+
+    // The track overflows its shell to the right edge of the viewport; the travel is how
+    // far it sticks out. The stage pins just under the sticky header.
+    const distance = () => Math.max(0, track_.scrollWidth - track_.clientWidth);
+    const header = () => (document.querySelector<HTMLElement>("[data-nav]")?.offsetHeight ?? 0) + 24;
+    track(
+      ScrollTrigger.create({
+        trigger: stage,
+        start: () => `top ${header()}px`,
+        end: () => `+=${distance() + window.innerHeight * 0.35}`,
+        pin: true,
+        scrub: 0.6,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: ({ progress }) => {
+          gsap.set(track_, { x: -distance() * progress });
+          stage.style.setProperty("--pin-p", String(progress));
+          const active = Math.round(progress * (cards.length - 1));
+          cards.forEach((c, i) => c.toggleAttribute("data-on", i <= active));
+        },
+      }),
+    );
+  }
+}
+
+// ── lifecycle ─────────────────────────────────────────────────────────────────────────
+
+export function initMotion() {
+  if (!globalsReady) {
+    globalsReady = true;
+    initSmoothScroll();
+    initPointerEffects();
+  }
+
   initReveals();
-  initSpotlight();
   // Split and scrub after fonts settle, so line breaks and trigger positions are final.
   // The fonts are preloaded, so this is normally immediate.
   document.fonts.ready.then(() => {
@@ -201,8 +330,30 @@ function init() {
     initSteps();
     initScrubWords();
     initLightOnView();
+    initParallax();
+    initPinSequence();
     ScrollTrigger.refresh();
   });
 }
 
-init();
+export function teardownMotion() {
+  for (const t of triggers) t.kill();
+  triggers = [];
+  for (const s of splits) s.revert();
+  splits = [];
+  for (const o of observers) o.disconnect();
+  observers = [];
+  // Any pinning ScrollTrigger leaves wrapper elements behind; killing above removes them,
+  // but the recorded scroll start must be dropped too or the next page inherits it.
+  ScrollTrigger.clearScrollMemory();
+}
+
+// Re-measure on resize: pinned and scrubbed triggers depend on element widths.
+let resizeTimer: ReturnType<typeof setTimeout>;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => ScrollTrigger.refresh(), 200);
+});
+
+// No self-start here: Base.astro owns the lifecycle. astro:page-load fires on the first
+// load as well as after every navigation, so starting here too would double every trigger.

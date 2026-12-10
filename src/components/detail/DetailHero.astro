@@ -7,7 +7,7 @@
 import type { Icon as IconType } from "@phosphor-icons/react";
 import { ArrowRightIcon, CaretRightIcon } from "@phosphor-icons/react/dist/ssr";
 import Logo from "../Logo.astro";
-import { btnPrimary, btnSecondary } from "../../lib/ui";
+import { btnSignal, btnSecondary, btnSize } from "../../lib/ui";
 
 interface Props {
   crumbs?: readonly { label: string; href?: string }[];
@@ -38,9 +38,10 @@ const {
 const hasAside = Astro.slots.has("aside");
 ---
 
-<div class="relative isolate -mt-[4.25rem] pt-[4.25rem]">
+<div class="detail-hero tone-paper section-grid relative isolate -mt-[4.25rem] overflow-hidden border-b border-hairline pt-[4.25rem]">
   <div class="aurora inset-0" aria-hidden="true"></div>
-  <section class="mx-auto max-w-7xl px-5 pt-10 pb-16 sm:px-6 sm:pt-14 sm:pb-20">
+  <div class="detail-hero-scan" aria-hidden="true"></div>
+  <section class="shell pt-10 pb-16 sm:pt-16 sm:pb-24">
     {
       crumbs?.length ? (
         <nav aria-label="Breadcrumb" class="mb-10">
@@ -71,28 +72,26 @@ const hasAside = Astro.slots.has("aside");
     <div class:list={["grid items-center gap-12", hasAside ? "lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-16" : "max-w-4xl"]}>
       <div>
         <div class="flex flex-wrap items-center gap-3">
-          <span
-            class="grid size-12 place-items-center rounded-xl border border-primary/30 bg-primary/10 text-primary shadow-[0_0_32px_-6px_color-mix(in_oklch,var(--primary)_60%,transparent)]"
-          >
+          <span class="icon-tile size-12">
             {Icon ? <Icon size={24} weight="duotone" /> : <Logo class="size-7" />}
           </span>
           <span class="eyebrow">{kind}</span>
           {
             badge ? (
-              <span class="inline-flex items-center gap-2 rounded-full border border-hairline bg-background/40 px-3 py-1 text-xs text-muted-foreground backdrop-blur-sm">
-                <span class:list={["size-2 rounded-full", badge.tone === "warning" ? "bg-warning" : "bg-success"]} />
+              <span class="chip">
+                <span class:list={["size-1.5 rounded-full", badge.tone === "warning" ? "bg-warning" : "bg-success"]} />
                 {badge.text}
               </span>
             ) : null
           }
         </div>
-        <h1 data-split class="mt-6 font-display text-[2.6rem] leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-6xl">{title}</h1>
-        <p class="mt-6 max-w-2xl text-lg text-pretty text-muted-foreground">{summary}</p>
+        <h1 data-split class="t-h1 mt-7">{title}</h1>
+        <p class="t-lead mt-6 max-w-2xl">{summary}</p>
         {
           chips?.length ? (
             <ul data-stagger class="mt-6 flex flex-wrap gap-1.5" aria-label={chipsLabel}>
               {chips.map((c) => (
-                <li class="rounded-md border border-hairline bg-background/40 px-2 py-0.5 font-mono text-xs text-muted-foreground backdrop-blur-sm">{c}</li>
+                <li class="chip">{c}</li>
               ))}
             </ul>
           ) : null
@@ -104,7 +103,8 @@ const hasAside = Astro.slots.has("aside");
               {primary ? (
                 <a
                   href={primary.href}
-                  class:list={[btnPrimary, "group h-12 px-6 text-base"]}
+                  class:list={[btnSignal, btnSize.lg]}
+                  data-magnetic
                   {...(primary.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                 >
                   {primary.label}
@@ -114,7 +114,8 @@ const hasAside = Astro.slots.has("aside");
               {secondary ? (
                 <a
                   href={secondary.href}
-                  class:list={[btnSecondary, "h-12 px-6 text-base backdrop-blur-sm"]}
+                  class:list={[btnSecondary, btnSize.lg, "backdrop-blur-sm"]}
+                  data-magnetic
                   {...(secondary.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                 >
                   {secondary.label}
@@ -135,3 +136,34 @@ const hasAside = Astro.slots.has("aside");
     </div>
   </section>
 </div>
+
+<style>
+  /* A single horizontal scan that crosses the hero once on load: the page announcing
+     itself as an instrument, then getting out of the way. */
+  .detail-hero-scan {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      color-mix(in oklab, var(--section-accent) 9%, transparent) 48%,
+      color-mix(in oklab, var(--section-accent) 22%, transparent) 50%,
+      transparent 52%
+    );
+    background-size: 100% 220%;
+    background-position: 0 -120%;
+    animation: detail-scan 2.4s var(--ease-in-out) 0.3s 1 both;
+  }
+  @keyframes detail-scan {
+    to {
+      background-position: 0 120%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .detail-hero-scan {
+      display: none;
+    }
+  }
+</style>

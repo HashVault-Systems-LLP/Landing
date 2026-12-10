@@ -15,7 +15,7 @@ const [lede, ...rest] = paragraphs;
   <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
     <div class="lg:sticky lg:top-36 lg:self-start">
       <p class="eyebrow">{kicker}</p>
-      <h2 data-split class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{title}</h2>
+      <h2 data-split class="mt-4 t-h2">{title}</h2>
       {lede ? <p class="mt-6 text-xl leading-relaxed text-pretty">{lede}</p> : null}
       {rest.map((p) => <p class="mt-4 text-lg leading-relaxed text-pretty text-muted-foreground">{p}</p>)}
     </div>

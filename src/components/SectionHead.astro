@@ -1,5 +1,6 @@
 ---
-// Section heading: a mono eyebrow, a display title and optional body.
+// Section heading: a mono eyebrow, a display title and optional body. Every colour comes
+// from the surrounding <Section tone>, so the same head works on paper, ink or cobalt.
 // An `action` slot sits to the right on wide screens.
 interface Props {
   kicker: string;
@@ -7,20 +8,25 @@ interface Props {
   body?: string;
   center?: boolean;
   wide?: boolean;
+  /** Index shown before the kicker, e.g. "02". */
+  index?: string;
 }
-const { kicker, title, body, center = false, wide = false } = Astro.props;
+const { kicker, title, body, center = false, wide = false, index } = Astro.props;
 ---
 
 <div
   class:list={[
-    "mb-12 flex flex-col gap-5 sm:mb-14",
+    "mb-12 flex flex-col gap-6 sm:mb-16",
     center ? "items-center text-center" : "lg:flex-row lg:items-end lg:justify-between",
   ]}
 >
   <div class:list={[wide ? "max-w-4xl" : "max-w-3xl", center && "flex flex-col items-center"]}>
-    <p class="eyebrow">{kicker}</p>
-    <h2 data-split class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{title}</h2>
-    {body ? <p class="mt-5 max-w-2xl text-lg text-pretty text-muted-foreground">{body}</p> : null}
+    <p class="flex items-center gap-4">
+      {index ? <span class="index-mark">{index}</span> : null}
+      <span class="eyebrow">{kicker}</span>
+    </p>
+    <h2 data-split class="t-h2 mt-5">{title}</h2>
+    {body ? <p class="t-lead mt-5 max-w-2xl">{body}</p> : null}
   </div>
   <slot name="action" />
 </div>

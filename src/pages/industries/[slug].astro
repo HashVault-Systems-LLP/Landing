@@ -102,7 +102,7 @@ const sections = [
     </Overview>
 
     <!-- Threats -->
-    <section id="threats" class="reveal scroll-mt-32 border-y border-hairline bg-foreground/[0.015]">
+    <section id="threats" class="reveal scroll-mt-32 tone-ink section-grid relative isolate border-y border-hairline">
       <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-28">
         <SectionHead kicker="The threat" title="What attackers go after" />
         <PointGrid items={industry.threats} tone="destructive" cols={4} />
@@ -126,7 +126,7 @@ const sections = [
     <!-- Use cases -->
     {
       cases.length ? (
-        <section id="use-cases" class="reveal scroll-mt-32 border-y border-hairline bg-foreground/[0.015]">
+        <section id="use-cases" class="reveal scroll-mt-32 tone-mist border-y border-hairline">
           <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-28">
             <SectionHead kicker="Use cases" title="When teams in this sector bring us in" />
             <div data-stagger class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

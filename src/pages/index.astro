@@ -1,419 +1,422 @@
 ---
-// Home, in the order a buyer needs it: what we do, why it matters (cited risk), the
-// services, our approach and what's next (CTEM), a real attack path, AI as the newest attack
-// surface, what you receive, what you can hold us to, how an engagement runs, industries,
-// and the quote form. The founders appear on About only.
-import { ArrowRightIcon, BinocularsIcon, CheckIcon, MinusIcon, WarningIcon } from "@phosphor-icons/react/dist/ssr";
+// Home. Built on <Section tone>: every block is a full-bleed colour band from the shared
+// system, and the rhythm down the page is the design —
+//
+//   hero      paper  + WebGL scan field, evidence card, methodology strip
+//   proof     ink    (tight) four commitments
+//   approach  paper  find → prove → close
+//   case      ink    a real, anonymised attack path
+//   services  mist
+//   ai        brand  full cobalt bleed
+//   method    paper  pinned horizontal sequence
+//   receive   mist   the report itself
+//   stakes    surface cited figures
+//   contact   ink    (ScopeForm) → footer deep
+//
+// No hex values live here: everything resolves through the tone contract in global.css.
+import {
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  ChartLineUpIcon,
+  CheckIcon,
+  ClipboardTextIcon,
+  CrosshairIcon,
+  FileTextIcon,
+  LockKeyIcon,
+  MagnifyingGlassIcon,
+  RepeatIcon,
+  ShieldCheckIcon,
+  WrenchIcon,
+} from "@phosphor-icons/react/dist/ssr";
 import Base from "../layouts/Base.astro";
-import CasePath from "../components/CasePath.astro";
-import AttackField from "../components/hero/AttackField.astro";
+import ArtifactShowcase from "../components/ArtifactShowcase.astro";
 import AttackGraph from "../components/AttackGraph.astro";
-import FindingSheet from "../components/FindingSheet.astro";
+import CasePath from "../components/CasePath.astro";
 import LinkCard from "../components/LinkCard.astro";
-import LoopCycle from "../components/problem/LoopCycle.astro";
-import LoopRecord from "../components/problem/LoopRecord.astro";
-import ProblemCard from "../components/problem/ProblemCard.astro";
 import ScopeForm from "../components/ScopeForm.astro";
+import Section from "../components/Section.astro";
 import SectionHead from "../components/SectionHead.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
-import Stat from "../components/Stat.astro";
-import { industryIcon, serviceIcon, solveIcon } from "../components/services/icons";
-import { aiRisk, problemStats, testingSaves, threat as threatStats } from "../content/evidence";
-import { ai, approach, casePath, contact, engagement, hero, offer, problemAct, specimen, threat, why } from "../content/home";
-import { industries } from "../content/industries";
-import { fromPrice } from "../content/pricing";
+import StandardsRow from "../components/StandardsRow.astro";
+import StatBand from "../components/StatBand.astro";
+import AttackField from "../components/hero/AttackField.astro";
+import { serviceIcon } from "../components/services/icons";
+import { ai, casePath, contact, hero } from "../content/home";
+import { threat as threatStats } from "../content/evidence";
 import { method, services } from "../content/services";
-import { productHref, tagline } from "../content/site";
-import { solves } from "../content/solve";
-import { credentials } from "../content/trust";
-import { btnPrimary, btnSecondary } from "../lib/ui";
+import { productHref } from "../content/site";
+import { btnSecondary, btnSignal, btnSize, textLink } from "../lib/ui";
 
-// The brand line, with its two verbs lit. The string itself stays in content/site.ts.
-const taglineParts = tagline.split(/(watching|testing)/);
+const featuredServices = services.slice(0, 4);
+const proofSteps = [
+  {
+    title: "Find the exposure",
+    body: "Map the applications, APIs, cloud services and AI features your business depends on.",
+    icon: MagnifyingGlassIcon,
+  },
+  {
+    title: "Prove the impact",
+    body: "An analyst reproduces each issue and shows what an attacker could actually reach.",
+    icon: LockKeyIcon,
+  },
+  {
+    title: "Close it with confidence",
+    body: "Get a fix your team can use, then a free retest to verify the issue is closed.",
+    icon: WrenchIcon,
+  },
+];
+const commitments = ["Human-verified findings", "Fixed scope and quote", "Evidence-led remediation", "Free retest within 90 days"];
+const methodIcons = [ClipboardTextIcon, CrosshairIcon, ShieldCheckIcon, FileTextIcon, RepeatIcon];
 ---
 
 <Base
-  title="HashVault | Penetration testing and AI security, Bengaluru"
-  description="Penetration testing for web apps, APIs, mobile apps, networks, cloud and AI systems. Every finding verified by hand, with proof, a fix and a free retest. Fixed quotes, from Bengaluru."
+  title="HashVault | Penetration testing with proof behind every finding"
+  description="Independent penetration testing for web apps, APIs, mobile, cloud and AI systems. Every finding is verified by an analyst, delivered with evidence and retested after the fix."
 >
   <SiteHeader />
 
-  <!-- The attack-surface field: fixed behind the whole page, travelled across on scroll. -->
-  <AttackField />
-
   <main>
-    <!-- Hero. It starts under the sticky header (4.25rem) so its glow runs behind the bar. -->
-    <div class="relative isolate -mt-[4.25rem] pt-[4.25rem]">
-    <div class="aurora inset-0" aria-hidden="true"></div>
-    <section class="mx-auto grid max-w-7xl items-center gap-12 px-5 pt-12 pb-20 sm:px-6 sm:pt-20 sm:pb-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
-      <div>
-        <p class="eyebrow">{hero.badge}</p>
-        <h1 data-split class="mt-5 font-display text-[2.8rem] leading-[1] font-semibold tracking-[-0.045em] text-balance sm:text-6xl lg:text-[4.4rem]">{hero.title}</h1>
-        <p class="mt-6 max-w-xl text-lg text-pretty text-muted-foreground">{hero.body}</p>
-        <div class="mt-9 flex flex-wrap items-center gap-3">
-          <a href={hero.primary.href} class:list={[btnPrimary, "group h-12 px-6 text-base"]}>
-            {hero.primary.label}
-            <ArrowRightIcon size={16} weight="bold" className="transition-transform group-hover:translate-x-0.5" />
-          </a>
-          <a href={hero.secondary.href} class:list={[btnSecondary, "h-12 px-6 text-base"]}>{hero.secondary.label}</a>
-        </div>
-        <ul data-stagger class="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
-          {
-            hero.facts.map((f) => (
-              <li class="flex items-center gap-2">
-                <CheckIcon size={15} weight="bold" className="shrink-0 text-primary" />
-                {f}
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-      <div class="min-w-0 [&_.panel]:backdrop-blur-md">
-        <AttackGraph />
-      </div>
-    </section>
-    </div>
+    <!-- ── HERO ─────────────────────────────────────────────────────────────── -->
+    <section class="hero tone-paper section-grid relative isolate -mt-[4.25rem] overflow-hidden pt-[4.25rem]">
+      <AttackField variant="hero" />
+      <div class="hero-glow" aria-hidden="true"></div>
 
-    <!-- The risk, with sources -->
-    <section class="reveal relative isolate border-y border-hairline bg-foreground/[0.015]">
-      <div class="beam-grid" data-motion aria-hidden="true">
-        <i class="beam" style="--col: 1; --delay: -1s"></i>
-        <i class="beam" style="--col: 5; --delay: -4.5s"></i>
-        <i class="beam" style="--col: 7; --delay: -2.5s"></i>
-      </div>
-      <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-28">
-        <SectionHead kicker={threat.kicker} title={threat.title} body={threat.body} />
-        <div data-stagger class="grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-4">
-          {threatStats.map((s) => <Stat stat={s} class="bg-background p-6" />)}
-        </div>
-      </div>
-    </section>
-
-    <!-- The problem act: the old world, the new world, and the loop that closes it.
-         Copy lives in content/home.ts (problemAct). -->
-    <!-- A. Old world: the problem, in its three parts. -->
-    <section id="problems" class="reveal relative isolate scroll-mt-32 border-y border-hairline bg-foreground/[0.015]">
-      <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
-        <div class="mx-auto flex max-w-4xl flex-col items-center text-center">
-          <p class="eyebrow !text-muted-foreground">{problemAct.old.kicker}</p>
-          <h2 data-split class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">
-            {problemAct.old.title.before}
-            {
-              problemAct.old.title.verbs.map((v, i) => (
-                <>
-                  <span class="text-muted-foreground">{v}</span>
-                  {i < problemAct.old.title.verbs.length - 2 ? ", " : i === problemAct.old.title.verbs.length - 2 ? " or " : "."}
-                </>
-              ))
-            }
-          </h2>
-          <p class="mt-5 max-w-2xl text-lg text-pretty text-muted-foreground">{problemAct.old.body}</p>
-        </div>
-
-        <div data-stagger class="mt-14 grid gap-3 lg:grid-cols-3">
-          {solves.map((s, i) => <ProblemCard solve={s} stat={problemStats[i]!} index={i} cta={problemAct.old.cta} />)}
-        </div>
-      </div>
-    </section>
-
-    <!-- B. New world: what closing the loop actually hands you. The record lights as the
-         section reaches mid-screen ([data-light-on-view] + .compare-lit, src/lib/motion.ts). -->
-    <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32" data-light-on-view>
-      <div class="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
-        <div class="lg:sticky lg:top-28">
-          <p class="eyebrow">{problemAct.new.kicker}</p>
-          <h2 data-split class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">
-            {problemAct.new.title}
-          </h2>
-          <p class="mt-5 text-lg text-pretty text-muted-foreground">{problemAct.new.body}</p>
-
-          <p class="mt-10 font-mono text-xs tracking-wider text-primary uppercase">{problemAct.new.today.label}</p>
-          <ul data-stagger class="mt-5 space-y-4">
-            {
-              problemAct.new.today.points.map((point) => (
-                <li class="flex gap-3 text-pretty">
-                  <CheckIcon size={18} weight="bold" className="mt-0.5 shrink-0 text-primary" />
-                  {point}
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-
-        <LoopRecord />
-      </div>
-    </section>
-
-    <!-- C. The loop, and the line that closes the act. -->
-    <section class="reveal mx-auto max-w-7xl px-5 pb-24 sm:px-6 sm:pb-32">
-      <div class="max-w-4xl">
-        <p class="eyebrow">{problemAct.loop.kicker}</p>
-        <h2 data-split class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">
-          {problemAct.loop.segments.map((seg) => (seg.lit ? <span class="text-primary">{seg.t}</span> : seg.t))}
-        </h2>
-      </div>
-
-      <div class="mt-14">
-        <LoopCycle />
-      </div>
-
-      <div class="mt-16 border-t border-hairline pt-12">
-        <p class="font-display text-3xl font-semibold tracking-[-0.035em] text-balance sm:text-4xl">
-          {taglineParts.map((part) => (/^(watching|testing)$/.test(part) ? <span class="text-primary">{part}</span> : part))}
-        </p>
-        <p class="mt-5 max-w-2xl text-pretty text-muted-foreground">{problemAct.loop.note}</p>
-      </div>
-    </section>
-
-    <!-- What we do -->
-    <section class="reveal mx-auto max-w-7xl px-5 pb-24 sm:px-6 sm:pb-32">
-      <SectionHead kicker={offer.kicker} title={offer.title} body={offer.body}>
-        <a slot="action" href="/services" class="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-          All services <ArrowRightIcon size={14} weight="bold" />
-        </a>
-      </SectionHead>
-      <div data-stagger class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {services.map((s) => <LinkCard href={`/services/${s.slug}`} title={s.name} body={s.summary} icon={serviceIcon(s.slug)} note={fromPrice(s.slug)} />)}
-        <LinkCard href={productHref} title={offer.ctem.title} body={offer.ctem.body} icon={BinocularsIcon} note={offer.ctem.note} />
-      </div>
-    </section>
-
-    <!-- Our approach, and what comes next -->
-    <section class="reveal mx-auto max-w-7xl px-5 pb-24 sm:px-6 sm:pb-32">
-      <SectionHead kicker={approach.kicker} title={approach.title} body={approach.body} wide />
-      <div class="grid gap-3 md:grid-cols-2" data-light-on-view>
-        <div class="compare-dim rounded-xl border border-hairline p-6 sm:p-8">
-          <p class="font-mono text-xs tracking-wider text-muted-foreground uppercase">{approach.compare.scanner.label}</p>
-          <ul class="mt-6 space-y-4">
-            {
-              approach.compare.scanner.points.map((p) => (
-                <li class="flex gap-3 text-pretty text-muted-foreground">
-                  <MinusIcon size={18} weight="bold" className="mt-0.5 shrink-0" />
-                  {p}
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-        <div class="compare-lit panel p-6 sm:p-8">
-          <p class="font-mono text-xs tracking-wider text-primary uppercase">{approach.compare.hashvault.label}</p>
-          <ul class="mt-6 space-y-4">
-            {
-              approach.compare.hashvault.points.map((p) => (
-                <li class="flex gap-3 text-pretty">
-                  <CheckIcon size={18} weight="bold" className="mt-0.5 shrink-0 text-primary" />
-                  {p}
-                </li>
-              ))
-            }
-          </ul>
-          <a href="/solve/exploitability" class="mt-7 inline-flex items-center gap-1.5 border-t border-hairline pt-5 text-sm font-medium text-primary hover:underline">
-            Why findings you can't act on are the problem
-            <ArrowRightIcon size={14} weight="bold" />
-          </a>
-        </div>
-      </div>
-      <ol class="mt-3 grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-4">
-        {
-          approach.steps.map((s) => (
-            <li class="group relative flex flex-col bg-background p-6 transition-colors duration-300 hover:bg-[color-mix(in_oklch,var(--primary)_5%,var(--background))]">
-              <span
-                class="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
-                aria-hidden="true"
-              />
-              <span class="inline-flex items-center gap-2 font-mono text-xs text-muted-foreground">
-                <span
-                  class:list={[
-                    "size-2 shrink-0 rounded-full transition-shadow duration-300",
-                    s.live
-                      ? "bg-success group-hover:shadow-[0_0_10px_2px_var(--success)]"
-                      : "bg-warning group-hover:shadow-[0_0_10px_2px_var(--warning)]",
-                  ]}
-                />
-                {s.live ? approach.liveLabel : approach.nextLabel}
-              </span>
-              <h3 class="mt-4 font-display text-2xl font-semibold tracking-tight">{s.title}</h3>
-              <p class="mt-2 flex-1 text-sm text-pretty text-muted-foreground">{s.body}</p>
-              {s.live ? null : (
-                <a href={approach.cta.href} class="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-                  {approach.cta.label} <ArrowRightIcon size={14} weight="bold" />
-                </a>
-              )}
-            </li>
-          ))
-        }
-      </ol>
-    </section>
-
-    <!-- A real engagement, anonymised -->
-    <section class="reveal border-y border-hairline bg-foreground/[0.015]">
-      <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
-        <SectionHead kicker={casePath.kicker} title={casePath.title} body={casePath.body} wide />
-        <CasePath />
-        <p class="mt-10 flex max-w-2xl gap-3 text-pretty text-muted-foreground">
-          <WarningIcon size={20} weight="duotone" className="mt-0.5 shrink-0 text-warning" />
-          {casePath.aside}
-        </p>
-      </div>
-    </section>
-
-    <!-- The lesson of the case path, as a statement: its words brighten as it scrolls past. -->
-    <section class="relative isolate overflow-hidden">
-      <div class="orbit" aria-hidden="true"></div>
-      <p
-        data-scrub-words
-        class="mx-auto max-w-5xl px-5 py-40 text-center font-display text-3xl leading-[1.15] font-medium tracking-[-0.03em] text-balance sm:px-6 sm:py-52 sm:text-5xl"
-      >
-        {casePath.lesson}
-      </p>
-    </section>
-
-    <!-- AI, the newest attack surface -->
-    <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
-      <div class="grid gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16">
-        <div>
-          <p class="eyebrow">{ai.kicker}</p>
-          <h2 class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{ai.title}</h2>
-          <p class="mt-5 text-lg text-pretty text-muted-foreground">{ai.body}</p>
-          <ul data-stagger class="mt-10 grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-2">
-            {
-              ai.risks.map((r) => (
-                <li class="bg-background p-5">
-                  <h3 class="font-display text-lg font-semibold tracking-tight">{r.title}</h3>
-                  <p class="mt-1.5 text-sm text-pretty text-muted-foreground">{r.body}</p>
-                </li>
-              ))
-            }
-          </ul>
-          <a href={ai.cta.href} class:list={[btnPrimary, "group mt-9 h-12 px-6 text-base"]}>
-            {ai.cta.label}
-            <ArrowRightIcon size={16} weight="bold" className="transition-transform group-hover:translate-x-0.5" />
-          </a>
-        </div>
-        <div data-stagger class="grid content-start gap-3">
-          {aiRisk.map((s) => <Stat stat={s} class="panel spotlight p-6 sm:p-8" />)}
-        </div>
-      </div>
-    </section>
-
-    <!-- What you receive: one finding, as it appears in the report -->
-    <section class="reveal border-y border-hairline bg-foreground/[0.015]">
-      <div class="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-5 py-24 sm:px-6 sm:py-32 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
-        <div class="lg:sticky lg:top-28 lg:self-start">
-          <p class="eyebrow">{specimen.kicker}</p>
-          <h2 class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{specimen.title}</h2>
-          <p class="mt-5 text-lg text-pretty text-muted-foreground">{specimen.body}</p>
-          <ul class="mt-8 grid gap-3">
-            {
-              specimen.points.map((p) => (
-                <li class="flex gap-3 text-pretty">
-                  <CheckIcon size={18} weight="bold" className="mt-0.5 shrink-0 text-primary" />
-                  {p}
-                </li>
-              ))
-            }
-          </ul>
-          <a href={specimen.cta.href} class:list={[btnSecondary, "group mt-9 h-11 px-5"]}>
-            {specimen.cta.label}
-            <ArrowRightIcon size={14} weight="bold" className="transition-transform group-hover:translate-x-0.5" />
-          </a>
-        </div>
+      <div class="shell grid items-center gap-14 pt-14 pb-16 lg:min-h-[44rem] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-16 lg:pt-20 lg:pb-20">
         <div class="min-w-0">
-          <FindingSheet />
+          <p class="eyebrow">Penetration testing · AI security · Bengaluru</p>
+          <h1 data-split class="t-display mt-7 max-w-[13ch]">
+            Find the flaw. <span class="t-accent">Prove the risk.</span> Verify the fix.
+          </h1>
+          <p class="t-lead mt-7 max-w-[34rem]">
+            Independent security testing for the systems your business runs on. Every finding is reproduced by an analyst,
+            explained in plain language and paired with a fix your team can verify.
+          </p>
+          <div class="mt-9 flex flex-wrap gap-3">
+            <a href="#contact" class:list={[btnSignal, btnSize.lg]} data-magnetic>
+              Request a quote
+              <ArrowRightIcon size={16} weight="bold" className="transition-transform group-hover:translate-x-0.5" />
+            </a>
+            <a href="/services/web-application#sample-report" class:list={[btnSecondary, btnSize.lg]} data-magnetic>
+              Read a sample report <ArrowUpRightIcon size={15} weight="bold" />
+            </a>
+          </div>
+          <ul class="mt-9 flex flex-wrap gap-x-6 gap-y-2.5 text-[0.82rem] text-muted-foreground" aria-label="Engagement commitments">
+            {
+              hero.facts.map((fact) => (
+                <li class="inline-flex items-center gap-2">
+                  <CheckIcon size={14} weight="bold" className="text-success" />
+                  {fact}
+                </li>
+              ))
+            }
+          </ul>
         </div>
+
+        <div class="hero-art tone-ink min-w-0 rounded-md p-3 sm:p-4" data-parallax="-24">
+          <div class="flex items-center justify-between gap-4 px-1.5 pt-1 pb-3.5">
+            <span class="t-mono text-muted-foreground">Field note <i class="text-hairline not-italic">/</i> sample engagement</span>
+            <span class="t-mono inline-flex items-center gap-2 text-success">
+              <span class="hero-live size-1.5 rounded-full bg-success"></span> Evidence trace
+            </span>
+          </div>
+          <div class="tone-surface hero-frame overflow-hidden rounded-sm">
+            <AttackGraph />
+          </div>
+          <p class="t-caption px-1.5 pt-3.5">Illustrative path from the fictional Zentrova sample report.</p>
+        </div>
+      </div>
+
+      <div class="shell border-t border-hairline py-7">
+        <StandardsRow />
       </div>
     </section>
 
-    <!-- Why HashVault -->
-    <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
-      <SectionHead kicker={why.kicker} title={why.title} body={why.body} />
-      <ul data-stagger class="grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-3">
+    <!-- ── PROOF STRIP ──────────────────────────────────────────────────────── -->
+    <Section tone="ink" size="flush" label="How HashVault works">
+      <ul class="grid sm:grid-cols-2 lg:grid-cols-4" data-stagger>
         {
-          why.points.map((p) => (
-            <li class="spotlight bg-background p-6 sm:p-7">
-              <h3 class="font-display text-xl font-semibold tracking-tight">{p.title}</h3>
-              <p class="mt-2 text-sm text-pretty text-muted-foreground">{p.body}</p>
+          commitments.map((c, i) => (
+            <li class="commit flex items-center gap-4 border-hairline py-6 sm:px-6">
+              <span class="index-mark">0{i + 1}</span>
+              <span class="text-[0.95rem] font-medium">{c}</span>
             </li>
           ))
         }
       </ul>
-      <Stat stat={testingSaves} wide class="panel spotlight mt-3 p-6 sm:p-8" />
-      {
-        credentials.length ? (
-          <div class="mt-3 rounded-xl border border-hairline p-6">
-            <p class="eyebrow !text-muted-foreground">Team credentials</p>
-            <ul class="mt-4 flex flex-wrap gap-2">
-              {credentials.map((c) => (
-                <li class="rounded-md border border-hairline px-3 py-1.5 font-mono text-xs">{c}</li>
-              ))}
-            </ul>
-          </div>
-        ) : null
-      }
-    </section>
+    </Section>
 
-    <!-- How an engagement runs -->
-    <section class="reveal mx-auto max-w-7xl px-5 pb-24 sm:px-6 sm:pb-32">
-      <SectionHead kicker={engagement.kicker} title={engagement.title} body={engagement.body} />
-      <div class="relative" data-steps>
-      <span
-        class="absolute inset-x-3 -top-px z-10 hidden h-0.5 rounded-full bg-primary shadow-[0_0_16px_var(--primary)] lg:block"
-        data-steps-rail
-        aria-hidden="true"
-      ></span>
-      <ol class="grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-5">
+    <!-- ── APPROACH ─────────────────────────────────────────────────────────── -->
+    <Section tone="paper" class="reveal">
+      <SectionHead
+        index="01"
+        kicker="The HashVault difference"
+        title="Coverage is useful. Proof moves a fix forward."
+        body="A scanner can flag a possibility. Your team needs to know what is real, what it puts at risk and what to do next."
+      />
+      <div class="grid gap-4 md:grid-cols-3" data-stagger>
         {
-          method.map((m, i) => (
-            <li data-step class="group relative bg-background p-6 transition-colors duration-300 hover:bg-[color-mix(in_oklch,var(--primary)_5%,var(--background))]">
-              <span
-                class="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
-                aria-hidden="true"
-              />
-              <span class="step-glow block font-display text-5xl font-semibold text-foreground/[0.09] transition-[color,text-shadow,translate] duration-300 group-hover:text-primary group-hover:[text-shadow:0_0_28px_color-mix(in_oklch,var(--primary)_65%,transparent)] motion-safe:group-hover:-translate-y-1">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <h3 class="mt-4 font-display text-xl font-semibold tracking-tight">{m.title}</h3>
-              <p class="mt-2 text-sm text-pretty text-muted-foreground">{m.body}</p>
-            </li>
+          proofSteps.map(({ title, body, icon: Icon }, i) => (
+            <article class="card-cut h-full">
+              <div class="card-cut-fill spotlight flex h-full flex-col p-7 sm:p-8">
+                <div class="flex items-center justify-between">
+                  <span class="icon-tile">
+                    <Icon size={22} weight="duotone" />
+                  </span>
+                  <span class="index-mark">Step 0{i + 1}</span>
+                </div>
+                <h3 class="t-h3 mt-10">{title}</h3>
+                <p class="mt-3 text-[0.94rem] leading-relaxed text-muted-foreground">{body}</p>
+              </div>
+            </article>
           ))
         }
-      </ol>
       </div>
+    </Section>
 
-      <!-- Closure: the step most tests leave to the client. -->
-      <div class="panel mt-3 grid gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-16">
+    <!-- ── CASE PATH ────────────────────────────────────────────────────────── -->
+    <Section tone="ink" size="lg" grid class="reveal case">
+      <div class="mb-14 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
         <div>
-          <h3 class="font-display text-2xl font-semibold tracking-tight text-pretty">{engagement.closure.title}</h3>
-          <p class="mt-4 text-pretty text-muted-foreground">{engagement.closure.body}</p>
-          <a href={engagement.closure.cta.href} class="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-            {engagement.closure.cta.label}
-            <ArrowRightIcon size={14} weight="bold" />
-          </a>
+          <p class="flex items-center gap-4"><span class="index-mark">02</span><span class="eyebrow">From a real, anonymised engagement</span></p>
+          <h2 data-split class="t-h2 mt-5">{casePath.title}</h2>
         </div>
-        <ul data-stagger class="grid gap-3 sm:grid-cols-3 lg:gap-4">
+        <div>
+          <p class="t-lead">{casePath.body}</p>
+          <p class="mt-4 border-l-2 border-[var(--signal)] pl-4 text-[0.9rem] text-muted-foreground">{casePath.lesson}</p>
+        </div>
+      </div>
+      <CasePath />
+    </Section>
+
+    <!-- ── SERVICES ─────────────────────────────────────────────────────────── -->
+    <Section tone="mist" class="reveal" id="services">
+      <SectionHead index="03" kicker="What we test" title="Test what your teams depend on.">
+        <a slot="action" href="/services" class:list={[textLink, "shrink-0"]}>
+          Explore all services <ArrowRightIcon size={15} weight="bold" />
+        </a>
+      </SectionHead>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
+        {
+          featuredServices.map((service, index) => (
+            <LinkCard
+              href={`/services/${service.slug}`}
+              title={service.name}
+              body={service.summary}
+              icon={serviceIcon(service.slug)}
+              meta={`0${index + 1}`}
+            />
+          ))
+        }
+      </div>
+    </Section>
+
+    <!-- ── AI ───────────────────────────────────────────────────────────────── -->
+    <Section tone="brand" size="lg" grid class="reveal ai overflow-hidden">
+      <div class="ai-orbit" aria-hidden="true"></div>
+      <div class="grid gap-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-20">
+        <div>
+          <p class="flex items-center gap-4"><span class="index-mark">04</span><span class="eyebrow">Your newest attack surface</span></p>
+          <h2 data-split class="t-h2 mt-5">{ai.title}</h2>
+          <p class="t-lead mt-6">{ai.body}</p>
+          <div class="mt-9 flex flex-wrap gap-3">
+            <a href="/services/ai-llm-mcp" class:list={[btnSecondary, btnSize.lg]} data-magnetic>
+              Test your LLMs, agents and MCP servers <ArrowRightIcon size={15} weight="bold" />
+            </a>
+            <a href={ai.cta.href} class:list={[textLink, "h-[3.25rem]"]}>{ai.cta.label} <ArrowRightIcon size={15} weight="bold" /></a>
+          </div>
+        </div>
+        <ul class="grid border-t border-l border-hairline sm:grid-cols-2" data-stagger>
           {
-            engagement.closure.points.map((p) => (
-              <li class="rounded-xl border border-hairline bg-background/40 p-4 text-sm text-pretty">
-                <CheckIcon size={16} weight="bold" className="text-primary" />
-                <span class="mt-3 block text-muted-foreground">{p}</span>
+            ai.risks.map((risk, i) => (
+              <li class="ai-risk border-r border-b border-hairline p-7 sm:p-8">
+                <span class="index-mark">R{i + 1}</span>
+                <h3 class="mt-6 text-[1.08rem] font-semibold tracking-[-0.01em]">{risk.title}</h3>
+                <p class="mt-2.5 text-[0.92rem] leading-relaxed text-muted-foreground">{risk.body}</p>
               </li>
             ))
           }
         </ul>
       </div>
-    </section>
+    </Section>
 
-    <!-- Industries -->
-    <section class="reveal mx-auto max-w-7xl px-5 pb-24 sm:px-6 sm:pb-32">
-      <SectionHead kicker="Industries" title="Testing shaped to your industry" body="Different sectors face different attackers and answer to different regulators. We test for both." />
-      <div data-stagger class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {industries.map((ind) => <LinkCard href={`/industries/${ind.slug}`} title={ind.name} body={ind.summary} icon={industryIcon(ind.slug)} />)}
+    <!-- ── METHOD: pinned horizontal sequence ───────────────────────────────── -->
+    <section class="tone-paper section overflow-x-clip">
+      <div class="shell pin-stage" data-pin-sequence>
+        <div class="mb-12 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div class="max-w-2xl">
+            <p class="flex items-center gap-4"><span class="index-mark">05</span><span class="eyebrow">A clear engagement, start to finish</span></p>
+            <h2 data-split class="t-h2 mt-5">Know what happens next.</h2>
+          </div>
+          <p class="t-body max-w-md">
+            No open-ended day rates. No testing without written authorisation. No report that leaves your team guessing.
+          </p>
+        </div>
+        <div class="pin-rail mb-8"><span></span></div>
+        <ol class="pin-track">
+          {
+            method.map((step, i) => {
+              const Icon = methodIcons[i] ?? ChartLineUpIcon;
+              return (
+                <li class="pin-card panel flex min-h-[19rem] flex-col p-7 sm:p-8">
+                  <div class="flex items-center justify-between">
+                    <span class="font-display text-[3.4rem] leading-none font-medium tracking-[-0.04em] text-primary/90 tabular-nums">
+                      0{i + 1}
+                    </span>
+                    <span class="icon-tile">
+                      <Icon size={22} weight="duotone" />
+                    </span>
+                  </div>
+                  <h3 class="t-h3 mt-auto pt-10">{step.title}</h3>
+                  <p class="mt-3 text-[0.94rem] leading-relaxed text-muted-foreground">{step.body}</p>
+                </li>
+              );
+            })
+          }
+        </ol>
+        <div class="tone-ink mt-10 flex flex-col gap-4 rounded-sm px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
+          <p class="flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.92rem]">
+            <span class="chip">In development</span>
+            <span><strong class="font-semibold">HashVault CTEM</strong> <span class="text-muted-foreground">brings this loop into continuous exposure management. Design-partner pilots are planned from mid-2027.</span></span>
+          </p>
+          <a href={productHref} class:list={[textLink, "shrink-0"]}>See what’s planned <ArrowRightIcon size={14} weight="bold" /></a>
+        </div>
       </div>
     </section>
+
+    <!-- ── WHAT YOU RECEIVE ─────────────────────────────────────────────────── -->
+    <Section tone="mist" size="lg" class="reveal overflow-hidden">
+      <ArtifactShowcase />
+    </Section>
+
+    <!-- ── STAKES ───────────────────────────────────────────────────────────── -->
+    <Section tone="surface" class="reveal">
+      <SectionHead
+        index="06"
+        kicker="The stakes are real"
+        title="Security work should start with evidence."
+        body="These figures come from the sources linked below each one. We hold our own claims to the same standard."
+      />
+      <StatBand stats={threatStats} />
+    </Section>
 
     <ScopeForm id="contact" title={contact.title} body={contact.body} />
   </main>
 
   <SiteFooter />
 </Base>
+
+<style>
+  /* Hero: a cobalt bloom behind the evidence card, under the WebGL field. */
+  .hero-glow {
+    position: absolute;
+    z-index: -2;
+    right: -12%;
+    top: -10%;
+    width: 70%;
+    aspect-ratio: 1.2;
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--section-accent) 14%, transparent), transparent);
+    pointer-events: none;
+  }
+  .hero-art {
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.06),
+      0 40px 90px -40px color-mix(in oklab, var(--ink) 70%, transparent);
+    animation: hero-arrive 1.1s var(--ease-out) 0.25s both;
+  }
+  /* The evidence card's inner frame: AttackGraph draws its own panel, so flatten it. */
+  .hero-frame :global(.panel) {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .hero-frame :global(figcaption) {
+    display: none;
+  }
+  .hero-live {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--success) 60%, transparent);
+    animation: hero-live 1.8s ease-out infinite;
+  }
+  @keyframes hero-arrive {
+    from {
+      opacity: 0;
+      translate: 0 28px;
+      scale: 0.985;
+    }
+  }
+  @keyframes hero-live {
+    to {
+      box-shadow: 0 0 0 7px transparent;
+    }
+  }
+
+  /* Proof strip: dividers between cells, never on the outer edge. */
+  .commit + .commit {
+    border-top-width: 1px;
+  }
+  @media (min-width: 640px) {
+    .commit + .commit {
+      border-top-width: 0;
+    }
+    .commit:nth-child(even) {
+      border-left-width: 1px;
+    }
+    .commit:nth-child(n + 3) {
+      border-top-width: 1px;
+    }
+    .commit:first-child {
+      padding-left: 0;
+    }
+  }
+  @media (min-width: 1024px) {
+    .commit:nth-child(n) {
+      border-top-width: 0;
+      border-left-width: 1px;
+    }
+    .commit:first-child {
+      border-left-width: 0;
+    }
+  }
+
+  /* CasePath was drawn for a light panel; on ink it only needs a lighter frame line. */
+  .case :global([data-steps] ol) {
+    border-color: var(--section-hairline);
+  }
+
+  /* AI: two slow concentric rings drifting behind the risk grid, the "surface" expanding. */
+  .ai-orbit {
+    position: absolute;
+    z-index: -1;
+    right: -18rem;
+    top: 50%;
+    width: 46rem;
+    aspect-ratio: 1;
+    translate: 0 -50%;
+    border-radius: 50%;
+    border: 1px solid var(--section-hairline);
+    box-shadow:
+      0 0 0 6rem color-mix(in oklab, var(--section-fg) 2.5%, transparent),
+      0 0 0 12rem color-mix(in oklab, var(--section-fg) 1.5%, transparent);
+    animation: ai-breathe 9s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes ai-breathe {
+    50% {
+      scale: 1.06;
+    }
+  }
+  .ai-risk {
+    transition: background-color var(--dur) var(--ease-out);
+  }
+  .ai-risk:hover {
+    background: color-mix(in oklab, var(--section-fg) 6%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-art,
+    .hero-live,
+    .ai-orbit {
+      animation: none;
+    }
+  }
+</style>

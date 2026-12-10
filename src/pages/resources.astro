@@ -9,7 +9,7 @@ import PointGrid from "../components/detail/PointGrid.astro";
 import AttackField from "../components/hero/AttackField.astro";
 import SubdomainFinder from "../islands/SubdomainFinder";
 import { finder, nextStep, whyItMatters } from "../content/resources";
-import { btnPrimary, btnSecondary } from "../lib/ui";
+import { btnSecondary, btnSignal, btnSize } from "../lib/ui";
 ---
 
 <Base
@@ -40,7 +40,7 @@ import { btnPrimary, btnSecondary } from "../lib/ui";
           <p class="mt-3 text-lg text-pretty text-muted-foreground">{nextStep.body}</p>
         </div>
         <div class="flex flex-wrap gap-3">
-          <a href={nextStep.cta.href} class:list={[btnPrimary, "group h-12 px-6 text-base"]}>
+          <a href={nextStep.cta.href} class:list={[btnSignal, btnSize.lg]} data-magnetic>
             {nextStep.cta.label}
             <ArrowRightIcon size={16} weight="bold" className="transition-transform group-hover:translate-x-0.5" />
           </a>

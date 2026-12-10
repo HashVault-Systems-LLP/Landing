@@ -168,7 +168,7 @@ const sections = [
           {
             spine.map((s) => (
               <li>
-                <a href={`#${s.id}`} class="block rounded-lg border border-hairline px-1 py-2.5 text-center transition-colors sm:text-left hover:border-primary/40 hover:bg-primary/[0.06] sm:px-4 sm:py-3">
+                <a href={`#${s.id}`} class="block rounded-sm border border-hairline px-1 py-2.5 text-center transition-colors sm:text-left hover:border-primary/40 hover:bg-primary/[0.06] sm:px-4 sm:py-3">
                   <span class="block font-mono text-[10px] text-muted-foreground sm:text-xs">{s.step}</span>
                   <span class="mt-0.5 block text-[10.5px] font-medium tracking-tight sm:text-base sm:tracking-normal">{s.title}</span>
                 </a>
@@ -190,7 +190,7 @@ const sections = [
               <div id={s.id} class="grid scroll-mt-36 items-center gap-10 lg:grid-cols-2 lg:gap-16">
                 <div class:list={[i % 2 === 1 && "lg:order-2"]}>
                   <p class="flex items-center gap-3">
-                    <span class="grid size-10 place-items-center rounded-lg border border-primary/30 bg-primary/10 font-mono text-sm text-primary">{s.step}</span>
+                    <span class="grid size-10 place-items-center rounded-sm border border-primary/30 bg-primary/10 font-mono text-sm text-primary">{s.step}</span>
                     <span class="font-display text-3xl font-semibold tracking-tight">{s.title}</span>
                   </p>
                   <p class="mt-5 font-display text-xl text-primary">{s.lead}</p>
@@ -225,7 +225,7 @@ const sections = [
     </section>
 
     <!-- Pipeline -->
-    <section class="reveal border-y border-hairline bg-foreground/[0.015]">
+    <section class="reveal tone-mist border-y border-hairline">
       <div class="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-24">
         <SectionHead
           kicker="Under the hood"
@@ -239,7 +239,7 @@ const sections = [
           {
             pipeline.map((p, i) => (
               <li class="relative flex items-center gap-4 lg:flex-col lg:items-start lg:gap-3">
-                <span class="relative z-10 grid size-[52px] shrink-0 place-items-center rounded-lg border border-hairline bg-background font-mono text-sm text-primary">
+                <span class="relative z-10 grid size-[52px] shrink-0 place-items-center rounded-sm border border-hairline bg-background font-mono text-sm text-primary">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span>
@@ -265,7 +265,7 @@ const sections = [
           <ul class="-mt-4 flex flex-wrap gap-2">
             {aiTargets.map((t) => <li class="rounded-md border border-hairline px-2.5 py-1 text-sm text-muted-foreground">{t}</li>)}
           </ul>
-          <p class="mt-8 flex gap-3 rounded-lg border border-primary/25 bg-primary/[0.06] p-4 text-sm text-pretty">
+          <p class="mt-8 flex gap-3 rounded-sm border border-primary/25 bg-primary/[0.06] p-4 text-sm text-pretty">
             <LockKeyIcon size={18} className="mt-0.5 shrink-0 text-primary" />
             For MCP we only ever send initialize and the list calls. We never call a tool, read a resource or fetch a prompt.
           </p>
@@ -334,7 +334,7 @@ const sections = [
     </section>
 
     <!-- Safety -->
-    <section id="safety" class="reveal scroll-mt-32 border-y border-hairline bg-foreground/[0.015]">
+    <section id="safety" class="reveal scroll-mt-32 tone-ink section-grid relative isolate border-y border-hairline">
       <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
         <SectionHead
           kicker="Safety model"
@@ -347,7 +347,7 @@ const sections = [
               safetyClasses.map((s, i) => (
                 <li
                   class:list={[
-                    "grid grid-cols-[3.25rem_1fr] items-center gap-4 rounded-lg border p-4 sm:grid-cols-[3.25rem_minmax(0,12rem)_1fr]",
+                    "grid grid-cols-[3.25rem_1fr] items-center gap-4 rounded-sm border p-4 sm:grid-cols-[3.25rem_minmax(0,12rem)_1fr]",
                     s.id === "S4" ? "border-destructive/40 bg-destructive/[0.07]" : "border-hairline bg-foreground/[0.02]",
                   ]}
                 >
@@ -447,7 +447,7 @@ const sections = [
         <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
           <div>
             <p class="eyebrow">Early access</p>
-            <h2 data-split class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{earlyAccess.title}</h2>
+            <h2 data-split class="mt-4 t-h2">{earlyAccess.title}</h2>
             <p class="mt-5 text-lg text-pretty text-muted-foreground">{earlyAccess.body}</p>
             <ul class="mt-8 space-y-3">
               {
@@ -460,7 +460,7 @@ const sections = [
               }
             </ul>
           </div>
-          <div class="rounded-xl border border-hairline bg-background/70 p-5 backdrop-blur sm:p-7">
+          <div class="rounded-md border border-hairline bg-background/70 p-5 backdrop-blur sm:p-7">
             <EnquiryForm
               client:visible
               kind="asm"

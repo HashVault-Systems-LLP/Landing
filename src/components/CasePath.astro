@@ -14,7 +14,7 @@ const last = casePath.steps.length - 1;
     class="absolute inset-x-3 -top-px z-10 hidden h-0.5 rounded-full bg-linear-to-r from-primary via-primary to-destructive shadow-[0_0_16px_var(--primary)] lg:block"
     data-steps-rail
     aria-hidden="true"></span>
-  <ol class="grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-5">
+  <ol class="grid gap-px overflow-hidden rounded-md border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-5">
     {
       casePath.steps.map((s, i) => {
         const Icon = icons[i] ?? GlobeIcon;

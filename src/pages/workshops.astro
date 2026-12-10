@@ -61,7 +61,7 @@ const sections = [
     </DetailHero>
 
     <!-- Numbers band -->
-    <section class="reveal border-y border-hairline bg-foreground/[0.015]">
+    <section class="reveal tone-mist border-y border-hairline">
       <dl data-stagger class="mx-auto grid max-w-7xl grid-cols-2 lg:grid-cols-4">
         {
           stats.map((s, i) => (
@@ -93,7 +93,7 @@ const sections = [
     </section>
 
     <!-- Inside a session -->
-    <section id="method" class="reveal scroll-mt-32 border-y border-hairline bg-foreground/[0.015]">
+    <section id="method" class="reveal scroll-mt-32 tone-ink section-grid relative isolate border-y border-hairline">
       <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
         <SectionHead kicker={method.kicker} title={lab.title} body={lab.body} wide />
         <div class="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
@@ -102,7 +102,7 @@ const sections = [
             {
               method.items.map((m, i) => (
                 <li class="panel spotlight flex gap-5 p-5">
-                  <span class="grid size-10 shrink-0 place-items-center rounded-lg border border-primary/30 bg-primary/10 font-mono text-sm text-primary">
+                  <span class="grid size-10 shrink-0 place-items-center rounded-sm border border-primary/30 bg-primary/10 font-mono text-sm text-primary">
                     0{i + 1}
                   </span>
                   <span>
@@ -129,7 +129,7 @@ const sections = [
     </section>
 
     <!-- Testimonials -->
-    <section class="reveal border-y border-hairline bg-foreground/[0.015]">
+    <section class="reveal tone-mist border-y border-hairline">
       <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
         <SectionHead kicker="From the field" title="What organisers say" />
         <div data-stagger class="grid gap-12 md:grid-cols-2 md:gap-16">
@@ -193,7 +193,7 @@ const sections = [
         <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
           <div>
             <p class="eyebrow">Book a workshop</p>
-            <h2 data-split class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{pipeline.title}</h2>
+            <h2 data-split class="mt-4 t-h2">{pipeline.title}</h2>
             <p class="mt-5 text-lg text-pretty text-muted-foreground">{pipeline.body}</p>
             <ul class="mt-8 space-y-3">
               {
@@ -206,7 +206,7 @@ const sections = [
               }
             </ul>
           </div>
-          <div class="rounded-xl border border-hairline bg-background/70 p-5 backdrop-blur sm:p-7">
+          <div class="rounded-md border border-hairline bg-background/70 p-5 backdrop-blur sm:p-7">
             <p class="mb-6 text-sm text-pretty text-muted-foreground">{contact.body}</p>
             <EnquiryForm
               client:visible

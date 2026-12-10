@@ -1,6 +1,7 @@
 ---
 // One cited figure: the number, what it means, and where it comes from. Data lives in
 // src/content/evidence.ts. `wide` sets the number beside its text on large screens.
+// The source link is not optional styling: every figure on this site is attributable.
 import type { Stat } from "../content/evidence";
 
 interface Props {
@@ -12,14 +13,22 @@ const { stat, wide = false, class: className } = Astro.props;
 ---
 
 <figure class:list={["flex flex-col", wide && "lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-12", className]}>
-  <p data-count class:list={["font-display text-4xl tabular-nums leading-none font-semibold tracking-[-0.035em] sm:text-[2.6rem]", wide && "lg:text-6xl"]}>{stat.value}</p>
+  <p
+    data-count
+    class:list={[
+      "font-display text-[clamp(2.2rem,3.1vw,3rem)] leading-none font-medium tracking-[-0.03em] whitespace-nowrap tabular-nums",
+      wide && "lg:text-6xl",
+    ]}
+  >
+    {stat.value}
+  </p>
   <figcaption class:list={["mt-4 flex flex-1 flex-col", wide && "lg:mt-0"]}>
-    <span class="text-sm text-pretty text-muted-foreground">{stat.claim}</span>
+    <span class="text-[0.92rem] leading-relaxed text-pretty text-muted-foreground">{stat.claim}</span>
     <a
       href={stat.source.url}
       target="_blank"
       rel="noopener noreferrer"
-      class="mt-4 font-mono text-[0.7rem] text-muted-foreground/80 underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
+      class="mt-5 font-mono text-[0.68rem] tracking-wide text-muted-foreground underline decoration-hairline underline-offset-4 transition-colors hover:text-foreground hover:decoration-current"
     >
       Source: {stat.source.publisher}, {stat.source.title}
     </a>

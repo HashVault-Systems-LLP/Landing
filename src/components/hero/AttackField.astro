@@ -1,32 +1,79 @@
 ---
-// Fixed WebGL backdrop for the home page (see attack-field.ts): the field sits behind every
-// section and the camera glides across it as the page scrolls. Purely decorative: hidden from
-// assistive tech, ignores the pointer, and fades in only once it has drawn. three.js is
-// fetched after the page has loaded, so it never delays the first paint. `path={false}` drops
-// the attack-path animation, which belongs to the home hero.
+// WebGL attack surface (see attack-field.ts). Purely decorative: hidden from assistive
+// tech, ignores the pointer, and fades in only once it has drawn. three.js is fetched after
+// the page has loaded, so it never delays the first paint.
+//
+//   variant="backdrop"  fixed behind the whole page; inner pages, with path={false}
+//   variant="hero"      bounded to its positioned parent, with the scan band and the
+//                       attack path timed to it; the home hero
+//
+// Phones and Data Saver connections skip it entirely (the CSS glow still shows): a WebGL
+// layer costs too much CPU and battery there. Reduced motion draws one still frame.
 interface Props {
   path?: boolean;
+  variant?: "backdrop" | "hero";
 }
-const { path = true } = Astro.props;
+const { path = true, variant = "backdrop" } = Astro.props;
+const hero = variant === "hero";
 ---
 
-<div class="pointer-events-none fixed inset-0 -z-10" aria-hidden="true">
+<div
+  class:list={["pointer-events-none", hero ? "absolute inset-0 -z-10" : "fixed inset-0 -z-10"]}
+  aria-hidden="true"
+>
   <canvas
     data-attack-field
     data-path={path ? "on" : "off"}
-    class="absolute inset-0 size-full opacity-0 transition-opacity duration-[1600ms] [mask-image:linear-gradient(to_bottom,transparent_0%,#000_30%)] data-ready:opacity-100"
+    data-scan={hero ? "on" : "off"}
+    class:list={[
+      "absolute inset-0 size-full opacity-0 transition-opacity duration-[1600ms] data-ready:opacity-100",
+      hero ? "field-hero-mask" : "[mask-image:linear-gradient(to_bottom,transparent_0%,#000_30%)]",
+    ]}
   ></canvas>
 </div>
 
+<style>
+  /* In the hero the copy sits on the left, so the field fades in from the right and
+     dissolves before the section's lower edge. */
+  .field-hero-mask {
+    mask-image:
+      linear-gradient(to right, transparent 8%, #000 52%),
+      linear-gradient(to bottom, #000 62%, transparent 100%);
+    mask-composite: intersect;
+  }
+</style>
+
 <script>
-  // Phones and Data Saver connections skip the WebGL field (the aurora glow still shows):
-  // a fixed full-screen WebGL layer costs too much CPU and battery there.
-  const canvas = document.querySelector<HTMLCanvasElement>("[data-attack-field]");
-  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-  if (canvas && !saveData && !matchMedia("(max-width: 767px)").matches) {
-    const start = () => import("./attack-field").then(({ mountAttackField }) => mountAttackField(canvas, { path: canvas.dataset.path !== "off" })).catch(() => {});
+  // Mounted per page. Under ClientRouter a component script runs once per session, so the
+  // mount hangs off astro:page-load and the previous page's field is disposed before swap;
+  // otherwise its rAF loop keeps rendering into a detached canvas.
+  let disposers: (() => void)[] = [];
+
+  const saveData = () => (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+
+  function mount() {
+    const canvases = document.querySelectorAll<HTMLCanvasElement>("[data-attack-field]");
+    if (!canvases.length || saveData() || matchMedia("(max-width: 767px)").matches) return;
+    const start = () =>
+      import("./attack-field")
+        .then(({ mountAttackField }) => {
+          for (const canvas of canvases) {
+            if (!canvas.isConnected || canvas.dataset.mounted) continue;
+            canvas.dataset.mounted = "";
+            disposers.push(mountAttackField(canvas, { path: canvas.dataset.path !== "off", scan: canvas.dataset.scan === "on" }));
+          }
+        })
+        .catch(() => {});
     const whenIdle = () => ("requestIdleCallback" in window ? requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 200));
     if (document.readyState === "complete") whenIdle();
     else addEventListener("load", whenIdle, { once: true });
   }
+
+  function dispose() {
+    for (const d of disposers) d();
+    disposers = [];
+  }
+
+  document.addEventListener("astro:page-load", mount);
+  document.addEventListener("astro:before-swap", dispose);
 </script>

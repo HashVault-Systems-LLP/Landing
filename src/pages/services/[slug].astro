@@ -124,7 +124,7 @@ const sections = [
     </section>
 
     <!-- Method -->
-    <section id="method" class="reveal scroll-mt-32 border-y border-hairline bg-foreground/[0.015]">
+    <section id="method" class="reveal scroll-mt-32 tone-ink section-grid relative isolate border-y border-hairline">
       <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
         <SectionHead kicker="How it runs" title="From scope to closure, phase by phase" body="AI agents cover the breadth at machine speed; practitioners go deep, verify every lead by hand and sign off on what you receive." />
         <div class="grid gap-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-16">
@@ -149,7 +149,7 @@ const sections = [
                 Nothing runs until scope and rules of engagement are agreed and authorised in writing.
               </p>
             </div>
-            <a href="/services#ai-powered" class="mt-3 flex items-center justify-between gap-3 rounded-xl border border-hairline px-5 py-4 text-sm transition-colors hover:border-primary/40">
+            <a href="/services#ai-powered" class="mt-3 flex items-center justify-between gap-3 rounded-md border border-hairline px-5 py-4 text-sm transition-colors hover:border-primary/40">
               How AI agents and practitioners split the work
               <span class="text-primary">→</span>
             </a>
@@ -178,9 +178,9 @@ const sections = [
         <div class="grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
           <div>
             <p class="eyebrow">{sampleReport.kicker}</p>
-            <h2 data-split class="mt-4 font-display text-4xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{sampleReport.title}</h2>
+            <h2 data-split class="mt-4 t-h2">{sampleReport.title}</h2>
             <p class="mt-5 text-lg text-pretty text-muted-foreground">{sampleReport.body}</p>
-            <div class="mt-8 rounded-xl border border-hairline bg-background/60 p-5">
+            <div class="mt-8 rounded-md border border-hairline bg-background/60 p-5">
               <p class="flex flex-wrap items-center justify-between gap-2">
                 <span class="font-medium">{service.report.title}</span>
                 <span class="font-mono text-xs text-muted-foreground">PDF · {service.report.pages} pages</span>
@@ -199,7 +199,7 @@ const sections = [
               <p class="mt-4 border-t border-hairline pt-3 font-mono text-xs text-muted-foreground">{sampleReport.note}</p>
             </div>
           </div>
-          <div class="self-center rounded-xl border border-hairline bg-background/70 p-5 sm:p-7">
+          <div class="self-center rounded-md border border-hairline bg-background/70 p-5 sm:p-7">
             <ReportRequest client:visible title={service.report.title} file={service.report.file} pages={service.report.pages} email={contactEmail} />
           </div>
         </div>
@@ -207,7 +207,7 @@ const sections = [
     </section>
 
     <!-- What you get -->
-    <section class="reveal border-y border-hairline bg-foreground/[0.015]">
+    <section class="reveal tone-mist border-y border-hairline">
       <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 py-24 sm:px-6 sm:py-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
         <div>
           <SectionHead kicker="What you get" title="A report your engineers will actually use" />
@@ -256,7 +256,7 @@ const sections = [
               <li>
                 <a
                   href={`/services/${s.slug}`}
-                  class="inline-flex items-center gap-2 rounded-lg border border-hairline bg-background/40 px-3 py-2 text-sm backdrop-blur-sm transition-colors hover:border-primary/40 hover:text-primary"
+                  class="inline-flex items-center gap-2 rounded-sm border border-hairline bg-background/40 px-3 py-2 text-sm backdrop-blur-sm transition-colors hover:border-primary/40 hover:text-primary"
                 >
                   <OtherIcon size={16} weight="duotone" className="text-primary" />
                   {s.name}

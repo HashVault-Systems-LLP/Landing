@@ -51,7 +51,7 @@ function validate(field: Field, value: string): string {
 
 const label = "mb-1.5 block text-sm font-medium";
 const input =
-  "w-full rounded-lg border border-hairline bg-sink px-3.5 text-sm text-foreground transition-[border-color,box-shadow] placeholder:text-muted-foreground/60 focus:border-primary/60 focus:ring-2 focus:ring-primary/25 focus:outline-none disabled:opacity-60 aria-[invalid=true]:border-destructive/70";
+  "w-full rounded-sm border border-hairline bg-sink px-3.5 text-sm text-foreground transition-[border-color,box-shadow] placeholder:text-muted-foreground/60 focus:border-primary/60 focus:ring-2 focus:ring-primary/25 focus:outline-none disabled:opacity-60 aria-[invalid=true]:border-destructive/70";
 const optional = (
   <span className="font-normal text-muted-foreground"> (optional)</span>
 );
@@ -121,7 +121,7 @@ export default function EnquiryForm(props: Props) {
         className="flex min-h-[24rem] flex-col items-start justify-center gap-4"
         role="status"
       >
-        <span className="grid size-11 place-items-center rounded-lg bg-success/15 text-success">
+        <span className="grid size-11 place-items-center rounded-sm bg-success/15 text-success">
           <CheckCircleIcon size={24} weight="fill" />
         </span>
         <p className="font-display text-2xl font-semibold tracking-tight">
@@ -214,7 +214,7 @@ export default function EnquiryForm(props: Props) {
           value={values.topic}
           onChange={onChange}
           disabled={sending}
-          className={`${input} h-11 appearance-none bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2016%2016%22%20fill=%22%23a89cc4%22%3E%3Cpath%20d=%22M4%206l4%204%204-4z%22/%3E%3C/svg%3E')] bg-[length:16px] bg-[right_0.75rem_center] bg-no-repeat pr-9`}
+          className={`${input} h-11 appearance-none bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2016%2016%22%20fill=%22%237a879a%22%3E%3Cpath%20d=%22M4%206l4%204%204-4z%22/%3E%3C/svg%3E')] bg-[length:16px] bg-[right_0.75rem_center] bg-no-repeat pr-9`}
         >
           <option value="">Not sure yet</option>
           {props.topics.map((t) => (
@@ -252,7 +252,7 @@ export default function EnquiryForm(props: Props) {
 
       {status === "error" ? (
         <p
-          className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive sm:col-span-2"
+          className="rounded-sm border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive sm:col-span-2"
           role="alert"
         >
           {errorMsg}
@@ -262,11 +262,11 @@ export default function EnquiryForm(props: Props) {
       <button
         type="submit"
         disabled={sending}
-        className="group inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-6 font-medium whitespace-nowrap text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.35)] transition-[background-color,scale] hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:col-span-2"
+        className="group inline-flex h-12 items-center justify-center gap-2 rounded-sm bg-[var(--signal-solid)] px-6 font-medium whitespace-nowrap text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.22)] transition-[background-color,scale] hover:bg-[color-mix(in_oklab,var(--signal-solid)_88%,black)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:col-span-2"
       >
         {sending ? (
           <>
-            <span className="size-3.5 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
+            <span className="size-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
             Sending…
           </>
         ) : (

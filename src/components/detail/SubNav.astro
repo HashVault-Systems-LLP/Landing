@@ -11,7 +11,7 @@ const { items } = Astro.props;
 <nav aria-label="On this page" class="sticky top-[4.6rem] z-20 px-3">
   <div class="mx-auto max-w-7xl">
     <ul
-      class="flex gap-1 overflow-x-auto rounded-xl border border-hairline bg-card/75 p-1 shadow-[0_12px_32px_-18px_var(--shade)] backdrop-blur-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      class="flex gap-1 overflow-x-auto rounded-md border border-hairline bg-card/75 p-1 shadow-[0_12px_32px_-18px_var(--shade)] backdrop-blur-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {
         items.map((i) => (
@@ -19,7 +19,7 @@ const { items } = Astro.props;
             <a
               href={`#${i.id}`}
               data-spy={i.id}
-              class="block rounded-lg px-3 py-1.5 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-[current=true]:bg-primary/12 aria-[current=true]:text-foreground"
+              class="block rounded-sm px-3 py-1.5 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground aria-[current=true]:bg-primary/12 aria-[current=true]:text-foreground"
             >
               {i.label}
             </a>

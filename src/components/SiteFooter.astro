@@ -1,25 +1,38 @@
 ---
-import { ArrowUpIcon, DiscordLogoIcon } from "@phosphor-icons/react/dist/ssr";
+// The deepest colour block on every page. A statement band on top, then the link columns,
+// then the legal line. It sits directly under ScopeForm's ink block, so a hairline and a
+// darker tone are what separate them.
+import { ArrowRightIcon, ArrowUpIcon, DiscordLogoIcon } from "@phosphor-icons/react/dist/ssr";
 import Logo from "./Logo.astro";
 import { company, contactEmail, discordUrl, footer, tagline } from "../content/site";
 import { registrations } from "../content/trust";
+import { btnSignal } from "../lib/ui";
 ---
 
-<footer class="border-t border-hairline">
-  <div class="mx-auto max-w-7xl px-5 pt-16 pb-10 sm:px-6">
+<footer class="tone-deep relative isolate overflow-hidden border-t border-hairline">
+  <div class="footer-mark" aria-hidden="true">HASHVAULT</div>
+
+  <div class="shell">
+    <!-- Statement band -->
+    <div class="flex flex-col gap-8 border-b border-hairline py-14 sm:py-16 lg:flex-row lg:items-end lg:justify-between">
+      <p class="t-h2 max-w-3xl">{tagline}</p>
+      <a href="/#contact" class:list={[btnSignal, "h-12 px-6"]} data-magnetic>
+        Request a quote <ArrowRightIcon size={16} weight="bold" className="transition-transform group-hover:translate-x-0.5" />
+      </a>
+    </div>
+
     <!-- Seven blocks (the brand plus six columns) wrap to two tidy rows rather than one
          cramped line: the service names are too long for seven tracks. -->
-    <div class="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="grid gap-x-8 gap-y-12 py-14 sm:grid-cols-2 lg:grid-cols-4">
       <div class="max-w-sm">
         <a href="/" class="flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight">
           <Logo class="size-7" />
           HashVault
         </a>
-        <p class="mt-4 font-display text-lg font-semibold tracking-tight text-balance">{tagline}</p>
-        <p class="mt-3 text-pretty text-muted-foreground">{footer.blurb}</p>
+        <p class="mt-4 text-[0.92rem] leading-relaxed text-pretty text-muted-foreground">{footer.blurb}</p>
         <a
           href={`mailto:${contactEmail}`}
-          class="mt-5 inline-block font-mono text-sm text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground"
+          class="mt-5 inline-block font-mono text-sm text-foreground underline decoration-hairline underline-offset-4 transition-colors hover:decoration-foreground"
         >
           {contactEmail}
         </a>
@@ -29,11 +42,11 @@ import { registrations } from "../content/trust";
       {
         footer.columns.map((col) => (
           <nav aria-label={col.title}>
-            <p class="eyebrow !text-muted-foreground">{col.title}</p>
-            <ul class="mt-4 space-y-2.5 text-sm text-muted-foreground">
+            <p class="t-mono text-muted-foreground">{col.title}</p>
+            <ul class="mt-5 space-y-3 text-sm text-muted-foreground">
               {col.links.map((l) => (
                 <li>
-                  <a href={l.href} class="transition-colors hover:text-foreground">
+                  <a href={l.href} class="footer-link transition-colors hover:text-foreground">
                     {l.label}
                   </a>
                 </li>
@@ -44,12 +57,12 @@ import { registrations } from "../content/trust";
       }
     </div>
 
-    <div class="mt-14 flex flex-col-reverse items-start gap-4 border-t border-hairline pt-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex flex-col-reverse items-start gap-4 border-t border-hairline py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
       <div class="space-y-1">
         <p>© {new Date().getFullYear()} {company.legalName}. All rights reserved.</p>
         {registrations.length ? <p>{registrations.map((r) => `${r.label}: ${r.value}`).join(" · ")}</p> : null}
       </div>
-      <div class="flex items-center gap-4">
+      <div class="flex items-center gap-5">
         <a
           href={discordUrl}
           target="_blank"
@@ -65,3 +78,34 @@ import { registrations } from "../content/trust";
     </div>
   </div>
 </footer>
+
+<style>
+  /* Oversized wordmark bleeding off the bottom edge: the enterprise-site signature, set in
+     the section's own hairline colour so it reads as texture, not text. */
+  .footer-mark {
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    bottom: -0.22em;
+    translate: -50% 0;
+    font-family: var(--font-display);
+    font-size: clamp(5rem, 19vw, 17rem);
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1px color-mix(in oklab, var(--section-fg) 9%, transparent);
+    pointer-events: none;
+    user-select: none;
+  }
+  .footer-link {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition:
+      background-size 380ms var(--ease-out),
+      color 200ms;
+  }
+  .footer-link:hover {
+    background-size: 100% 1px;
+  }
+</style>

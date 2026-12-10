@@ -75,7 +75,7 @@ export default function TrackExplorer({
             aria-controls={`panel-${tr.id}`}
             tabIndex={i === active ? 0 : -1}
             onClick={() => setActive(i)}
-            className="group flex shrink-0 items-center gap-4 rounded-lg border border-hairline px-4 py-3.5 text-left transition-colors hover:bg-foreground/[0.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-selected:border-primary/40 aria-selected:bg-primary/[0.08]"
+            className="group flex shrink-0 items-center gap-4 rounded-sm border border-hairline px-4 py-3.5 text-left transition-colors hover:bg-foreground/[0.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-selected:border-primary/40 aria-selected:bg-primary/[0.08]"
           >
             <span className="font-mono text-xs text-muted-foreground group-aria-selected:text-primary">
               {tr.id}

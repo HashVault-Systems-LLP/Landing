@@ -134,7 +134,7 @@ export default function LabDemo() {
   return (
     <figure
       ref={root}
-      className="grid h-[28rem] overflow-hidden rounded-xl bg-card border border-hairline shadow-[0_30px_60px_-20px_var(--shade)] sm:grid-cols-[12rem_1fr]"
+      className="grid h-[28rem] overflow-hidden rounded-md bg-card border border-hairline shadow-[0_30px_60px_-20px_var(--shade)] sm:grid-cols-[12rem_1fr]"
       aria-label="A learner working through a lab: scanning a host, finding a leaked credential and capturing the flag"
     >
       <aside className="hidden flex-col gap-1 border-r border-border/70 bg-[color-mix(in_oklab,var(--background)_45%,var(--card))] p-3 text-[13px] sm:flex">
@@ -147,7 +147,7 @@ export default function LabDemo() {
           return (
             <span
               key={s.objective}
-              className={`flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors ${current ? "bg-foreground/[0.06] font-medium text-foreground" : done ? "text-foreground" : "text-muted-foreground"}`}
+              className={`flex items-center gap-2 rounded-sm px-2 py-1.5 transition-colors ${current ? "bg-foreground/[0.06] font-medium text-foreground" : done ? "text-foreground" : "text-muted-foreground"}`}
             >
               {done ? (
                 <CheckCircleIcon
@@ -168,7 +168,7 @@ export default function LabDemo() {
             </span>
           );
         })}
-        <span className="mt-auto rounded-lg bg-primary/10 px-2.5 py-2 text-[12px] leading-snug text-muted-foreground ring-1 ring-primary/20">
+        <span className="mt-auto rounded-sm bg-primary/10 px-2.5 py-2 text-[12px] leading-snug text-muted-foreground ring-1 ring-primary/20">
           <span className="block font-medium text-foreground">
             Lab 07 · Web foothold
           </span>
@@ -221,13 +221,13 @@ export default function LabDemo() {
         </div>
 
         <div
-          className="absolute right-3 bottom-3 left-3 flex items-center gap-2.5 rounded-xl bg-card px-3 py-2.5 text-xs border border-hairline shadow-[0_30px_60px_-20px_var(--shade)] ring-1 ring-border/60 transition-[opacity,translate] duration-300 sm:left-auto sm:max-w-[22rem]"
+          className="absolute right-3 bottom-3 left-3 flex items-center gap-2.5 rounded-md bg-card px-3 py-2.5 text-xs border border-hairline shadow-[0_30px_60px_-20px_var(--shade)] ring-1 ring-border/60 transition-[opacity,translate] duration-300 sm:left-auto sm:max-w-[22rem]"
           style={{ opacity: toast ? 1 : 0, translate: toast ? "0 0" : "0 6px" }}
           aria-live="polite"
         >
           {toast === "flag" ? (
             <>
-              <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-success/15 text-success">
+              <span className="grid size-7 shrink-0 place-items-center rounded-sm bg-success/15 text-success">
                 <FlagIcon size={15} weight="fill" />
               </span>
               <span>

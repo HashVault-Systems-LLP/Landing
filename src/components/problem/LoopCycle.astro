@@ -12,10 +12,10 @@ import { problemAct } from "../../content/home";
 const { steps, close } = problemAct.loop;
 ---
 
-<div data-steps class="relative lg:rounded-3xl lg:px-10 lg:pb-16">
+<div data-steps class="relative lg:rounded-lg lg:px-10 lg:pb-16">
   <!-- The unlit frame. Its top edge is the chain; the other three sides are the way back. -->
   <div
-    class="loop-return pointer-events-none absolute inset-x-0 bottom-0 top-[1.0625rem] hidden rounded-3xl border border-hairline lg:block"
+    class="loop-return pointer-events-none absolute inset-x-0 bottom-0 top-[1.0625rem] hidden rounded-lg border border-hairline lg:block"
     aria-hidden="true"
   >
     <ArrowUpIcon size={14} weight="bold" className="absolute top-10 -left-[7px] text-muted-foreground" />
@@ -28,7 +28,7 @@ const { steps, close } = problemAct.loop;
        it, and below the pills, which are lifted and mask it opaquely: that is what makes the
        chain read as joining the steps rather than crossing them. -->
   <div
-    class="pointer-events-none absolute inset-x-0 top-[1.0625rem] bottom-0 hidden rounded-3xl border border-primary lg:block"
+    class="pointer-events-none absolute inset-x-0 top-[1.0625rem] bottom-0 hidden rounded-lg border border-primary lg:block"
     data-steps-rail="draw"
     aria-hidden="true"></div>
 

@@ -11,8 +11,8 @@ const max = Math.max(...severities.map((s) => s.n));
 ---
 
 <div class="relative px-2 pt-2 pb-6 sm:px-4">
-  <div class="absolute inset-x-6 top-0 bottom-2 -rotate-2 rounded-xl border border-hairline bg-card/50" aria-hidden="true"></div>
-  <div class="relative overflow-hidden rounded-xl border border-foreground/12 bg-[color-mix(in_oklab,var(--card)_85%,white_4%)] shadow-[0_30px_60px_-20px_var(--shade)]">
+  <div class="absolute inset-x-6 top-0 bottom-2 -rotate-2 rounded-md border border-hairline bg-card/50" aria-hidden="true"></div>
+  <div class="relative overflow-hidden rounded-md border border-foreground/12 bg-[color-mix(in_oklab,var(--card)_85%,white_4%)] shadow-[0_30px_60px_-20px_var(--shade)]">
     <div class="flex items-center justify-between gap-4 border-b border-hairline px-5 py-4">
       <div>
         <p class="eyebrow !text-[10px]">Penetration test report</p>
@@ -39,7 +39,7 @@ const max = Math.max(...severities.map((s) => s.n));
         </ul>
       </div>
 
-      <div class="rounded-lg border border-hairline bg-sink p-4">
+      <div class="rounded-sm border border-hairline bg-sink p-4">
         <div class="flex flex-wrap items-center gap-2">
           <span class="font-mono text-xs text-muted-foreground">HV-WEB-03</span>
           <span class="rounded border border-warning/40 bg-warning/10 px-1.5 py-0.5 text-[11px] font-medium text-warning">Medium · 6.5</span>

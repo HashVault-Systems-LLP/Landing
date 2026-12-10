@@ -1,7 +1,7 @@
 ---
 // The hero panel: one sample engagement drawn as an attack graph. A probe travels the path,
 // each endpoint is verified in turn (its severity appears), and the evidence console shows
-// the request that proved it. Ends on the proven chain, then replays. Without JS or with
+// the request that proved it. It holds on the proven chain. Without JS or with
 // reduced motion it shows the finished graph. Data: attackGraph in src/content/home.ts.
 import { attackGraph } from "../content/home";
 
@@ -61,7 +61,7 @@ const evidence = nodes.map((n) => ("request" in n ? { request: n.request, result
               <div
                 data-ag-node={i}
                 data-state={end ? "end" : sev ? "verified" : "start"}
-                class:list={["ag-node absolute flex flex-col justify-center rounded-lg border px-3", sev && `sev-${sev}`]}
+                class:list={["ag-node absolute flex flex-col justify-center rounded-sm border px-3", sev && `sev-${sev}`]}
                 style={`left:${n.x - BOX.w / 2}px;top:${n.y - BOX.h / 2}px;width:${BOX.w}px;height:${BOX.h}px`}
               >
                 <span class="text-[0.8rem] leading-tight font-medium">{n.title}</span>
@@ -238,7 +238,7 @@ const evidence = nodes.map((n) => ("request" in n ? { request: n.request, result
           clearInterval(typing);
           gsap.to(result, { opacity: 1, duration: 0.35 });
         }
-      }, 22);
+      }, 18);
     };
 
     const setState = (i: number, state: string) => nodes[i]?.setAttribute("data-state", state);
@@ -256,20 +256,20 @@ const evidence = nodes.map((n) => ("request" in n ? { request: n.request, result
     };
 
     root.setAttribute("data-ag-playing", "");
-    const tl = gsap.timeline({ repeat: -1, paused: true });
-    tl.call(reset).to({}, { duration: 0.6 });
+    const tl = gsap.timeline({ repeat: 0, paused: true });
+    tl.call(reset).to({}, { duration: 0.4 });
     edges.forEach((edge, s) => {
       const len = edge.getTotalLength();
       const probe = { t: 0 };
       const to = s + 1;
       const end = to === nodes.length - 1;
       tl.set(packet, { opacity: 1 })
-        .to(edge, { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" }, "<")
+        .to(edge, { strokeDashoffset: 0, duration: 0.7, ease: "power2.inOut" }, "<")
         .to(
           probe,
           {
             t: 1,
-            duration: 0.9,
+            duration: 0.7,
             ease: "power2.inOut",
             onUpdate: () => {
               const p = edge.getPointAtLength(probe.t * len);
@@ -281,14 +281,14 @@ const evidence = nodes.map((n) => ("request" in n ? { request: n.request, result
         )
         .set(packet, { opacity: 0 })
         .call(() => setState(to, "probe"))
-        .to({}, { duration: end ? 0.5 : 0.9 })
+        .to({}, { duration: end ? 0.4 : 0.6 })
         .call(() => {
           setState(to, end ? "end" : "verified");
           if (!end) count.textContent = String(++verified);
           else root.setAttribute("data-ag-done", "");
           show(to, end);
         })
-        .to({}, { duration: end ? 5 : 1.6 });
+        .to({}, { duration: end ? 7 : 1.1 });
     });
 
     // Run only while the panel is on screen.
