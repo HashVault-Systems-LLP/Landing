@@ -114,11 +114,13 @@ const sections = [
             ))
           }
         </ol>
-        <ul class="mt-8 grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm text-muted-foreground sm:max-w-md">
+        <!-- Columns size to their text, so "Never exploits, never downloads data" stays on
+             one line where there's room; one column on phones. -->
+        <ul class="mt-8 grid gap-y-2.5 text-sm text-muted-foreground sm:grid-cols-[auto_auto] sm:justify-start sm:gap-x-10">
           {
             hero.facts.map((f) => (
-              <li class="flex items-center gap-2">
-                <CheckIcon size={14} weight="bold" className="shrink-0 text-primary" />
+              <li class="flex items-start gap-2">
+                <CheckIcon size={14} weight="bold" className="mt-[0.2rem] shrink-0 text-primary" />
                 {f}
               </li>
             ))

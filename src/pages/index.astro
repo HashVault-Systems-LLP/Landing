@@ -218,12 +218,18 @@ const methodIcons = [ClipboardTextIcon, CrosshairIcon, ShieldCheckIcon, FileText
     <Section tone="brand" size="lg" grid class="reveal ai overflow-hidden">
       <div class="ai-orbit" aria-hidden="true"></div>
       <div class="grid gap-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-20">
-        <div>
+        <div class="min-w-0">
           <p class="flex items-center gap-4"><span class="index-mark">04</span><span class="eyebrow">Your newest attack surface</span></p>
           <h2 data-split class="t-h2 mt-5">{ai.title}</h2>
           <p class="t-lead mt-6">{ai.body}</p>
           <div class="mt-9 flex flex-wrap gap-3">
-            <a href="/services/ai-llm-mcp" class:list={[btnSecondary, btnSize.lg]} data-magnetic>
+            <!-- The label is wider than a phone screen: there it wraps to two lines instead
+                 of pushing the whole section off the right edge. -->
+            <a
+              href="/services/ai-llm-mcp"
+              class:list={[btnSecondary, btnSize.lg, "max-sm:h-auto! max-sm:py-3 max-sm:text-left max-sm:whitespace-normal!"]}
+              data-magnetic
+            >
               Test your LLMs, agents and MCP servers <ArrowRightIcon size={15} weight="bold" />
             </a>
             <a href={ai.cta.href} class:list={[textLink, "h-[3.25rem]"]}>{ai.cta.label} <ArrowRightIcon size={15} weight="bold" /></a>
