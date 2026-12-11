@@ -128,10 +128,12 @@ const sections = [
         </ul>
       </div>
       <div slot="aside" class="relative mx-auto w-full max-w-[640px] lg:max-w-none">
-        <!-- Phones get a still of the globe; the interactive WebGL one loads from tablet width up,
-             which keeps a 2s start-up task off mobile CPUs. The canvas carries the label. -->
-        <div class="relative">
-          <Globe client:media="(min-width: 768px)" servers={servers} />
+        <!-- Every screen shows a still of the globe first. The spinning WebGL globe loads once
+             the page is idle (client:idle), so its ~2s start-up never competes with the first
+             paint on a phone, and the still fades out when the globe has drawn its continents.
+             The canvas carries the label. -->
+        <div class="globe-stage relative">
+          <Globe client:idle servers={servers} />
           <img src="/globe/poster-dark.webp" alt="" width="560" height="560" decoding="async" class="globe-poster globe-poster-dark" />
           <img src="/globe/poster-light.webp" alt="" width="560" height="560" decoding="async" class="globe-poster globe-poster-light" />
         </div>
@@ -492,11 +494,11 @@ const sections = [
     width: 100%;
     height: 100%;
     pointer-events: none;
+    transition: opacity 500ms ease;
   }
-  @media (min-width: 768px) {
-    .globe-poster {
-      display: none;
-    }
+  /* Globe.tsx sets data-globe-ready on its first frame with the continents drawn. */
+  .globe-stage:has(:global([data-globe-ready])) .globe-poster {
+    opacity: 0;
   }
   :global([data-theme="light"]) .globe-poster-dark,
   :global(:root:not([data-theme="light"])) .globe-poster-light {

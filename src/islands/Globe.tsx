@@ -172,6 +172,10 @@ export default function Globe({ servers }: { servers: readonly Server[] }) {
     // Land: one point per sampled location, loaded after first paint.
     const dot = track(dotTexture());
     let cancelled = false;
+    // Set once the continents are in the scene: the first frame after that marks the wrapper
+    // data-globe-ready, and the page fades its still poster out (ctem.astro). If WebGL or this
+    // fetch fails, the attribute never appears and the poster simply stays.
+    let landReady = false;
     fetch("/globe/land.json")
       .then((r) => r.json() as Promise<[number, number][]>)
       .then((pts) => {
@@ -199,6 +203,7 @@ export default function Globe({ servers }: { servers: readonly Server[] }) {
           }),
         );
         spin.add(new Points(geo, mat));
+        landReady = true;
         if (reduced) frame(0);
       })
       .catch(() => {});
@@ -344,6 +349,7 @@ export default function Globe({ servers }: { servers: readonly Server[] }) {
         a.probe.position.copy(a.curve.getPoint(Math.min(k, 1)));
       }
       renderer.render(scene, camera);
+      if (landReady && !el.hasAttribute("data-globe-ready")) el.setAttribute("data-globe-ready", "");
 
       // Labels follow their pin heads and fade as the marker turns towards the limb. The most
       // front-facing labels are placed first; any label that would overlap one is hidden.
