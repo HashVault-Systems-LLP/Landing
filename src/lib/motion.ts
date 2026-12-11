@@ -35,7 +35,7 @@ const EASE = "expo.out";
 
 // Per-page resources, released by teardownMotion().
 let triggers: ScrollTrigger[] = [];
-let splits: SplitText[] = [];
+let splits: { revert(): void }[] = [];
 let observers: IntersectionObserver[] = [];
 
 // Created once for the session, not once per page.
@@ -103,11 +103,59 @@ function initPointerEffects() {
 
 // ── per-page effects ──────────────────────────────────────────────────────────────────
 
+// Split a heading into masked lines exactly where the browser already breaks it. GSAP's
+// SplitText measures with every word as an inline-block, which defeats text-wrap: balance,
+// so its lines could differ from the real ones and the heading re-wrapped the moment the
+// split was undone. Here each line is a slice of the original DOM (inline markup such as a
+// coloured span is kept), cut at the word whose top edge moves down.
+function splitLines(el: HTMLElement) {
+  const starts: { node: Text; offset: number }[] = [];
+  let lastTop: number | null = null;
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+    for (const m of node.data.matchAll(/\S+/g)) {
+      const r = document.createRange();
+      r.setStart(node, m.index);
+      r.setEnd(node, m.index + m[0].length);
+      const top = r.getBoundingClientRect().top;
+      if (lastTop !== null && top - lastTop > 2) starts.push({ node, offset: m.index });
+      lastTop = top;
+    }
+  }
+  const frags = [...starts, null].map((end, i) => {
+    const r = document.createRange();
+    const start = starts[i - 1];
+    if (start) r.setStart(start.node, start.offset);
+    else r.setStart(el, 0);
+    if (end) r.setEnd(end.node, end.offset);
+    else r.setEnd(el, el.childNodes.length);
+    return r.cloneContents();
+  });
+  const original = [...el.childNodes];
+  const lines = frags.map((frag) => {
+    const line = document.createElement("span");
+    line.className = "split-line";
+    // Each slice was one line already; nowrap stops a line that only just fits (a
+    // hyphenated word at the edge) from breaking again inside its own box.
+    line.style.cssText = "display:block;white-space:nowrap";
+    line.append(frag);
+    const mask = document.createElement("span");
+    mask.className = "split-line-mask";
+    // Clip only vertically: the line slides up from below, and a glyph that sits a hair
+    // past the edge keeps its pixels.
+    mask.style.cssText = "display:block;overflow-x:visible;overflow-y:clip";
+    mask.append(line);
+    return mask;
+  });
+  el.replaceChildren(...lines);
+  return { lines: lines.map((m) => m.firstElementChild as HTMLElement), revert: () => el.replaceChildren(...original) };
+}
+
 // Line-by-line heading reveal. The split is undone once the lines have landed, so the
 // heading reflows normally on resize and reads as one string to assistive tech.
 function splitIn(el: HTMLElement, delay = 0) {
   if (reduced) return el.setAttribute("data-split-done", "");
-  const split = SplitText.create(el, { type: "lines", mask: "lines", linesClass: "split-line" });
+  const split = splitLines(el);
   splits.push(split);
   gsap.from(split.lines, {
     yPercent: 105,
@@ -158,7 +206,12 @@ function countUp(el: HTMLElement) {
 }
 
 function revealSection(section: Element) {
-  for (const el of section.querySelectorAll<HTMLElement>("[data-split]:not([data-split-done])")) splitIn(el, 0.05);
+  // Lines are measured, so wait for the display font (normally already loaded).
+  const headings = section.querySelectorAll<HTMLElement>("[data-split]:not([data-split-done])");
+  if (headings.length)
+    document.fonts.ready.then(() => {
+      for (const el of headings) if (!el.hasAttribute("data-split-done")) splitIn(el, 0.05);
+    });
   for (const el of section.querySelectorAll("[data-stagger]:not([data-stagger-done])")) staggerIn(el, 0.15);
   for (const el of section.querySelectorAll<HTMLElement>("[data-count]")) countUp(el);
   section.setAttribute("data-shown", "");
@@ -315,7 +368,18 @@ function initPinSequence() {
 
 // ── lifecycle ─────────────────────────────────────────────────────────────────────────
 
-export function initMotion() {
+// Bring a #fragment target into view (honouring its scroll-margin). Native scroll, so Lenis
+// picks the new position up from the scroll event.
+function scrollToHash() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const target = id && document.getElementById(id);
+  if (target) target.scrollIntoView({ block: "start", behavior: "instant" });
+}
+
+// jumpToHash: the page was reached by a link to /other-page#section. The router's own jump
+// to the fragment is lost when ScrollTrigger.refresh() restores the top, so it is redone
+// here once the triggers are measured. Back/forward navigations leave it false.
+export function initMotion({ jumpToHash = false } = {}) {
   if (!globalsReady) {
     globalsReady = true;
     initSmoothScroll();
@@ -333,6 +397,7 @@ export function initMotion() {
     initParallax();
     initPinSequence();
     ScrollTrigger.refresh();
+    if (jumpToHash) scrollToHash();
   });
 }
 

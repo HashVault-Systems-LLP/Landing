@@ -8,10 +8,14 @@ interface Props {
 const { items } = Astro.props;
 ---
 
-<nav aria-label="On this page" class="sticky top-[4.6rem] z-20 px-3">
-  <div class="mx-auto max-w-7xl">
+<!-- The bar sits on the site's content column (.shell), so its edges line up with the hero
+     above and the sections below. pt-3 keeps it off the hero's bottom edge in the page flow;
+     the sticky offset is 0.75rem less to match, so once stuck the bar still sits at 4.6rem,
+     just under the header, and the sections' scroll-mt-32 still clears it. -->
+<nav aria-label="On this page" class="sticky top-[3.85rem] z-20 pt-3">
+  <div class="shell">
     <ul
-      class="flex gap-1 overflow-x-auto rounded-md border border-hairline bg-card/75 p-1 shadow-[0_12px_32px_-18px_var(--shade)] backdrop-blur-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      class="flex gap-1 overflow-x-auto rounded-md border border-hairline bg-card/75 p-1.5 shadow-[0_12px_32px_-18px_var(--shade)] backdrop-blur-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {
         items.map((i) => (

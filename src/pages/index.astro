@@ -84,7 +84,10 @@ const methodIcons = [ClipboardTextIcon, CrosshairIcon, ShieldCheckIcon, FileText
 
       <div class="shell grid items-center gap-14 pt-14 pb-16 lg:min-h-[44rem] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-16 lg:pt-20 lg:pb-20">
         <div class="min-w-0">
-          <p class="eyebrow">Penetration testing · AI security · Bengaluru</p>
+          <a href={productHref} class="eyebrow underline-offset-4 hover:underline">
+            {hero.badge}
+            <ArrowRightIcon size={12} weight="bold" />
+          </a>
           <h1 data-split class="t-display mt-7 max-w-[13ch]">
             Find the flaw. <span class="t-accent">Prove the risk.</span> Verify the fix.
           </h1>

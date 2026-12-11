@@ -173,7 +173,11 @@ const sections = [
     }
 
     <!-- Sample report -->
-    <section id="sample-report" class="reveal mx-auto max-w-7xl scroll-mt-32 px-3 pb-24 sm:px-6 sm:pb-32">
+    <!-- Without the use-cases block above, nothing else spaces it off the method band. -->
+    <section
+      id="sample-report"
+      class:list={["reveal mx-auto max-w-7xl scroll-mt-32 px-3 pb-24 sm:px-6 sm:pb-32", !cases.length && "pt-24 sm:pt-32"]}
+    >
       <div class="panel px-5 py-10 sm:px-10 sm:py-14 lg:px-14">
         <div class="grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
           <div>

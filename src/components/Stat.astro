@@ -12,11 +12,13 @@ interface Props {
 const { stat, wide = false, class: className } = Astro.props;
 ---
 
-<figure class:list={["flex flex-col", wide && "lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-12", className]}>
+<!-- The number is sized by the figure's own width (cqi), not the viewport's: the widest
+     value, "Over 21,000", is about 6em, so 15cqi keeps it inside its column at any size. -->
+<figure class:list={["@container flex min-w-0 flex-col", wide && "lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-12", className]}>
   <p
     data-count
     class:list={[
-      "font-display text-[clamp(2.2rem,3.1vw,3rem)] leading-none font-medium tracking-[-0.03em] whitespace-nowrap tabular-nums",
+      "font-display text-[clamp(1.75rem,15cqi,3rem)] leading-none font-medium tracking-[-0.03em] whitespace-nowrap tabular-nums",
       wide && "lg:text-6xl",
     ]}
   >

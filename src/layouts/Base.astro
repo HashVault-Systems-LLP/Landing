@@ -250,9 +250,16 @@ const jsonLd = {
         observers.push(motion);
       }
 
+      // A link to /other-page#section: motion.ts redoes the jump after its triggers are set.
+      let jumpToHash = false;
+      document.addEventListener("astro:before-preparation", (e) => {
+        jumpToHash = e.navigationType !== "traverse" && !!e.to.hash && e.to.pathname !== e.from.pathname;
+      });
+
       document.addEventListener("astro:page-load", () => {
         setupChrome();
-        initMotion();
+        initMotion({ jumpToHash });
+        jumpToHash = false;
       });
       document.addEventListener("astro:before-swap", () => {
         teardownChrome();

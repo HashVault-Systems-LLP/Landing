@@ -4,7 +4,9 @@
 // live in evidence.ts. Same rule as everywhere: only claims we can back up.
 
 export const hero = {
-  badge: "Penetration testing · AI security · Bengaluru",
+  // Leads with the product. It isn't built yet, so the label says so (same status as
+  // the CTEM page's own badge) and links there rather than implying it's available.
+  badge: "HashVault CTEM · Exposure management · Coming soon",
   title: "Find the way in before attackers do.",
   body: "HashVault tests your web apps, APIs, mobile apps, networks, cloud and AI systems the way a real attacker would. Every finding comes with proof, the business impact and a fix your team can verify.",
   primary: { label: "Request a quote", href: "#contact" },

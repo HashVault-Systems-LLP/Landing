@@ -303,9 +303,12 @@
   --r-lg: 10px;
   --r-pill: 999px;
 
-  /* Rhythm. */
-  --shell: 80rem;
-  --gutter: 1.5rem;
+  /* Rhythm. One content column for the whole site: .shell matches the older
+     "mx-auto max-w-7xl px-5 sm:px-6" sections exactly (80rem less the 1.5rem padding each
+     side = 77rem; 1.25rem gutters on phones, 1.5rem from 640px), so headers, heroes, bars
+     and sections share the same left and right edges. */
+  --shell: 77rem;
+  --gutter: 1.25rem;
   --section-y: clamp(4.5rem, 7vw, 7.5rem);
   --section-y-lg: clamp(6rem, 10vw, 10rem);
 
@@ -922,6 +925,8 @@ html[data-reveal-enabled] .reveal[data-shown] {
   font-size: 1.0625rem;
   line-height: 1.75;
   color: color-mix(in oklch, var(--foreground) 82%, var(--muted-foreground));
+  /* Long URLs and code identifiers break rather than run off a phone screen. */
+  overflow-wrap: break-word;
 }
 .prose-post > * + * {
   margin-top: 1.25em;
@@ -1087,6 +1092,11 @@ html[data-reveal-enabled] .reveal[data-shown] {
   padding-block: clamp(2.25rem, 3.5vw, 3.5rem);
 }
 
+@media (min-width: 640px) {
+  :root {
+    --gutter: 1.5rem;
+  }
+}
 .shell {
   width: min(100% - (var(--gutter) * 2), var(--shell));
   margin-inline: auto;
