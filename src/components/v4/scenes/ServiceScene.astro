@@ -1,0 +1,28 @@
+---
+// The picture for one penetration-test page: each test has its own scene, telling the finding
+// from its sample report (content/scenes.ts). No caption; the page prints the words.
+import WebScene from "./WebScene.astro";
+import ApiScene from "./ApiScene.astro";
+import MobileScene from "./MobileScene.astro";
+import ExternalScene from "./ExternalScene.astro";
+import InternalScene from "./InternalScene.astro";
+import CloudScene from "./CloudScene.astro";
+import AiScene from "./AiScene.astro";
+
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+const scenes: Record<string, typeof WebScene> = {
+  "web-application": WebScene,
+  api: ApiScene,
+  "mobile-application": MobileScene,
+  "external-network": ExternalScene,
+  "internal-network-ad": InternalScene,
+  cloud: CloudScene,
+  "ai-llm-mcp": AiScene,
+};
+const Scene = scenes[slug] ?? WebScene;
+---
+
+<Scene />

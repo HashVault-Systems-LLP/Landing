@@ -1,0 +1,101 @@
+---
+// One picture per stage on /platform: a flow graph (find), a field of warnings with one real
+// way in (prove) and a gauge (mobilise). The two numbers and their sources are in platform.ts.
+import PlatformFigure from "./PlatformFigure.astro";
+interface Props {
+  id: "find" | "prove" | "mobilise";
+}
+const { id } = Astro.props;
+const sources = [
+  { y: 50, text: "Your cloud" },
+  { y: 130, text: "Your code" },
+  { y: 210, text: "Domain names" },
+];
+const COLS = 18;
+const REAL = 105;
+const field = Array.from({ length: 213 }, (_, i) => ({ x: 16 + (i % COLS) * 13.6, y: 22 + Math.floor(i / COLS) * 18.5 }));
+---
+
+<div class="win reveal p-3 sm:p-6" data-build>
+  {id === "find" && (
+    <svg viewBox="0 22 400 214" class="ps block" role="img" aria-label="Your cloud, your code and your domain names feed one full list. Some of it you already know about. Some of it was forgotten.">
+      {sources.map((s, i) => (
+        <g style={`--at:${i * 0.2}s`}>
+          <path class="flow a-draw" pathLength="1" d={`M122 ${s.y}C158 ${s.y} 146 130 184 130`} />
+          <text x="115" y={s.y + 5} text-anchor="end">{s.text}</text>
+        </g>
+      ))}
+      <path class="flow a-draw" style="--at:1.1s" pathLength="1" d="M230 130C262 130 240 66 264 66" />
+      <path class="way a-draw" style="--at:1.7s" pathLength="1" d="M230 130C262 130 238 194 262 194" />
+      <g class="a-pop" style="--at:0.8s">
+        <path d="M178 90h46l16 16v64a5 5 0 0 1-5 5h-57a5 5 0 0 1-5-5V95a5 5 0 0 1 5-5Z" fill="#100d2b" />
+        <path d="M186 118h40M186 134h40M186 150h26" stroke="#9f94eb" stroke-width="6" stroke-linecap="round" />
+      </g>
+      <text x="206" y="222" text-anchor="middle" class="b">One full list</text>
+      <text x="274" y="71" class="b a-in" style="--at:1.5s">Known</text>
+      <g class="a-in" style="--at:2.2s">
+        <text x="274" y="190" class="b">Forgotten</text>
+        <text x="274" y="211">servers, AI tools</text>
+      </g>
+    </svg>
+  )}
+
+  {id === "prove" && (
+    <svg viewBox="0 0 400 260" class="ps block" role="img" aria-label="213 scanner warnings, drawn as dots. One of them is a real way in.">
+      {field.map((d, i) => i !== REAL && <circle cx={d.x} cy={d.y} r="4.2" fill="#c9c6f0" />)}
+      <path class="way a-draw" style="--at:0.6s" pathLength="1" d={`M${field[REAL].x} ${field[REAL].y}C${field[REAL].x + 40} ${field[REAL].y} 226 126 290 126`} />
+      <circle class="a-pop" cx={field[REAL].x} cy={field[REAL].y} r="9" fill="#ff6b6c" stroke="#fbfaff" stroke-width="3" />
+      <g class="a-in" style="--at:1.2s">
+        <text x="302" y="122" class="huge">1</text>
+        <text x="302" y="146" class="b">real way in</text>
+      </g>
+      <text x="12" y="252">213 scanner warnings</text>
+    </svg>
+  )}
+
+  {id === "mobilise" && (
+    <svg viewBox="0 42 400 210" class="ps block" role="img" aria-label="A gauge at 51%: the share of organisations that give new security problems an owner.">
+      <path d="M70 200a130 130 0 0 1 260 0" fill="none" stroke="#d3d3f6" stroke-width="30" />
+      <path class="a-gauge" d="M70 200a130 130 0 0 1 260 0" fill="none" stroke="#5948d2" stroke-width="30" pathLength="100" stroke-dasharray="51 100" />
+      <PlatformFigure kind="team" x={200} y={142} scale={1.05} />
+      <text x="200" y="198" text-anchor="middle" class="huge">51%</text>
+      <text x="200" y="236" text-anchor="middle">of organisations give new problems an owner</text>
+    </svg>
+  )}
+</div>
+
+<style is:global>
+  .ps text.huge {
+    fill: #100d2b;
+    font-family: var(--font-display);
+    font-size: 46px;
+    font-weight: 660;
+    letter-spacing: -0.04em;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-js] [data-build]:not([data-on]) .ps :is(.a-in, .a-pop, .a-draw) {
+      opacity: 0;
+    }
+    [data-on] .ps .a-gauge {
+      animation: ps-ring 1400ms var(--ease) both;
+    }
+  }
+</style>
+
+<script>
+  // Build each picture once, when it comes on screen.
+  const init = () => {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.toggleAttribute("data-on", true);
+          io.unobserve(e.target);
+        }),
+      { threshold: 0.4 },
+    );
+    document.querySelectorAll("[data-build]:not([data-on])").forEach((p) => io.observe(p));
+  };
+  init();
+  document.addEventListener("astro:page-load", init);
+</script>

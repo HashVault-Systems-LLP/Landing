@@ -1,0 +1,18 @@
+---
+// A full-bleed section on one of the four grounds, with the shell inside.
+interface Props {
+  ground?: "violet" | "night" | "paper" | "white";
+  id?: string;
+  class?: string;
+  /** Less vertical padding, for bands. */
+  tight?: boolean;
+  label?: string;
+}
+const { ground = "paper", id, class: className, tight = false, label } = Astro.props;
+---
+
+<section id={id} aria-label={label} class:list={[`g-${ground}`, id && "scroll-mt-20"]}>
+  <div class:list={["shell", tight ? "py-14 sm:py-16" : "pad", className]}>
+    <slot />
+  </div>
+</section>

@@ -1,0 +1,61 @@
+<!doctype html><body style="margin:0;background:#222"><script>
+const FS=`#version 300 es
+precision highp float; precision highp int; out vec4 o; uniform vec2 R,O; uniform float M,SEED,FR,LX; uniform vec3 WIND; uniform float BOIL;
+uint ih(uvec3 v){v=v*1664525u+1013904223u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;v^=v>>16u;v.x+=v.y*v.z;return v.x;}
+vec3 h3(ivec3 p){uvec3 v=uvec3(p+ivec3(9000))*1664525u+1013904223u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;v^=v>>16u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;return vec3(v&0xffffu)/65535.;}
+float vn(vec3 p){ivec3 i=ivec3(floor(p));vec3 f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);
+ #define H(a,b,c) h3(i+ivec3(a,b,c)).x
+ return mix(mix(mix(H(0,0,0),H(1,0,0),f.x),mix(H(0,1,0),H(1,1,0),f.x),f.y),mix(mix(H(0,0,1),H(1,0,1),f.x),mix(H(0,1,1),H(1,1,1),f.x),f.y),f.z);}
+float wo(vec3 p){ivec3 i=ivec3(floor(p));vec3 f=fract(p);float d=9.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){ivec3 g=ivec3(x,y,z);vec3 r=vec3(g)+h3(i+g)-f;d=min(d,dot(r,r));}return 1.-sqrt(d);}
+float fbm(vec3 p){return vn(p)*.5+vn(p*2.03+7.)*.25+vn(p*4.1+3.)*.125+vn(p*8.3)*.0625;}
+float T(vec2 q0){vec2 q=q0+WIND.xz;vec3 p=vec3(q*.17,SEED+BOIL*.10);float a=vn(p),b=vn(p*2.3+5.);float side=smoothstep(1.,9.,abs(q0.x));
+ return -.35+1.5*pow(a,1.6)+.55*b*b+side*.55*vn(vec3(q*.3,SEED+4.));}
+float field(vec3 p,int lod){float t=T(p.xz); float f=t-p.y; if(f<-1.15) return f+.2; if(f>1.6) return f;
+ vec3 q=p+vec3(WIND.x,SEED-BOIL*.45,WIND.z), q0=q; q.y-=BOIL*.55;
+ f+=(wo(q0*.62)-.42)*1.05; f+=(wo(q*1.45+3.)-.42)*.50;
+ if(lod>0) f+=(wo(q*3.3+1.)-.42)*.235; if(lod>1) f+=(wo(q*7.3+5.)-.42)*.125; if(lod>2){f+=(wo(q*15.7)-.42)*.075; f+=(wo(q*33.+2.)-.42)*.034; f-=(fbm(q*9.)-.40)*.13;}
+ return f;}
+float dens(vec3 p,int lod){float f=field(p,lod);return smoothstep(0.,.2,f)*(.6+.4*smoothstep(0.,1.2,f));}
+float hg(float c,float g){return (1.-g*g)/pow(1.+g*g-2.*g*c,1.5)*.0796;}
+vec3 sky(vec3 rd,vec3 l){float y=max(rd.y,0.);float s=max(dot(rd,l),0.);vec2 az=normalize(rd.xz+1e-5);float toward=pow(max(dot(az,normalize(l.xz)),0.),3.);
+ vec3 c;
+ if(M<.5){c=mix(vec3(.72,.57,.93),vec3(.52,.42,.90),smoothstep(0.,.10,y));c=mix(c,vec3(.30,.225,.74),smoothstep(.06,.27,y));c=mix(c,vec3(.135,.10,.42),smoothstep(.2,.60,y));
+  c=mix(c,vec3(1.,.55,.52),toward*exp(-y*10.5)*.82); c+=vec3(1.,.50,.40)*pow(s,26.)*.22+vec3(1.,.74,.60)*pow(s,260.)*.42;}
+ else{c=mix(vec3(.42,.34,.86),vec3(.24,.18,.62),smoothstep(0.,.12,y));c=mix(c,vec3(.13,.095,.36),smoothstep(.08,.34,y));c=mix(c,vec3(.063,.051,.169),smoothstep(.28,.62,y));
+  c+=vec3(1.,.42,.42)*toward*exp(-y*16.)*.42; c+=vec3(.9,.5,.6)*pow(s,20.)*.2;}
+ return c;}
+void main(){vec2 uv=((gl_FragCoord.xy+O)-.5*R)/R.y; 
+ vec3 ro=vec3(0.,2.55,-2.),rd=normalize(vec3(uv.x,uv.y-(HOR),1.18));
+ vec3 l=normalize(M<.5?vec3(LX,.115,.86):vec3(-LX,.17,.80));
+ vec3 bg=sky(rd,l); vec3 sunC=M<.5?vec3(1.,.69,.64)*2.0:vec3(.80,.62,1.)*1.5;
+ vec3 ambT=M<.5?vec3(.46,.39,.90)*.92:vec3(.26,.21,.64)*.95, ambB=M<.5?vec3(.17,.125,.47):vec3(.075,.058,.21);
+ float tr=1.; vec3 col=vec3(0.); float dist=0.,dw=0.;
+ float t=.6; float jit=float(ih(uvec3(gl_FragCoord.xy+O,FR+11.))&0xffffu)/65535.; t+=jit*.06;
+ float ph=mix(hg(dot(rd,l),.55),hg(dot(rd,l),-.15),.45)*4.2+.42;
+ for(int i=0;i<420;i++){vec3 p=ro+rd*t; if(t>70.||tr<.012||(rd.y>0.&&p.y>3.4))break; int lod=t<9.?3:t<22.?2:t<40.?1:0;
+  float f=field(p,lod); float st=max(.012+.0045*t,-f*.5);
+  if(f>0.){st=.012+.0048*t; float d=smoothstep(0.,mix(.15,.34,smoothstep(4.,16.,t)),f)*(.6+.4*smoothstep(0.,1.2,f))*7.5;
+   float od=0.,s=.05; for(int j=0;j<9;j++){od+=dens(p+l*s,j<3?min(lod,2):j<6?1:0)*s*.62; s*=1.52;} od*=7.5;
+   float a=clamp((p.y-T(p.xz)+.9)/1.6,0.,1.); 
+   vec3 L=sunC*ph*(exp(-od)*.62+exp(-od*.28)*.30+exp(-od*.08)*.12)*(1.-.45*exp(-d*st*6.));
+   L+=mix(ambB,ambT,a)*mix(.62,1.,exp(-f*1.4));
+   float k=1.-exp(-d*st); vec3 fogc=sky(normalize(vec3(rd.x,.012,rd.z)),l);
+   L=mix(L,fogc,1.-exp(-pow(t*.036,1.7)));
+   col+=tr*k*L; dist+=tr*k*t; dw+=tr*k; tr*=1.-k;}
+  t+=st*(.86+.28*jit);}
+ col+=tr*bg; col=col*1.02; col=mix(col,1.-exp(-col*1.45),.62); col=pow(clamp(col,0.,1.),vec3(.98));
+ o=vec4(col,1.);}`;
+window.film=async(W,H,{m=0,hor=.12,seed=2.,pass=1,lx=.6}={},from,to,fps,wind=[.2,0,.1],boil=.16)=>{
+ const T=400,c=document.createElement("canvas");c.width=c.height=T;const g=c.getContext("webgl2",{preserveDrawingBuffer:true,powerPreference:"high-performance"});
+ const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(x));return x};
+ const p=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,"#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"));g.attachShader(p,sh(g.FRAGMENT_SHADER,FS.replace("HOR",hor.toFixed(3))));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));g.useProgram(p);
+ g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const al=g.getAttribLocation(p,"a");g.enableVertexAttribArray(al);g.vertexAttribPointer(al,2,g.FLOAT,false,0,0);
+ const u=n=>g.getUniformLocation(p,n);g.uniform2f(u("R"),W,H);g.uniform1f(u("M"),m);g.uniform1f(u("SEED"),seed);g.uniform1f(u("LX"),lx);g.viewport(0,0,T,T);
+ const px=new Uint8Array(T*T*4),out=document.createElement("canvas");out.width=W;out.height=H;const x2=out.getContext("2d"),im=x2.createImageData(W,H),t0=performance.now();let up=Promise.resolve();
+ for(let n=from;n<to;n++){const s=n/fps;g.uniform3f(u("WIND"),wind[0]*s,0,wind[2]*s);g.uniform1f(u("BOIL"),boil*s);const acc=new Float32Array(W*H*3);
+  for(let f=0;f<pass;f++){g.uniform1f(u("FR"),f*7);for(let y=0;y<H;y+=T)for(let x=0;x<W;x+=T){g.uniform2f(u("O"),x+(f%2)*.5,y+((f>>1)%2)*.5);g.drawArrays(g.TRIANGLES,0,3);g.readPixels(0,0,T,T,g.RGBA,g.UNSIGNED_BYTE,px);
+   for(let j=0;j<T&&y+j<H;j++){let a=((H-1-y-j)*W+x)*3,b=j*T*4;const e=Math.min(T,W-x);for(let i=0;i<e;i++,a+=3,b+=4){acc[a]+=px[b];acc[a+1]+=px[b+1];acc[a+2]+=px[b+2];}}}}
+  for(let i=0,k=0,q=0;i<W*H;i++,k+=3,q+=4){im.data[q]=acc[k]/pass;im.data[q+1]=acc[k+1]/pass;im.data[q+2]=acc[k+2]/pass;im.data[q+3]=255;}x2.putImageData(im,0,0);
+  const bl=await new Promise(r=>out.toBlob(r,"image/png"));await up;up=fetch("/frame",{method:"POST",body:bl});window.prog=n;}
+ await up;g.getExtension("WEBGL_lose_context")?.loseContext();return Math.round((performance.now()-t0)/(to-from))+"ms a frame";};
+</script></body>

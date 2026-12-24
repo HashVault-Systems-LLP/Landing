@@ -1,0 +1,27 @@
+---
+// A section above our own sea of clouds (rendered with scripts/clouds): dawn for the
+// home page, dusk everywhere else. The still picture loads first; Base.astro plays the moving
+// one over it while it is on screen, unless the visitor asked for less motion or less data.
+interface Props {
+  class?: string;
+  id?: string;
+  night?: boolean;
+  /** The hero loads its picture at once; lower sections wait. */
+  eager?: boolean;
+  /** Melt into the section below in this colour. */
+  into?: string;
+}
+const { class: cls, id, night = false, eager = false, into } = Astro.props;
+const src = night ? "/clouds/dusk" : "/clouds/dawn";
+---
+
+<section class:list={["sky", night && "sky-night", cls]} id={id}>
+  <picture aria-hidden="true">
+    <source type="image/avif" media="(max-width: 47.99rem)" srcset={`${src}-sm.avif`} width="900" height="1600" />
+    <source type="image/avif" srcset={`${src}-md.avif 1400w, ${src}.avif 2400w`} sizes="100vw" />
+    <img src={`${src}-md.webp`} width="1400" height="788" alt="" loading={eager ? "eager" : "lazy"} decoding="async" fetchpriority={eager ? "high" : undefined} />
+  </picture>
+  <video data-sky={src} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+  {into && <div class="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-28" style={`background:linear-gradient(transparent, ${into})`} />}
+  <div class="relative z-[2]"><slot /></div>
+</section>

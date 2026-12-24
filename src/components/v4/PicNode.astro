@@ -1,0 +1,33 @@
+---
+// One box in a flow graph, drawn inside an <svg>: an icon and a short plain label.
+import { glyphs, type Glyph } from "../../lib/glyphs";
+interface Props {
+  x: number;
+  y: number;
+  w: number;
+  h?: number;
+  label: string;
+  icon?: Glyph;
+  tone?: "plain" | "risk" | "solid" | "soft";
+  size?: number;
+}
+const { x, y, w, h = 44, label, icon, tone = "plain", size = 14.5 } = Astro.props;
+const look = {
+  plain: { fill: "#fff", stroke: "#cfccf0", text: "#100d2b", icon: "#5948d2" },
+  soft: { fill: "#ecebfb", stroke: "#cfccf0", text: "#4a4560", icon: "#4a4560" },
+  risk: { fill: "#ff6b6c", stroke: "#ff6b6c", text: "#100d2b", icon: "#100d2b" },
+  solid: { fill: "#5948d2", stroke: "#5948d2", text: "#fff", icon: "#fff" },
+}[tone];
+const s = size + 3;
+const tx = icon ? x + 13 + s + 8 : x + 14;
+---
+
+<rect x={x} y={y} width={w} height={h} rx="11" fill={look.fill} stroke={look.stroke} stroke-width="1.5"></rect>
+{
+  icon && (
+    <g transform={`translate(${x + 12} ${y + (h - s) / 2}) scale(${s / 24})`}>
+      <path d={glyphs[icon]} fill="none" stroke={look.icon} stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+  )
+}
+<text x={tx} y={y + h / 2 + size * 0.35} class="pt" style={`font-size:${size}px;fill:${look.text}`}>{label}</text>

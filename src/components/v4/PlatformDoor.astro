@@ -1,0 +1,51 @@
+---
+// A door for the /platform pictures, 64 x 104. Use inside an <svg>. Open: a coral doorway with
+// the leaf swung out. Locked: a solid leaf with a padlock. Drawn in its end state; motion
+// classes (opens, closes) are played by whatever holds the picture.
+interface Props {
+  x: number;
+  y: number;
+  scale?: number;
+  open?: boolean;
+  class?: string;
+}
+const { x, y, scale = 1, open = false, class: className } = Astro.props;
+---
+
+<g transform={`translate(${x} ${y}) scale(${scale})`}>
+  <g class:list={["pd", open && "is-open", className]}>
+    <path d="M0 104V7a7 7 0 0 1 7-7h50a7 7 0 0 1 7 7v97Z" fill="#100d2b"></path>
+    <path d="M7 104V9a2 2 0 0 1 2-2h46a2 2 0 0 1 2 2v95Z" fill="#ff6b6c"></path>
+    <g class="pd-leaf">
+      <path d="M7 104V9a2 2 0 0 1 2-2h46a2 2 0 0 1 2 2v95Z" fill="#5948d2"></path>
+      <rect x="15" y="16" width="34" height="22" rx="2" fill="#9f94eb"></rect>
+      <circle class="pd-knob" cx="14" cy="60" r="3" fill="#fff"></circle>
+    </g>
+    <g class="pd-lock">
+      <path d="M24 62v-8a8 8 0 0 1 16 0v8" fill="none" stroke="#fff" stroke-width="5"></path>
+      <rect x="18" y="60" width="28" height="23" rx="4" fill="#fff"></rect>
+      <path d="M32 68v6" stroke="#100d2b" stroke-width="5" stroke-linecap="round"></path>
+    </g>
+  </g>
+</g>
+
+<style is:global>
+  .pd-leaf {
+    transform-origin: 57px 55px;
+    --open: skewY(-9deg) scaleX(-0.44);
+  }
+  .pd-lock {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .pd:not(.is-open) .pd-knob {
+    opacity: 0;
+  }
+  .pd.is-open .pd-leaf {
+    transform: var(--open);
+  }
+  .pd.is-open .pd-lock {
+    opacity: 0;
+    scale: 0;
+  }
+</style>

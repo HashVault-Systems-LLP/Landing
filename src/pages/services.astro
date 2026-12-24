@@ -1,240 +1,283 @@
 ---
-import { ArrowRightIcon, CheckIcon, FilePdfIcon } from "@phosphor-icons/react/dist/ssr";
+// /services: penetration testing, available today, led by AI agents. The promise beside agents at
+// work → the seven tests, as the seven ways in → who does what, and how a test runs → the sample
+// reports → one test or all year, questions, and the problems a test solves → quote.
 import Base from "../layouts/Base.astro";
-import Faq from "../components/Faq.astro";
-import LinkCard from "../components/LinkCard.astro";
-import ScopeForm from "../components/ScopeForm.astro";
-import SectionHead from "../components/SectionHead.astro";
-import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
-import AiFunnel from "../components/services/AiFunnel.astro";
-import ReportMock from "../components/services/ReportMock.astro";
-import ReportTile from "../components/services/ReportTile.astro";
-import AttackField from "../components/hero/AttackField.astro";
-import { industryIcon, serviceIcon, useCaseIcon } from "../components/services/icons";
-import { industries } from "../content/industries";
-import { fromPrice, included, pricingNote } from "../content/pricing";
-import { aiTesting, deliverables, faq, hero, method, principles, services } from "../content/services";
-import { productHref, productName } from "../content/site";
-import { useCases } from "../content/use-cases";
-import { btnSecondary, btnSignal, btnSize } from "../lib/ui";
+import SiteFooter from "../components/SiteFooter.astro";
+import CheckList from "../components/v4/CheckList.astro";
+import CtaPanel from "../components/v4/CtaPanel.astro";
+import Faq from "../components/v4/Faq.astro";
+import Attacker from "../components/v4/Attacker.astro";
+import Ground from "../components/v4/Ground.astro";
+import PicNode from "../components/v4/PicNode.astro";
+import ServiceIcon from "../components/v4/ServiceIcon.astro";
+import Timeline from "../components/v4/Timeline.astro";
+import AgentsScene from "../components/v4/scenes/AgentsScene.astro";
+import { versus } from "../content/managed";
+import { faq, hero, how, method, sampleReport, services } from "../content/services";
+import { solutions } from "../content/solutions";
+import { btnPrimary, btnQuiet, textLink } from "../lib/ui";
+
+const quote = "/contact?need=pentest";
+const n = services.length;
+const problems = solutions.filter((s) => s.help.some((h) => h.offer === "pentest"));
+const insideIcons = ["people", "search", "wrench", "lock"] as const;
 ---
 
 <Base
-  title="Security testing services | HashVault"
-  description="AI-powered penetration testing for web apps, APIs, networks, cloud (CSPM), mobile apps, and AI, LLM and MCP systems. Every finding verified by a practitioner, with reports your engineers can act on."
+  title="AI-powered penetration testing | HashVault"
+  description="AI-powered penetration testing for web apps, APIs, networks, cloud, mobile apps and AI, LLM and MCP systems. AI agents try thousands of ways in, analysts prove the real ones, and a free retest shows they are closed."
 >
   <SiteHeader />
-  <AttackField path={false} />
 
-  <main>
-    <!-- Hero. It starts under the sticky header so its glow runs behind the bar. -->
-    <section class="relative isolate -mt-[4.25rem] pt-[4.25rem]">
-      <div class="aurora inset-0" aria-hidden="true"></div>
-      <div class="mx-auto max-w-4xl px-5 pt-16 text-center sm:px-6 sm:pt-24">
-        <p class="eyebrow">{hero.badge}</p>
-        <h1 data-split class="mt-5 t-display">{hero.title}</h1>
-        <p class="mx-auto mt-6 max-w-2xl text-lg text-pretty text-muted-foreground">{hero.body}</p>
-        <div class="mt-9 flex flex-wrap justify-center gap-3">
-          <a href="#scope" class:list={[btnSignal, btnSize.lg]} data-magnetic>
-            {hero.primaryCta}
-            <ArrowRightIcon size={16} weight="bold" className="transition-transform group-hover:translate-x-0.5" />
-          </a>
-          <a href="#services" class:list={[btnSecondary, "h-12 px-6 text-base"]}>{hero.secondaryCta}</a>
+  <main id="main" class="max-md:[--space:3.5rem]">
+    <!-- The promise -->
+    <section class="g-violet">
+      <div class="shell grid items-center gap-12 py-14 lg:grid-cols-2 lg:gap-20 lg:py-20">
+        <div class="min-w-0">
+          <h1 class="d-lg rise">{hero.title}</h1>
+          <p class="lead rise mt-6 !text-white" style="--i:1">{hero.lead}</p>
+          <p class="body rise mt-4" style="--i:1">{hero.note}</p>
+          <div class="rise mt-8 flex flex-wrap gap-3" style="--i:2">
+            <a href={quote} class={btnPrimary}>Request a quote</a>
+            <a href="#reports" class:list={[btnQuiet, "after:!content-none"]}>See a report</a>
+          </div>
+          <p class="small rise mt-7 text-muted" style="--i:3">
+            Want everything looked after, all year? That is <a href="/managed-security" class="underline underline-offset-4 hover:text-fg">managed security</a>.
+          </p>
         </div>
+        <div class="rise min-w-0" style="--i:2"><AgentsScene /></div>
       </div>
+    </section>
 
-      <!-- The services as an index rail. -->
-      <nav class="mx-auto mt-16 max-w-6xl px-5 pb-20 sm:px-6 sm:pb-24" aria-label="Services">
-        <ol class="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-hairline bg-hairline sm:grid-cols-4 lg:grid-cols-7">
+    <!-- The seven tests, as the seven ways in -->
+    <Ground ground="white" id="services">
+      <h2 class="d-lg reveal max-w-[15.2em]">Seven ways in. We try each one first.</h2>
+      <p class="lead reveal mt-4">Pick what you run to see what we check.</p>
+      <div class="ways play mt-12" data-play="600">
+        <div class="max-lg:flex max-lg:items-end max-lg:gap-3 lg:self-center">
+          <svg viewBox="-44 -90 88 92" class="w-20 max-lg:-ml-3 lg:w-40" aria-hidden="true"><Attacker x={0} y={0} /></svg>
+          <p class="h4 lg:mt-3 lg:text-center">An attacker</p>
+        </div>
+        <svg class="wires" viewBox="0 0 100 700" preserveAspectRatio="none" aria-hidden="true">
           {
-            services.map((s) => {
-              const Icon = serviceIcon(s.slug);
-              return (
-                <li class="bg-background">
-                  <a href={`/services/${s.slug}`} class="group flex h-full flex-col gap-6 p-5 transition-colors hover:bg-foreground/[0.03]">
-                    <Icon size={22} weight="duotone" className="text-primary" />
-                    <span class="flex items-end justify-between gap-2 text-sm leading-snug font-medium">
-                      {s.short}
-                      <ArrowRightIcon size={14} className="shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-                    </span>
-                  </a>
-                </li>
-              );
+            services.map((_, i) => {
+              const y = (700 / n) * (i + 0.5);
+              return <path d={`M0 350C55 350 45 ${y} 100 ${y}`} class="wire" fill="none" stroke="#ff6b6c" stroke-width="3.5" stroke-linecap="round" vector-effect="non-scaling-stroke" style={`--d:${0.3 + i * 0.18}s`} />;
             })
           }
-          <li class="bg-background lg:hidden">
-            <a href="#reports" class="group flex h-full flex-col gap-6 p-5 transition-colors hover:bg-foreground/[0.03]">
-              <FilePdfIcon size={22} weight="duotone" className="text-primary" />
-              <span class="text-sm font-medium text-primary">Sample reports</span>
-            </a>
-          </li>
-        </ol>
-      </nav>
-    </section>
-
-    <!-- AI-powered testing -->
-    <section id="ai-powered" class="reveal scroll-mt-20 tone-ink section-grid relative isolate border-y border-hairline">
-      <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 py-24 sm:px-6 sm:py-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-16">
-        <div>
-          <SectionHead kicker={aiTesting.kicker} title={aiTesting.title} body={aiTesting.body} />
-          <dl class="-mt-4 grid gap-6 sm:grid-cols-2">
-            {
-              aiTesting.points.map((p) => (
-                <div class="border-t border-hairline pt-4">
-                  <dt class="font-medium">{p.title}</dt>
-                  <dd class="mt-1.5 text-sm text-pretty text-muted-foreground">{p.body}</dd>
-                </div>
-              ))
-            }
-          </dl>
-        </div>
-        <AiFunnel />
+        </svg>
+        <ul class="rows">
+          {
+            services.map((s, i) => (
+              <li>
+                <a href={`/services/${s.slug}`} class="row group">
+                  <span class="dot pop" style={`--d:${1.3 + i * 0.18}s`} />
+                  <span class="max-lg:hidden"><ServiceIcon slug={s.slug} /></span>
+                  <span class="min-w-0">
+                    <span class="name block transition-colors duration-200 group-hover:text-[var(--accent)]">{s.label}</span>
+                    <span class="mt-1 block leading-normal text-pretty text-muted">{s.line}</span>
+                  </span>
+                  <span class="small shrink-0 font-semibold whitespace-nowrap">
+                    What we check <span class="inline-block transition-[translate] duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
       </div>
-    </section>
+      <p class="body mt-10">Not sure what you need? Tell us what you are building and we will <a href={quote} class={textLink}>suggest a scope</a>.</p>
+    </Ground>
 
-    <!-- Services -->
-    <section id="services" class="reveal mx-auto max-w-7xl scroll-mt-32 px-5 py-24 sm:px-6 sm:py-32">
-      <SectionHead kicker="What we test" title="Seven services, one method" body="Each engagement is scoped to your system and tested against the public methodology for that surface. Every service has its own page, with a sample report." />
-      <div data-stagger class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <!-- Who does what, and how a test runs -->
+    <Ground ground="paper" id="how">
+      <h2 class="d-lg reveal">{how.title}</h2>
+      <p class="lead reveal mt-5">{how.lead}</p>
+      <div class="mt-12 grid gap-x-20 gap-y-10 lg:grid-cols-2">
         {
-          services.map((s) => (
-            <LinkCard href={`/services/${s.slug}`} title={s.name} body={s.summary} icon={serviceIcon(s.slug)} note={fromPrice(s.slug)} />
-          ))
-        }
-        <a href="#scope" class="panel flex flex-col justify-center border-dashed p-6 transition-colors hover:border-primary/35">
-          <span class="font-display text-xl font-semibold tracking-tight">Not sure what you need?</span>
-          <span class="mt-2 text-sm text-pretty text-muted-foreground">Tell us what you're building and what's driving the test. We'll suggest a scope.</span>
-          <span class="mt-5 text-sm font-medium text-primary">Request a quote →</span>
-        </a>
-      </div>
-    </section>
-
-    <!-- How pricing works: a short note, not a price list -->
-    <section id="pricing" class="reveal mx-auto max-w-7xl scroll-mt-20 px-5 pb-24 sm:px-6 sm:pb-32">
-      <div class="panel grid gap-10 p-6 sm:p-10 lg:grid-cols-2 lg:gap-16">
-        <div>
-          <p class="eyebrow">{pricingNote.kicker}</p>
-          <h2 class="mt-4 font-display text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">{pricingNote.title}</h2>
-          <p class="mt-5 text-pretty text-muted-foreground">{pricingNote.body}</p>
-          <p class="mt-4 text-sm text-pretty text-muted-foreground">{pricingNote.payment}</p>
-        </div>
-        <div>
-          <p class="eyebrow !text-muted-foreground">Always included</p>
-          <ul class="mt-4 space-y-3">
-            {
-              included.map((item) => (
-                <li class="flex gap-3 text-sm text-pretty">
-                  <CheckIcon size={16} weight="bold" className="mt-0.5 shrink-0 text-primary" />
-                  {item}
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- Industries -->
-    <section id="industries" class="reveal mx-auto max-w-7xl scroll-mt-32 px-5 pb-24 sm:px-6 sm:pb-32">
-      <SectionHead kicker="Industries" title="Testing shaped to your industry" body="The threats, systems and regulations differ by sector. So does what we test first." />
-      <div data-stagger class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {industries.map((ind) => <LinkCard href={`/industries/${ind.slug}`} title={ind.name} body={ind.summary} icon={industryIcon(ind.slug)} />)}
-      </div>
-    </section>
-
-    <!-- Use cases -->
-    <section id="use-cases" class="reveal mx-auto max-w-7xl scroll-mt-32 px-5 pb-24 sm:px-6 sm:pb-32">
-      <SectionHead kicker="Use cases" title="Start from your situation" body="An audit, a launch, an enterprise deal, an AI feature: each needs a different scope. Here's what we'd test for each." />
-      <div data-stagger class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {useCases.map((u) => <LinkCard href={`/use-cases/${u.slug}`} title={u.name} body={u.summary} icon={useCaseIcon(u.slug)} />)}
-      </div>
-    </section>
-
-    <!-- Sample reports -->
-    <section id="reports" class="reveal scroll-mt-20 tone-mist border-y border-hairline">
-      <div class="mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
-        <SectionHead kicker="Sample reports" title="Read what we deliver" body="A full report for every service, from fictitious engagements: executive summary, attack narrative, and every finding with evidence, CVSS score and fix." />
-        <div data-stagger class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {services.map((s) => <ReportTile service={s} />)}
-        </div>
-      </div>
-    </section>
-
-    <!-- Method -->
-    <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
-      <SectionHead kicker="How an engagement runs" title="Five steps, from scope to closure" />
-      <ol class="grid gap-px overflow-hidden rounded-md border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-5">
-        {
-          method.map((m, i) => (
-            <li class="group relative bg-background p-6 transition-colors duration-300 hover:bg-[color-mix(in_oklch,var(--primary)_5%,var(--background))]">
-              <span
-                class="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
-                aria-hidden="true"
-              />
-              <span class="block font-display text-5xl font-semibold text-foreground/[0.09] transition-[color,text-shadow,translate] duration-300 group-hover:text-primary group-hover:[text-shadow:0_0_28px_color-mix(in_oklch,var(--primary)_65%,transparent)] motion-safe:group-hover:-translate-y-1">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <h3 class="mt-4 font-display text-xl font-semibold tracking-tight">{m.title}</h3>
-              <p class="mt-2 text-sm text-pretty text-muted-foreground">{m.body}</p>
-            </li>
-          ))
-        }
-      </ol>
-    </section>
-
-    <!-- Deliverables -->
-    <section class="reveal tone-mist border-y border-hairline">
-      <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 py-24 sm:px-6 sm:py-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
-        <div>
-          <SectionHead kicker="What you get" title="A report your engineers will actually use" />
-          <dl class="-mt-4 grid gap-6 sm:grid-cols-2">
-            {
-              deliverables.map((d) => (
-                <div class="border-t border-hairline pt-4">
-                  <dt class="font-medium">{d.title}</dt>
-                  <dd class="mt-1.5 text-sm text-pretty text-muted-foreground">{d.body}</dd>
-                </div>
-              ))
-            }
-          </dl>
-        </div>
-        <ReportMock />
-      </div>
-    </section>
-
-    <!-- Principles -->
-    <section class="reveal mx-auto max-w-7xl px-5 py-24 sm:px-6 sm:py-32">
-      <SectionHead kicker="How we work" title="AI in the loop, people in charge" />
-      <div data-stagger class="grid gap-3 md:grid-cols-3">
-        {
-          principles.map((p) => (
-            <div class="panel spotlight p-6">
-              <h3 class="font-display text-xl font-semibold tracking-tight">{p.title}</h3>
-              <p class="mt-2 text-pretty text-muted-foreground">{p.body}</p>
+          [how.ai, how.people].map((side) => (
+            <div>
+              <h3 class="d-md mb-6">{side.title}</h3>
+              <CheckList items={side.points} class="text-[1.125rem]" />
             </div>
           ))
         }
       </div>
+      <p class="body reveal mt-10">{how.note}</p>
+      <div class="mt-14 scroll-mt-28 lg:mt-20" id="method">
+        <h3 class="d-md mb-8 lg:mb-10">How a test runs</h3>
+        <Timeline items={method} />
+      </div>
+    </Ground>
 
-      <a
-        href={productHref}
-        class="panel group mt-6 flex flex-col gap-4 p-6 transition-colors hover:border-foreground/15 sm:flex-row sm:items-center sm:justify-between sm:p-8"
-      >
-        <span>
-          <span class="font-mono text-xs text-primary">{productName} · in development</span>
-          <span class="mt-2 block font-display text-2xl font-semibold tracking-tight">Want your external surface watched between tests?</span>
-          <span class="mt-1 block text-muted-foreground">We're building continuous threat exposure management that proves what's exploitable and routes each fix to its owner, with pilots from mid-2027.</span>
-        </span>
-        <ArrowRightIcon size={22} className="shrink-0 text-primary transition-transform group-hover:translate-x-1" />
-      </a>
-    </section>
+    <!-- The sample reports -->
+    <Ground ground="night" id="reports">
+      <div class="grid items-center gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-20">
+        <div class="min-w-0">
+          <h2 class="d-lg reveal">{sampleReport.title}</h2>
+          <p class="lead reveal mt-4">{sampleReport.body}</p>
+          <div class="win play mt-9 p-2" data-play="8" style="--pace:.5">
+            <svg viewBox="0 0 440 290" class="block h-auto w-full" role="img" aria-label={`What is inside a report: ${sampleReport.inside.join(", ")}.`}>
+              <path d="M38 34h108l34 34v204H38Z" fill="#d3d3f6" stroke="#100d2b" stroke-width="2.5" stroke-linejoin="round"></path>
+              <path d="M24 20h108l34 34v204H24Z" fill="#fff" stroke="#100d2b" stroke-width="2.5" stroke-linejoin="round"></path>
+              <path d="M132 20v34h34" fill="#d3d3f6" stroke="#100d2b" stroke-width="2.5" stroke-linejoin="round"></path>
+              <text x="40" y="52" class="pt" style="font-size:16px;font-weight:700">Test report</text>
+              <path d="M42 76h84M42 90h58" stroke="#d3d3f6" stroke-width="7" stroke-linecap="round"></path>
+              <path d="M42 124h96" stroke="#ff6b6c" stroke-width="9" stroke-linecap="round"></path>
+              <path d="M42 139h64" stroke="#d3d3f6" stroke-width="7" stroke-linecap="round"></path>
+              <path d="M42 176h84M42 190h70" stroke="#9f94eb" stroke-width="7" stroke-linecap="round"></path>
+              <circle cx="50" cy="231" r="11" fill="#5948d2"></circle>
+              <path d="m45 231.5 3.7 3.7 6.8-7.2" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M72 231h52" stroke="#d3d3f6" stroke-width="7" stroke-linecap="round"></path>
+              {
+                sampleReport.inside.map((t, i) => {
+                  const from = [83, 131, 183, 231][i];
+                  const to = 44 + i * 67;
+                  return (
+                    <>
+                      <path d={`M150 ${from}C190 ${from} 178 ${to} 214 ${to}`} pathLength="1" class="ln" stroke={i === 1 ? "#ff6b6c" : "#5948d2"} stroke-width="3.5" style={`--d:${0.5 + i * 0.9}s`} />
+                      <g class="pop" style={`--d:${1.2 + i * 0.9}s`}><PicNode x={216} y={to - 23} w={216} h={46} label={t} icon={insideIcons[i]} size={14} tone={i === 3 ? "solid" : "plain"} /></g>
+                    </>
+                  );
+                })
+              }
+            </svg>
+          </div>
+          <p class="fine mt-4">{sampleReport.note}</p>
+        </div>
+        <ul class="border-b border-line">
+          {
+            services.map((s) => (
+              <li class="border-t border-line">
+                <a href={`/services/${s.slug}#sample-report`} class="group flex items-center justify-between gap-5 py-3.5">
+                  <span class="h3 !text-[1.0625rem] decoration-2 sm:!text-[1.1875rem] underline-offset-[6px] group-hover:underline">{s.label}</span>
+                  <span class="small shrink-0 whitespace-nowrap text-muted">
+                    PDF, {s.report.pages} pages <span class="inline-block text-fg transition-[translate] duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </Ground>
 
-    <Faq title="Before you book a test" items={faq} group="services-faq" />
+    <!-- One test or all year, questions, and the problems a test solves -->
+    <Ground ground="white">
+      <div class="two scroll-mt-28" id="which">
+        <h2 class="d-lg reveal">{versus.title}</h2>
+        <div class="grid gap-5">
+          <p class="lead">{versus.lead}</p>
+          <p class="body">Pick a penetration test when a customer, an audit or a launch needs one thing tested. Pick managed security when nobody on your side has the time to run security.</p>
+          <p><a href="/managed-security#versus" class={textLink}>See the two side by side</a></p>
+        </div>
+      </div>
+      <div class="two mt-16 scroll-mt-28 lg:mt-28" id="faq">
+        <div>
+          <h2 class="d-lg reveal">Before you book a test</h2>
+          <div class="mt-10 max-lg:hidden" id="solves">
+            <h3 class="h3">Problems a test solves</h3>
+            <ul class="mt-4 grid gap-3">
+              {problems.map((s) => <li><a href={`/solutions/${s.slug}`} class={textLink}>{s.name}</a></li>)}
+            </ul>
+          </div>
+        </div>
+        <Faq items={faq} />
+      </div>
+    </Ground>
 
-    <ScopeForm />
+    <!-- Quote -->
+    <CtaPanel title="Tell us what you would like tested" body="Share the targets, the environment and any deadline. We will come back with a fixed quote and a timeline." href={quote} label="Request a quote" />
   </main>
 
   <SiteFooter />
 </Base>
 
+<style>
+  .two {
+    display: grid;
+    gap: 1.5rem 5rem;
+  }
+  /* The seven ways in: one figure, seven lines, seven rows. On phones the lines become a rail. */
+  /* The drawing is stretched to fit, so these lines are measured in screen pixels. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-js]) .wire {
+      stroke-dasharray: 900;
+      stroke-dashoffset: 900;
+    }
+    :global(html[data-js]) .ways[data-on] .wire {
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1.6s cubic-bezier(0.3, 0, 0.3, 1) var(--d);
+    }
+  }
+  .rows {
+    display: grid;
+    grid-auto-rows: 1fr;
+  }
+  .rows li + li {
+    border-top: 1px solid var(--line);
+  }
+  .row {
+    position: relative;
+    display: grid;
+    align-items: center;
+    height: 100%;
+    padding-block: 0.95rem;
+  }
+  .name {
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 2.1vw, 1.875rem);
+    font-weight: 620;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+  .dot {
+    position: absolute;
+    top: calc(50% - 7px);
+    left: -7px;
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background: var(--violet);
+  }
+  @media (min-width: 64rem) {
+    .ways {
+      display: grid;
+      grid-template-columns: 9rem clamp(6rem, 13vw, 12rem) minmax(0, 1fr);
+    }
+    .wires {
+      width: 100%;
+      height: 0;
+      min-height: 100%;
+    }
+    .row {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 1.5rem;
+      padding-block: 1.35rem;
+      padding-left: 2rem;
+    }
+    .two {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    }
+  }
+  @media (max-width: 63.99rem) {
+    .wires {
+      display: none;
+    }
+    .rows {
+      grid-auto-rows: auto;
+      margin-left: 1.3rem;
+      border-left: 3px solid var(--risk);
+    }
+    .row {
+      gap: 0.25rem;
+      padding-left: 1.2rem;
+    }
+    .dot {
+      left: -8.5px;
+      top: 1.35rem;
+    }
+  }
+</style>

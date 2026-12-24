@@ -1,0 +1,344 @@
+---
+// /platform: the platform in depth (pitch v4). The old sub-pages (tour, discover, validate, mobilise,
+// safety, integrations, roadmap) redirect to anchors here.
+import Base from "../../layouts/Base.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import CtaPanel from "../../components/v4/CtaPanel.astro";
+import Ground from "../../components/v4/Ground.astro";
+import RelatedSolutions from "../../components/v4/RelatedSolutions.astro";
+import ExampleStory from "../../components/v4/ExampleStory.astro";
+import PlatformTrace from "../../components/v4/PlatformTrace.astro";
+import PlatformStagePicture from "../../components/v4/PlatformStagePicture.astro";
+import PlatformScale from "../../components/v4/PlatformScale.astro";
+import PlatformConnections from "../../components/v4/PlatformConnections.astro";
+import { bounce, comparison, example, hero, pentest, platformHero, status } from "../../content/platform";
+import { partnersHref, productFull } from "../../content/site";
+import { btnPrimary, btnQuiet } from "../../lib/ui";
+
+// The copy below says what the platform is being built to do in words a reader with no technical background follows. Keep the facts in step.
+const stages = [
+  {
+    id: "find",
+    title: "Start inside, then look from outside",
+    body: "Most tools start from the street and guess. The platform is being built to start with what you actually run.",
+    points: [
+      "It reads your cloud, your code and your domain names. It can look, not change.",
+      "It spots servers and AI tools nobody put on the list.",
+      "You confirm what is yours before any test runs.",
+    ],
+  },
+  {
+    id: "prove",
+    title: "Prove it, safely",
+    body: "A warning is only a maybe. The platform's AI agents are being built to try each one the way an attacker would, inside limits you set.",
+    source: hero.field.source,
+    points: ["Proven problems go above guesses.", "It stops at the first proof and hides personal details.", "Destructive actions are blocked, and not by a setting."],
+  },
+  {
+    id: "mobilise",
+    title: "Name the owner, write the fix, check it holds",
+    body: "Most problems get stuck here today, so this is where the platform is being built to do the most work.",
+    source: bounce.stat.source,
+    points: [
+      "The problem goes straight to the team that owns it, with the proof.",
+      "The fix is written for the tools that team uses.",
+      "It's checked again before closing, and sent back if it still fails.",
+      "Every fix is kept on record for your auditor.",
+    ],
+  },
+];
+
+const safeguards = [
+  { title: "You sign first", body: "Active checks will run only on systems you've signed off, in the hours you agree." },
+  { title: "One off switch", body: "One switch will stop every active check for your company." },
+  { title: "You can tell it's us", body: "Our checks will come from addresses we publish, with a page that explains them." },
+  { title: "Kept in India", body: "Proof will be stored in India by default, kept small, with details hidden." },
+];
+
+// How much of the job each option does: 0 none, 1 part, 2 all. The words are for wide screens.
+const options = [
+  { name: "Vulnerability scanner", short: "Scanner" },
+  { name: "Attack surface management", short: "Outside watch" },
+  { name: "Annual pentest", short: "Yearly test" },
+  { name: "HashVault platform", short: "HashVault", planned: true },
+];
+const jobs: { label: string; cells: [0 | 1 | 2, string][] }[] = [
+  { label: "Starts from what you run inside", cells: [[1, "Only what you list"], [0, "No, outside only"], [1, "Only what you agreed"], [2, "Yes"]] },
+  { label: "Proves what is real", cells: [[0, "Guesses from version numbers"], [0, "Guesses from version numbers"], [2, "Yes, on the day"], [2, "Yes, safely and all year"]] },
+  { label: "Names the team that owns it", cells: [[0, "No"], [1, "Sometimes"], [0, "No"], [2, "Yes, and how sure it is"]] },
+  { label: "Writes the fix for your tools", cells: [[1, "General advice"], [1, "General advice"], [1, "Recommendations"], [2, "Yes"]] },
+  { label: "Checks again before closing", cells: [[1, "On the next scan"], [1, "On the next scan"], [1, "In the retest window"], [2, "Yes, until it holds"]] },
+];
+const amount = ["No", "Partly", "Yes"];
+
+const faq = [
+  {
+    q: "Is the platform available today?",
+    a: "Not yet. The platform is in development, and we are choosing a small number of design partners to shape the first version.",
+  },
+  {
+    q: "What does AI-first mean here?",
+    a: "The platform is being built around AI agents that look, try doors and collect proof the way a human tester would. The limits you sign decide what they are allowed to do.",
+  },
+  {
+    q: "Will it damage our systems?",
+    a: "No. Anything destructive is blocked, and not by a setting someone can change. Active checks will only run on systems you've signed off, and each one stops at the first record.",
+  },
+  {
+    q: "How is it different from attack surface management?",
+    a: "Attack surface management tools look from the outside and stop at a list. The platform is being built to start from the inside, prove which problems are real, name the team that owns each one, and close it only when another check says the fix holds.",
+  },
+  {
+    q: "Where is our data stored?",
+    a: "In India by default. Proof is kept small, and personal details are hidden before anything is stored.",
+  },
+];
+---
+
+<Base
+  title={`${productFull}: AI-first exposure management`}
+  description="The HashVault platform is being built to find everything you run, prove which problems are real, name the team that owns each one, write the fix and check again until it holds. In development; design partners wanted."
+  hero="night"
+>
+  <SiteHeader />
+
+  <main id="main">
+    <!-- Hero: the statement, then one problem from found to locked -->
+    <section class="g-violet">
+      <div class="shell pt-10 pb-14 sm:pt-14 lg:pb-24">
+        <div class="mx-auto max-w-[62rem] text-center">
+          <h1 class="d-xl rise">{platformHero.title}</h1>
+          <p class="d-md d-thin rise mt-4" style="--i:1">{platformHero.line}</p>
+          <p class="lead rise mx-auto mt-5 max-w-[46rem]" style="--i:2">{platformHero.body}</p>
+          <div class="rise mt-7 flex flex-wrap justify-center gap-3" style="--i:3">
+            <a href={partnersHref} class={btnPrimary}>Become a design partner</a>
+            <a href="#example" class={btnQuiet}>Follow one problem</a>
+          </div>
+          <p class="small rise mt-5 text-muted" style="--i:4">{platformHero.status}</p>
+        </div>
+        <div class="rise mt-10 lg:mt-14" style="--i:5"><PlatformTrace /></div>
+      </div>
+    </section>
+
+    <!-- Stages in depth -->
+    <Ground ground="paper" id="stages">
+      <div class="grid gap-12 lg:gap-28">
+        {
+          stages.map((s, i) => (
+            <article id={s.id} class="grid scroll-mt-24 items-center gap-6 lg:grid-cols-2 lg:gap-20">
+              <div class:list={["contents lg:block", i % 2 === 1 && "lg:order-2"]}>
+                <div class="reveal">
+                  <h2 class="d-md">{s.title}</h2>
+                  <p class="lead mt-4">{s.body}</p>
+                </div>
+                <ul class="points reveal order-3 lg:mt-7">
+                  {s.points.map((p) => (
+                    <li>{p}</li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <PlatformStagePicture id={s.id as "find" | "prove" | "mobilise"} />
+                {s.source && (
+                  <p class="fine mt-3 !text-[0.875rem]">
+                    Source:{" "}
+                    <a href={s.source.url} class="underline underline-offset-4" rel="noopener">{s.source.publisher}, {s.source.title}</a>
+                  </p>
+                )}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </Ground>
+
+    <!-- One problem, step by step -->
+    <Ground ground="violet" id="example">
+      <div class="reveal">
+        <h2 class="d-lg max-w-[15.2em]">{example.title} {example.soft}</h2>
+        <p class="lead mt-5">{example.lead}</p>
+      </div>
+      <ExampleStory />
+    </Ground>
+
+    <!-- Safety -->
+    <Ground ground="white" id="safety">
+      <div class="reveal">
+        <h2 class="d-lg">Proof without damage</h2>
+        <p class="lead mt-5">The platform is being built with a line it can't cross. This is how far a check may go.</p>
+      </div>
+      <PlatformScale />
+      <dl class="mt-12 grid gap-x-8 gap-y-5 border-t border-line pt-8 sm:grid-cols-2 lg:mt-20 lg:grid-cols-4 lg:pt-10">
+        {
+          safeguards.map((g, i) => (
+            <div class="reveal" style={`--i:${i}`}>
+              <dt class="h3">{g.title}</dt>
+              <dd class="small mt-1.5 text-muted">{g.body}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </Ground>
+
+    <!-- Integrations -->
+    <Ground ground="paper" id="integrations">
+      <div class="reveal">
+        <h2 class="d-lg">Works where your teams work</h2>
+        <p class="lead mt-5">The platform is being built to read from what you already run, and to send each fix where the right team will see it.</p>
+      </div>
+      <PlatformConnections />
+    </Ground>
+
+    <!-- Comparison -->
+    <Ground ground="white" id="compare">
+      <div class="reveal">
+        <h2 class="d-lg">{comparison.title}</h2>
+        <p class="lead mt-5">Each of these does part of the job. The platform is being built to do all of it, all year. Its column is planned, not available yet.</p>
+      </div>
+      <table class="compare reveal mt-10 lg:mt-14">
+        <caption class="sr-only">{comparison.title}</caption>
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr-only">Job</span></th>
+            {
+              options.map((o) => (
+                <th scope="col">
+                  <span class="hidden md:inline">{o.name}</span>
+                  <span class="md:hidden">{o.short}</span>
+                  {o.planned && <span class="block font-normal text-muted">planned</span>}
+                </th>
+              ))
+            }
+          </tr>
+        </thead>
+        <tbody>
+          {
+            jobs.map((j) => (
+              <tr>
+                <th scope="row">{j.label}</th>
+                {j.cells.map(([n, text]) => (
+                  <td>
+                    <svg width="30" height="30" viewBox="0 0 30 30" role="img" aria-label={amount[n]}>
+                      <circle cx="15" cy="15" r="12.5" fill={n === 2 ? "#5948d2" : "#fff"} stroke={n ? "#5948d2" : "#9f94eb"} stroke-width="2.5" />
+                      {n === 1 && <path d="M15 2.5a12.5 12.5 0 0 1 0 25Z" fill="#5948d2" />}
+                    </svg>
+                    <span class="hidden md:block">{text}</span>
+                  </td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <p class="fine mt-5 !text-[0.875rem]">Full circle: does the job. Half: does part of it. Empty: doesn't.</p>
+    </Ground>
+
+    <!-- FAQ -->
+    <Ground ground="paper" id="faq">
+      <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-20">
+        <h2 class="d-lg">Questions</h2>
+        <div class="border-b border-line">
+          {
+            faq.map((f) => (
+              <details class="group border-t border-line">
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-4 text-[1.0625rem] font-semibold lg:py-5 [&::-webkit-details-marker]:hidden">
+                  {f.q}
+                  <svg width="18" height="18" viewBox="0 0 18 18" class="shrink-0 transition-transform duration-200 group-open:rotate-45" aria-hidden="true">
+                    <path d="M9 2v14M2 9h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                  </svg>
+                </summary>
+                <p class="body pb-6">{f.a}</p>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </Ground>
+
+    <RelatedSolutions offer="platform" ground="white" title="Problems it is being built to solve" />
+
+    <!-- Status -->
+    <CtaPanel
+      id="status"
+      title={status.title}
+      body="We are choosing a small number of design partners to shape the first version: software, cloud and fintech companies with real problems to close."
+      href={status.cta.href}
+      label={status.cta.label}
+    >
+      <p class="small mt-6 text-white">
+        Need a test now? <a href={pentest.cta.href} class="font-semibold underline underline-offset-4">Penetration testing</a> is available today.
+      </p>
+    </CtaPanel>
+  </main>
+
+  <SiteFooter />
+</Base>
+
+<style>
+  .points {
+    display: grid;
+  }
+  .points li {
+    padding-block: 0.7rem;
+    border-top: 1px solid var(--line);
+    line-height: 1.45;
+  }
+
+  /* On phones the table keeps only its circles, so it fits without scrolling. */
+  .compare {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+  .compare :is(th, td) {
+    padding: 0.85rem 0.25rem;
+    border-bottom: 1px solid var(--line);
+    font-weight: 560;
+    vertical-align: middle;
+  }
+  .compare thead th {
+    vertical-align: bottom;
+  }
+  .compare :is(td, thead th:not(:first-child)) {
+    text-align: center;
+  }
+  .compare tr > :first-child {
+    width: 29%;
+    padding-left: 0;
+  }
+  .compare tr > :last-child {
+    width: 20.5%;
+    padding-inline: 0;
+    background: var(--mist);
+  }
+  .compare td svg {
+    display: inline-block;
+  }
+  @media (min-width: 48rem) {
+    .compare {
+      font-size: 1rem;
+    }
+    .compare :is(th, td) {
+      padding: 1.1rem 1rem;
+    }
+    .compare tr > :first-child {
+      width: 24%;
+    }
+    .compare tr > :last-child {
+      width: 19%;
+      padding-inline: 1rem;
+    }
+    .compare :is(td, thead th:not(:first-child)) {
+      text-align: left;
+    }
+    .compare td > span {
+      margin-top: 0.4rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+  }
+</style>

@@ -1,0 +1,185 @@
+---
+// "Our engineers need security skills." A roped team climbs out of the clouds. Each danger on
+// the ridge becomes a flag they have taken: break it, understand it, fix it, build it safe.
+const flags = [
+  { x: 98, y: 370, w: 98, label: "Break it", d: 0.95 },
+  { x: 158, y: 304, w: 157, label: "Understand it", d: 1.85 },
+  { x: 220, y: 238, w: 84, label: "Fix it", d: 2.75 },
+];
+const team = [
+  { x: -84, y: 106, coat: "#d3d3f6", pack: "#5948d2" },
+  { x: -42, y: 53, coat: "#9f94eb", pack: "#fff" },
+  { x: 0, y: 0, coat: "#fff", pack: "#9f94eb" },
+];
+---
+
+<div class="play" data-play="10">
+  <svg viewBox="0 0 560 470" class="block h-auto w-full" role="img" aria-label="A roped team climbs a mountain and takes four flags on the way up: break it, understand it, fix it and, at the summit, build it safe.">
+    <defs>
+      <linearGradient id="cl-snow" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff"></stop>
+        <stop offset="1" stop-color="#c3bdf2"></stop>
+      </linearGradient>
+      <linearGradient id="cl-rock" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#100d2b"></stop>
+        <stop offset="1" stop-color="#3a2c97"></stop>
+      </linearGradient>
+      <clipPath id="cl-above"><path d="M-40-40H600V446H30V404H-40Z"></path></clipPath>
+    </defs>
+
+    <circle cx="352" cy="150" r="128" fill="#9f94eb" opacity=".28"></circle>
+    <path d="m24 440 60-112 26 30 52-98 120 180ZM420 440l72-184 26 44 14-10 20 150Z" fill="#9f94eb" opacity=".3"></path>
+
+    <!-- The mountain: lit side, dark side -->
+    <path d="M22 446 86 380h24l36-66h24l38-66h24L346 98h40l48 92 26 22 40 92 28 26 32 116Z" fill="url(#cl-rock)"></path>
+    <path d="M22 446 86 380h24l36-66h24l38-66h24L346 98h36l-22 58 26 46-40 52 24 58-44 48 12 86Z" fill="url(#cl-snow)"></path>
+    <path d="m346 98-58 130 30 34-54 62 14 40-48 82H22L86 380h24l36-66h24l38-66h24Z" fill="#fff" opacity=".6"></path>
+    <path d="m434 190 12 40-24 34 30 40-14 52M500 304l-20 42 18 38" fill="none" stroke="#9f94eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".55"></path>
+
+    <!-- Flags on the way: a danger first, then taken -->
+    {
+      flags.map((f) => (
+        <g>
+          <path d={`M${f.x} ${f.y + 10}v-86`} stroke="#100d2b" stroke-width="5" stroke-linecap="round" />
+          <g class="out" style={`--d:${f.d}s`}>
+            <path d={`M${f.x - 2} ${f.y - 76}v36l-46-18Z`} fill="#ff6b6c" />
+          </g>
+          <g class="unfurl" style={`--d:${f.d}s`}>
+            <path d={`M${f.x - 2} ${f.y - 77}h-${f.w}l11 18-11 18h${f.w}Z`} fill="#fff" />
+            <text x={f.x - 10} y={f.y - 52} text-anchor="end" class="pt" style="font-size:22px">{f.label}</text>
+          </g>
+        </g>
+      ))
+    }
+
+    <!-- The summit -->
+    <path d="M372 104V6" stroke="#100d2b" stroke-width="6" stroke-linecap="round"></path>
+    <g class="unfurl right" style="--d:3.75s">
+      <g class="wave">
+        <path d="M375 6h172l-14 24 14 24H375Z" fill="#fff"></path>
+        <text x="388" y="38" class="pt" style="font-size:23px;font-weight:720;fill:#5948d2">Build it safe</text>
+      </g>
+    </g>
+
+    <!-- The team, on one rope -->
+    <g clip-path="url(#cl-above)"><g class="team">
+      <g transform="translate(348 98)">
+        <path d="M0-30C-6 8-26 4-42 24M-42 24C-48 60-68 56-84 78" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round"></path>
+        {
+          team.map((t, i) => (
+            <g transform={`translate(${t.x} ${t.y})`}>
+              <g transform="scale(1.12)"><g class="step" style={`--i:${i}`}>
+                <path d="M-4-22-8-9l-5 9M0-22 9-13 7 0" fill="none" stroke="#100d2b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+                <rect x="-20" y="-47" width="15" height="24" rx="6" fill={t.pack} transform="rotate(14 -12 -35)" />
+                <path d="M-3-44 1-24" stroke={t.coat} stroke-width="17" stroke-linecap="round" />
+                <path d={i === 2 ? "M2-42 16-54 20-68" : "M2-42 15-38 20-48"} fill="none" stroke={t.coat} stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+                {i !== 2 && <path d="M20-60v44" stroke="#100d2b" stroke-width="3.500" stroke-linecap="round" />}
+                <circle cx="3" cy="-61" r="9.500" fill="#d3d3f6" />
+                <path d="M-8-62a11 11 0 0 1 22-1Z" fill="#100d2b" />
+                <path d="M-9-62h25" stroke="#100d2b" stroke-width="3.500" stroke-linecap="round" />
+              </g></g>
+            </g>
+          ))
+        }
+      </g>
+    </g></g>
+
+    <!-- Clouds at the foot -->
+    <g class="cloud"><path d="M332 466a26 26 0 0 1-4-52 40 40 0 0 1 72-16 34 34 0 0 1 56 6 31 31 0 0 1 58 8 27 27 0 0 1 18 54Z" fill="#d3d3f6"></path></g>
+    <g class="cloud two"><path d="M36 468a28 28 0 0 1-2-56 36 36 0 0 1 60-20 46 46 0 0 1 82 2 34 34 0 0 1 58 8 33 33 0 0 1 62 12 27 27 0 0 1 62 14 20 20 0 0 1 4 40Z" fill="#fff"></path></g>
+  </svg>
+</div>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-js]) .play .unfurl {
+      transform-box: fill-box;
+      transform-origin: right center;
+      transform: scaleX(0);
+    }
+    :global(html[data-js]) .play .right {
+      transform-origin: left center;
+    }
+    :global(html[data-js]) .play[data-on] .unfurl {
+      animation: cl-unfurl 0.5s var(--ease) calc(var(--d) + 0.08s) both;
+    }
+    :global(html[data-js]) .play .wave {
+      transform-box: fill-box;
+      transform-origin: left center;
+      animation: cl-wave 1.8s ease-in-out infinite alternate;
+    }
+    :global(html[data-js]) .play .team {
+      transform: translate(-286px, 384px);
+    }
+    :global(html[data-js]) .play[data-on] .team {
+      animation: cl-climb 3.6s linear 0.15s both;
+    }
+    :global(html[data-js]) .play .step {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+    }
+    :global(html[data-js]) .play[data-on] .step {
+      animation: cl-step 0.22s ease-in-out calc(0.15s + var(--i) * 0.07s) 16 alternate both;
+    }
+    :global(html[data-js]) .play .cloud {
+      animation: cl-drift 7s ease-in-out infinite alternate;
+    }
+    :global(html[data-js]) .play .two {
+      animation-direction: alternate-reverse;
+      animation-duration: 9s;
+    }
+  }
+  @keyframes cl-unfurl {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes cl-wave {
+    from {
+      transform: skewY(-2deg);
+    }
+    to {
+      transform: skewY(2.4deg) scaleX(0.98);
+    }
+  }
+  /* Straight up the ridge, with a breath at every flag. */
+  @keyframes cl-climb {
+    0% {
+      transform: translate(-286px, 384px);
+    }
+    22%,
+    28% {
+      transform: translate(-240px, 282px);
+    }
+    47%,
+    53% {
+      transform: translate(-184px, 216px);
+    }
+    72%,
+    78% {
+      transform: translate(-122px, 150px);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes cl-step {
+    from {
+      transform: none;
+    }
+    to {
+      transform: translateY(-4px) rotate(-3deg);
+    }
+  }
+  @keyframes cl-drift {
+    from {
+      transform: translateX(-5px);
+    }
+    to {
+      transform: translateX(5px);
+    }
+  }
+</style>

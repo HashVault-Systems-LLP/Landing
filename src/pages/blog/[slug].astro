@@ -1,13 +1,14 @@
 ---
-import { ArrowLeftIcon, ArrowUpRightIcon } from "@phosphor-icons/react/dist/ssr";
+// A blog post: one reading column on white, then related posts. Canonical and originalUrl behaviour as before.
 import type { GetStaticPaths } from "astro";
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
-import SiteFooter from "../../components/SiteFooter.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
-import AttackField from "../../components/hero/AttackField.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import CtaPanel from "../../components/v4/CtaPanel.astro";
+import PostCard from "../../components/v4/PostCard.astro";
 import { coverOf, excerptOf, formatDate, getPosts, type Post } from "../../lib/blog";
-import { btnSignal } from "../../lib/ui";
+import { textLink } from "../../lib/ui";
 
 export const getStaticPaths = (async () =>
   (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }))) satisfies GetStaticPaths;
@@ -19,6 +20,13 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 const cover = coverOf(post);
 const original = post.data.originalUrl;
+
+// Three other posts: those sharing the most tags first, then the newest.
+const shared = (p: Post) => p.data.tags.filter((t) => post.data.tags.includes(t)).length;
+const related = (await getPosts())
+  .filter((p) => p.id !== post.id)
+  .sort((a, b) => shared(b) - shared(a))
+  .slice(0, 3);
 ---
 
 <Base
@@ -27,62 +35,88 @@ const original = post.data.originalUrl;
   canonical={original}
   image={cover}
   type="article"
+  hero="paper"
 >
   <SiteHeader />
-  <AttackField path={false} />
-  <main>
-    <article>
-      <div class="relative isolate -mt-[4.25rem] pt-[4.25rem]">
-      <div class="aurora inset-0" aria-hidden="true"></div>
-      <header class="mx-auto max-w-3xl px-6 pt-12 sm:pt-20">
-        <a href="/community" class="group inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
-          <ArrowLeftIcon size={14} weight="bold" className="transition-transform group-hover:-translate-x-0.5" />
-          Community
-        </a>
-        <div class="mt-8 flex flex-wrap gap-1.5">
-          {post.data.tags.map((tag) => <span class="rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">{tag}</span>)}
+  <main id="main">
+    <article class="g-white">
+      <header class="shell pt-10 sm:pt-16">
+        <div class="mx-auto max-w-[42rem]">
+          <a href="/community" class={`${textLink} small`}><span aria-hidden="true">← </span>Community</a>
+          <h1 class="d-md mt-8">{post.data.title}</h1>
+          {post.data.subtitle && <p class="lead mt-5">{post.data.subtitle}</p>}
+          <p class="small mt-6 flex flex-wrap gap-x-5 gap-y-1 text-muted">
+            <span class="font-semibold text-fg">{post.data.author}</span>
+            <span>{formatDate(post.data.date)}</span>
+            {post.data.readTime && <span>{post.data.readTime}</span>}
+          </p>
+          {cover && <img src={cover} alt="" width="1400" height="700" decoding="async" class="mt-10 aspect-[2/1] w-full rounded-[20px] object-cover" />}
         </div>
-        <h1 data-split class="t-h1 mt-4">{post.data.title}</h1>
-        {post.data.subtitle ? <p class="mt-4 text-xl text-pretty text-muted-foreground">{post.data.subtitle}</p> : null}
-        <p class="mt-6 text-sm text-muted-foreground">
-          {post.data.author} · {formatDate(post.data.date)}
-          {post.data.readTime ? ` · ${post.data.readTime}` : ""}
-        </p>
       </header>
-      </div>
 
-      {
-        cover ? (
-          <div class="mx-auto mt-10 max-w-5xl px-4 sm:px-6">
-            <img src={cover} alt="" width="1400" height="700" decoding="async" class="aspect-[2/1] w-full rounded-md object-cover border border-hairline" />
-          </div>
-        ) : null
-      }
-
-      <div class="prose-post mx-auto my-12 max-w-3xl [&>*:first-child]:!mt-0 rounded-md border border-hairline bg-background/80 px-6 py-10 backdrop-blur-md sm:my-16 sm:px-12 sm:py-14">
-        <Content />
-      </div>
-
-      <footer class="mx-auto max-w-3xl px-6 pb-24">
-        <div class="panel spotlight flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p class="font-semibold">Want this taught hands-on?</p>
-            <p class="mt-1 text-sm text-muted-foreground">We run practitioner-led workshops for colleges and technical teams.</p>
-          </div>
-          <a href="/#contact" class:list={[btnSignal, "h-10 shrink-0 px-4 text-sm"]}>Book a briefing</a>
+      <div class="shell py-10 sm:py-14">
+        <div class="post prose mx-auto">
+          <Content />
         </div>
-        {
-          original ? (
-            <p class="mt-6 text-sm text-muted-foreground">
-              Originally published on
-              <a href={original} target="_blank" rel="noopener" class="inline-flex items-center gap-0.5 text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
-                Medium <ArrowUpRightIcon size={12} />
-              </a>
-            </p>
-          ) : null
-        }
-      </footer>
+        <div class="mx-auto mt-14 flex max-w-[42rem] flex-wrap items-center justify-between gap-4 border-t border-line pt-7">
+          <a href="/community" class={`${textLink} small`}><span aria-hidden="true">← </span>All posts</a>
+          {
+            original && (
+              <p class="small text-muted">
+                Originally published on{" "}
+                <a href={original} target="_blank" rel="noopener" class={textLink}>Medium</a>.
+              </p>
+            )
+          }
+        </div>
+      </div>
     </article>
+
+    <section class="g-paper">
+      <div class="shell py-16 sm:py-24">
+        <h2 class="d-lg reveal">Keep reading</h2>
+        <ul class="mt-10 border-t border-line">
+          {related.map((p) => <PostCard post={p} />)}
+        </ul>
+      </div>
+    </section>
+
+    <CtaPanel title="Want this taught hands-on?" body="We run practitioner-led workshops for colleges and technical teams." href="/contact" label="Talk to us" />
   </main>
   <SiteFooter />
 </Base>
+
+<style>
+  /* Reading rhythm for the post body (Markdown, so the rules are global under .post). */
+  .post {
+    font-size: 1.125rem;
+    overflow-wrap: break-word;
+  }
+  .post > :global(*:first-child) {
+    margin-top: 0;
+  }
+  .post :global(:is(h1, h2, h3, h4)) {
+    font-family: var(--font-display);
+    font-weight: 620;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    scroll-margin-top: 7rem;
+  }
+  .post :global(li::marker) {
+    color: var(--coral);
+  }
+  .post :global(img) {
+    margin-inline: auto;
+    border-radius: 16px;
+  }
+  .post :global(p img) {
+    margin-block: 1rem;
+  }
+  .post :global(pre) {
+    border-radius: 16px;
+  }
+  .post :global(table) {
+    display: block;
+    overflow-x: auto;
+  }
+</style>

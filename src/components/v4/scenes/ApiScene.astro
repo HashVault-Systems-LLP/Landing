@@ -1,0 +1,191 @@
+---
+// API test. An automatic store: ask, and the arm fetches. Ask for your parcel, you get it; ask
+// for the store's own keys, and it hands those over too. Once fixed, the keys are locked away.
+const key = "M0 0a14 14 0 1 0 .01 0ZM0 8a6 6 0 1 1-.01 0ZM-4.5 27h9v46a4.5 4.5 0 0 1-9 0ZM4 50h11v9H4ZM4 64h8v9H4Z";
+const keySets = ["#5948d2", "#ff6b6c"];
+---
+
+<div class="play" data-play="10">
+  <svg
+    viewBox="0 0 560 440"
+    class="block h-auto w-full"
+    role="img"
+    aria-label="A store with an automatic arm: a seller asks for a parcel and gets it, then asks for the store's own keys and gets those too. After the fix, the keys are locked away."
+  >
+    <defs>
+      <clipPath id="api-under"><rect y="22" width="560" height="418"></rect></clipPath>
+      <linearGradient id="api-front" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d3d3f6"></stop><stop offset="1" stop-color="#ecebfb"></stop></linearGradient>
+    </defs>
+
+    <!-- The store: shelves of parcels, and the cabinet with the keys -->
+    <path d="M156 52a18 18 0 0 1 18-18h368a18 18 0 0 1 18 18v300H156Z" fill="#100d2b"></path>
+    <g fill="#5948d2" opacity="0.38">
+      <rect x="172" y="52" width="106" height="92" rx="8"></rect><rect x="290" y="52" width="104" height="62" rx="8"></rect>
+      <rect x="290" y="126" width="104" height="104" rx="8"></rect><rect x="172" y="156" width="106" height="74" rx="8"></rect>
+      <rect x="172" y="242" width="150" height="110" rx="8"></rect><rect x="334" y="282" width="210" height="70" rx="8"></rect>
+    </g>
+    <g>
+      <rect x="182" y="82" width="58" height="62" rx="5" fill="#d3d3f6"></rect><rect x="204" y="82" width="14" height="62" fill="#9f94eb"></rect>
+      <rect x="244" y="108" width="28" height="36" rx="4" fill="#9f94eb"></rect>
+      <rect x="300" y="82" width="36" height="32" rx="4" fill="#9f94eb"></rect><rect x="342" y="70" width="42" height="44" rx="4" fill="#5948d2"></rect>
+      <rect x="304" y="162" width="76" height="68" rx="5" fill="#9f94eb"></rect><rect x="335" y="162" width="14" height="68" fill="#d3d3f6"></rect>
+      <rect x="314" y="140" width="48" height="22" rx="4" fill="#d3d3f6"></rect>
+      <rect x="180" y="190" width="44" height="40" rx="5" fill="#fff"></rect><rect x="196" y="190" width="11" height="40" fill="#d3d3f6"></rect>
+      <rect x="230" y="174" width="38" height="56" rx="5" fill="#9f94eb"></rect>
+      <rect x="432" y="306" width="92" height="46" rx="5" fill="#d3d3f6"></rect><rect x="471" y="306" width="14" height="46" fill="#9f94eb"></rect>
+    </g>
+
+    <!-- Key cabinet -->
+    <rect x="406" y="52" width="138" height="178" rx="12" fill="#d3d3f6"></rect>
+    <g class="out" style="--d:4.2s"><g class="pop" style="--d:1.9s;--s:1"><rect x="406" y="52" width="138" height="178" rx="12" fill="#ff6b6c" /></g></g>
+    <path d="M475 66v14a8 8 0 0 0 16 0" fill="none" stroke="#100d2b" stroke-width="6" stroke-linecap="round" transform="translate(-8 0)"></path>
+    <text x="475" y="262" text-anchor="middle" class="pt pt-on" style="font-size:23.5px">Storage keys</text>
+
+    <!-- Counter -->
+    <path d="M22 366h538v60a14 14 0 0 1-14 14H36a14 14 0 0 1-14-14Z" fill="url(#api-front)"></path>
+    <rect y="338" width="560" height="32" rx="10" fill="#fff"></rect>
+
+    <!-- The parcel that was asked for -->
+    <g class="parcel">
+      <rect x="220" y="272" width="92" height="66" rx="7" fill="#9f94eb"></rect>
+      <rect x="258" y="272" width="16" height="66" fill="#fff"></rect>
+      <rect x="228" y="312" width="24" height="16" rx="3" fill="#fff"></rect>
+    </g>
+
+    <!-- Keys, carried by the arm -->
+    <g class="keys">
+      {
+        keySets.map((c, i) => {
+          const set = (
+            <g transform="translate(475 82)">
+              <g transform="translate(-4 46) rotate(13)"><path d={key} fill-rule="evenodd" fill={c} /></g>
+              <g transform="translate(5 46) rotate(-15)"><path d={key} fill-rule="evenodd" fill={i ? "#ff6b6c" : "#4d3eb8"} /></g>
+              <circle cy="26" r="22" fill="none" stroke={i ? "#fff" : "#100d2b"} stroke-width="7" />
+            </g>
+          );
+          return i ? <g class="out" style="--d:4.25s"><g class="pop" style="--d:1.7s;--s:1">{set}</g></g> : set;
+        })
+      }
+    </g>
+
+    <!-- The cabinet shuts -->
+    <g class="door">
+      <rect x="406" y="52" width="138" height="178" rx="12" fill="#5948d2"></rect>
+      <rect x="418" y="64" width="114" height="154" rx="7" fill="none" stroke="#9f94eb" stroke-width="4"></rect>
+      <path d="M457 134v-14a18 18 0 0 1 36 0v14" fill="none" stroke="#fff" stroke-width="9"></path>
+      <rect x="445" y="130" width="60" height="46" rx="9" fill="#fff"></rect>
+      <path d="M475 144a7 7 0 0 1 3.5 13v8h-7v-8a7 7 0 0 1 3.500-13Z" fill="#5948d2"></path>
+    </g>
+
+    <!-- The arm on its rail -->
+    <g clip-path="url(#api-under)">
+      <g class="arm">
+        <g class="sway">
+          <rect x="-7" y="-420" width="14" height="380" fill="#d3d3f6"></rect>
+          <rect x="-24" y="-46" width="48" height="20" rx="8" fill="#fff"></rect>
+          <path d="M-17-28c-12 10-11 22 5 30M17-28c12 10 11 22-5 30" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path>
+        </g>
+      </g>
+    </g>
+    <rect x="96" y="10" width="464" height="15" rx="7.5" fill="#d3d3f6"></rect>
+    <g class="trolley"><rect x="-30" y="2" width="60" height="31" rx="9" fill="#fff"></rect><circle cx="-13" cy="17.5" r="5" fill="#5948d2"></circle><circle cx="13" cy="17.5" r="5" fill="#5948d2"></circle></g>
+
+    <!-- The seller, seen from behind -->
+    <g>
+      <path d="M0 440c0-58 28-84 68-90h40c40 6 68 32 68 90Z" fill="#9f94eb"></path><path d="M66 351c8 18 36 18 44 0l8 2c-10 28-50 28-60 0Z" fill="#fff"></path>
+      <path d="M70 352c8 14 28 14 36 0l-4-26H74Z" fill="#b9b0f3"></path>
+      <path d="M46 284a9 11 0 0 0-1 22h86a9 11 0 0 0-1-22Z" fill="#b9b0f3"></path>
+      <path d="M46 286c0-28 16-44 42-44s42 16 42 44c0 28-14 48-42 48s-42-20-42-48Z" fill="#100d2b"></path>
+      <circle cx="88" cy="234" r="18" fill="#100d2b"></circle>
+      <path d="M74 246h28" stroke="#9f94eb" stroke-width="6" stroke-linecap="round"></path>
+    </g>
+
+    <!-- What is asked for -->
+    <g class="out" style="--d:.850s">
+      <path d="M100 190h26l-20 24Z" fill="#fff"></path><rect x="4" y="138" width="222" height="56" rx="18" fill="#fff"></rect>
+      <text x="115" y="174" text-anchor="middle" class="pt" style="font-size:24px">My parcel, please</text>
+    </g>
+    <g class="pop" style="--d:1.2s">
+      <path d="M100 190h26l-20 24Z" fill="#fff"></path><rect x="4" y="138" width="222" height="56" rx="18" fill="#fff"></rect>
+      <g class="out" style="--d:4.4s" fill="#ff6b6c" stroke="#ff6b6c" stroke-width="1.5"><path d="M100 190h26l-20 24Z"></path><rect x="4" y="138" width="222" height="56" rx="18"></rect></g>
+      <text x="115" y="174" text-anchor="middle" class="pt" style="font-size:24px">Your keys, please</text>
+    </g>
+    <g class="pop" style="--d:4.45s">
+      <circle cx="229" cy="136" r="19" fill="#100d2b"></circle>
+      <path d="m221.5 128.5 15 15M236.5 128.500l-15 15" stroke="#fff" stroke-width="5" stroke-linecap="round"></path>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .arm {
+    transform: translate(345px, 104px);
+  }
+  .trolley {
+    transform: translate(345px, 0);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-js]) .play[data-on] :is(.arm, .trolley, .keys, .parcel, .door) {
+      animation: api-arm 5s both ease-in-out;
+    }
+    :global(html[data-js]) .play[data-on] .trolley {
+      animation-name: api-trolley;
+    }
+    :global(html[data-js]) .play[data-on] .keys {
+      animation-name: api-keys;
+    }
+    :global(html[data-js]) .play[data-on] .parcel {
+      animation-name: api-parcel;
+    }
+    :global(html[data-js]) .play[data-on] .door {
+      animation-name: api-door;
+    }
+    :global(html[data-js]) .play[data-on] .sway {
+      animation: api-sway 2.6s ease-in-out 5s infinite alternate;
+    }
+  }
+  @keyframes api-parcel {
+    0%, 2% { transform: translateY(-96px); }
+    13%, 100% { transform: none; }
+  }
+  @keyframes api-arm {
+    0%, 2% { transform: translate(266px, 178px); }
+    13%, 15% { transform: translate(266px, 274px); }
+    22% { transform: translate(266px, 74px); }
+    31% { transform: translate(475px, 74px); }
+    34%, 37% { transform: translate(475px, 88px); }
+    40% { transform: translate(475px, 74px); }
+    48% { transform: translate(345px, 74px); }
+    55%, 68% { transform: translate(345px, 208px); }
+    74% { transform: translate(345px, 74px); }
+    81% { transform: translate(475px, 74px); }
+    83%, 85% { transform: translate(475px, 88px); }
+    87% { transform: translate(475px, 74px); }
+    95%, 100% { transform: translate(345px, 104px); }
+  }
+  @keyframes api-trolley {
+    0%, 22% { transform: translate(266px, 0); }
+    31%, 40% { transform: translate(475px, 0); }
+    48%, 74% { transform: translate(345px, 0); }
+    81%, 87% { transform: translate(475px, 0); }
+    95%, 100% { transform: translate(345px, 0); }
+  }
+  @keyframes api-keys {
+    0%, 37% { transform: none; }
+    40% { transform: translate(0, -14px); }
+    48% { transform: translate(-130px, -14px); }
+    55%, 68% { transform: translate(-130px, 120px); }
+    74% { transform: translate(-130px, -14px); }
+    81% { transform: translate(0, -14px); }
+    83%, 100% { transform: none; }
+  }
+  @keyframes api-door {
+    0%, 86% { transform: translateX(170px); opacity: 0; }
+    87% { transform: translateX(150px); opacity: 1; }
+    94%, 100% { transform: none; }
+  }
+  @keyframes api-sway {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(3deg); }
+  }
+</style>

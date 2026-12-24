@@ -1,0 +1,296 @@
+---
+// The hero picture on /platform: an attacker reaches customer details through an open door, the
+// team that owns it is found, the door is locked and the way in stops there. A wide drawing
+// for desktop and a tighter one for phones, over the five steps in words.
+// Served finished (locked); the script replays it.
+import { example } from "../../content/platform";
+import Attacker from "./Attacker.astro";
+import PlatformDoor from "./PlatformDoor.astro";
+import PlatformFigure from "./PlatformFigure.astro";
+
+const steps = [
+  { name: "Found", text: "An old test site nobody listed" },
+  { name: "Proven", text: "Customer records, no login needed" },
+  { name: "Owned", text: "Payments team" },
+  { name: "Fixed", text: "Login added" },
+  { name: "Closed", text: "Checked again: locked" },
+];
+
+// data-from: on show from that step. data-until: gone from that step.
+const drawings = [
+  {
+    cls: "wide hidden md:block",
+    box: "0 0 1040 270",
+    ground: "M20 222H1020",
+    attacker: { x: 92, y: 222, scale: 1.55 },
+    site: { x: 330, w: 236, y: 44 },
+    door: { x: 402, y: 84, scale: 1.325 },
+    stop: "M384 132v44",
+    inn: "M166 154C240 154 260 154 374 154",
+    out: "M374 154H480C600 154 620 168 800 168",
+    team: { x: 776, y: 62, r: 38, scale: 0.9, path: "M566 66C640 66 640 58 736 58", label: { x: 830, y: 56 }, note: { x: 830, y: 77 } },
+    records: { x: 860, y: 222, scale: 0.98, gap: 28 },
+    label: 248,
+  },
+  {
+    cls: "tall md:hidden",
+    box: "0 0 360 330",
+    ground: "M6 254H354",
+    attacker: { x: 40, y: 254, scale: 0.9 },
+    site: { x: 106, w: 128, y: 110 },
+    door: { x: 134, y: 140, scale: 1.096 },
+    stop: "M124 184v36",
+    inn: "M84 202H118",
+    out: "M118 202H262",
+    team: { x: 136, y: 50, r: 34, scale: 0.8, path: "M170 108C170 96 160 92 156 82", label: { x: 182, y: 46 }, note: { x: 182, y: 67 } },
+    records: { x: 306, y: 254, scale: 0.86, gap: 14 },
+    label: 278,
+  },
+];
+---
+
+<figure class="trace" aria-label="An example problem, from found to locked" data-trace>
+  <div class="win p-3 sm:p-6">
+    {
+      drawings.map((d) => (
+        <svg viewBox={d.box} class:list={["tr", d.cls]} aria-hidden="true">
+          <path class="guide" d={d.ground} />
+          <Attacker {...d.attacker} />
+          <text x={d.attacker.x} y={d.label} text-anchor="middle">An attacker</text>
+
+          {/* The old test site */}
+          <rect x={d.site.x} y={d.site.y} width={d.site.w} height={d.ground.includes("222") ? 222 - d.site.y : 254 - d.site.y} fill="#ecebfb" />
+          <rect x={d.site.x - 8} y={d.site.y - 8} width={d.site.w + 16} height="14" rx="4" fill="#100d2b" />
+          <text x={d.site.x + d.site.w / 2} y={d.label} text-anchor="middle">Old test site</text>
+
+          {/* The way in, as far as the customer details, until the door is locked */}
+          <path class="way draw" data-from="1" pathLength="1" d={d.inn} />
+          <g class="records" data-from="1">
+            {[2, 1].map((n) => (
+              <rect x={d.records.x - 35 * d.records.scale + n * d.records.gap} y={d.records.y - 88 * d.records.scale + n * 5} width={70 * d.records.scale} height={88 * d.records.scale - n * 5} rx="7" fill="#d3d3f6" stroke="#fbfaff" stroke-width="3" />
+            ))}
+            <PlatformFigure kind="record" x={d.records.x} y={d.records.y} scale={d.records.scale} />
+          </g>
+          <text x={d.records.x + d.records.gap - (d.records.gap < 20 ? 10 : 0)} y={d.label} text-anchor="middle" data-from="1">{d.records.gap < 20 ? "Customers" : "Customer details"}</text>
+          <PlatformDoor {...d.door} class="trace-door" />
+          <path class="way draw" data-from="1" data-until="3" data-off pathLength="1" d={d.out} />
+          <path class="stop" data-from="4" d={d.stop} />
+
+          {/* The team that owns it */}
+          <path class="flow draw" data-from="2" pathLength="1" d={d.team.path} />
+          <g class="pop" data-from="2">
+            <circle cx={d.team.x} cy={d.team.y} r={d.team.r} fill="#fff" stroke="#9f94eb" stroke-width="2" />
+            <PlatformFigure kind="team" x={d.team.x} y={d.team.y + 14} scale={d.team.scale} />
+          </g>
+          <text x={d.team.label.x} y={d.team.label.y} class="b" data-from="2">Payments team</text>
+          <text x={d.team.note.x} y={d.team.note.y} data-from="3">Login added</text>
+
+          {/* The state, in words */}
+          <text x={d.site.x + d.site.w / 2} y={d.label + (d.records.gap < 20 ? 24 : 0)} dy={d.records.gap < 20 ? 0 : -226} text-anchor="middle" class="b" data-from="0" data-until="3" data-off>Open</text>
+          <text x={d.site.x + d.site.w / 2} y={d.label + (d.records.gap < 20 ? 24 : 0)} dy={d.records.gap < 20 ? 0 : -226} text-anchor="middle" class="b" data-from="3">Locked</text>
+          <g class="pop" data-from="4">
+            <circle cx={d.site.x + d.site.w / 2 + 48} cy={d.records.gap < 20 ? d.label + 19 : d.label - 232} r="12" fill="#5948d2" />
+            <path d={`M${d.site.x + d.site.w / 2 + 42.5} ${d.records.gap < 20 ? d.label + 19 : d.label - 232}l4 4 7.500-8`} fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+        </svg>
+      ))
+    }
+  </div>
+
+  <ol class="steps mt-6 lg:mt-8">
+    {
+      steps.map((s) => (
+        <li class="step" data-stage="done">
+          <span class="line" aria-hidden="true"><i /></span>
+          <span class="name">{s.name}</span>
+          <span class="text">{s.text}</span>
+        </li>
+      ))
+    }
+  </ol>
+  <figcaption class="fine mt-6 !text-[0.875rem]">{example.disclaimer}</figcaption>
+</figure>
+
+<style>
+  .tr {
+    width: 100%;
+    height: auto;
+  }
+  .tr text {
+    fill: #4a4560;
+    font-family: var(--font-sans);
+    font-size: 15.5px;
+    font-weight: 540;
+  }
+  .tr text.b {
+    fill: #100d2b;
+    font-weight: 700;
+  }
+  .wide text {
+    font-size: 17px;
+  }
+  .guide,
+  .way,
+  .flow,
+  .stop {
+    fill: none;
+    stroke-linecap: round;
+  }
+  .guide {
+    stroke: #100d2b;
+    stroke-opacity: 0.55;
+    stroke-width: 2;
+    stroke-dasharray: 0.1 7;
+  }
+  .way {
+    stroke: #ff6b6c;
+    stroke-width: 6;
+  }
+  .flow {
+    stroke: #5948d2;
+    stroke-width: 3;
+  }
+  .stop {
+    stroke: #100d2b;
+    stroke-width: 7;
+  }
+  .draw {
+    stroke-dasharray: 1 2;
+  }
+  .pop {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  [data-off] {
+    opacity: 0;
+  }
+  .draw[data-off] {
+    stroke-dashoffset: 1;
+  }
+  .pop[data-off] {
+    scale: 0.5;
+  }
+
+  .steps {
+    display: grid;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    align-items: baseline;
+    padding-block: 0.6rem;
+    text-align: left;
+    line-height: 1.35;
+  }
+  .line {
+    grid-column: 1 / -1;
+    height: 2px;
+    margin-bottom: 0.7rem;
+    background: rgb(255 255 255 / 0.28);
+  }
+  .line i {
+    display: block;
+    height: 100%;
+    background: #fff;
+    transform-origin: left;
+  }
+  .step[data-stage="todo"] .line i {
+    transform: scaleX(0);
+  }
+  .name {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 640;
+    letter-spacing: -0.02em;
+  }
+  .text {
+    font-size: 1rem;
+    color: var(--muted);
+  }
+  @media (min-width: 48rem) {
+    .steps {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+    .step {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      row-gap: 0.3rem;
+      padding-block: 0;
+    }
+    .name {
+      font-size: 1.25rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-from] {
+      transition:
+        opacity 400ms,
+        scale 500ms var(--ease),
+        stroke-dashoffset 800ms cubic-bezier(0.45, 0, 0.25, 1);
+    }
+    /* A line is hidden only once it has drawn itself back. */
+    .draw[data-off] {
+      transition:
+        stroke-dashoffset 500ms,
+        opacity 0ms 500ms;
+    }
+    .draw[data-until]:not([data-off]),
+    .records:not([data-off]) {
+      transition-delay: 0ms, 600ms, 600ms;
+    }
+    .records:not([data-off]) {
+      transition-delay: 1100ms;
+    }
+    .line i {
+      transition: transform 900ms cubic-bezier(0.45, 0, 0.25, 1);
+    }
+    .trace :global(.trace-door .pd-leaf) {
+      transition: transform 700ms var(--ease);
+    }
+    .trace :global(.trace-door .pd-lock) {
+      transition:
+        opacity 300ms 450ms,
+        scale 400ms var(--ease) 450ms;
+    }
+  }
+</style>
+
+<script>
+  // Replay the picture step by step. Three runs, then it rests on Locked.
+  const init = () => {
+    const trace = document.querySelector<HTMLElement>("[data-trace]");
+    if (!trace || trace.dataset.ready) return;
+    trace.dataset.ready = "1";
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const steps = [...trace.querySelectorAll<HTMLElement>("[data-stage]")];
+    const parts = [...trace.querySelectorAll<SVGElement>("[data-from]")];
+    const doors = [...trace.querySelectorAll(".trace-door")];
+    const show = (at: number) => {
+      steps.forEach((s, i) => (s.dataset.stage = i <= at ? "done" : "todo"));
+      parts.forEach((p) => p.toggleAttribute("data-off", at < Number(p.dataset.from) || at >= Number(p.dataset.until ?? 99)));
+      doors.forEach((d) => d.classList.toggle("is-open", at < 3));
+    };
+
+    const last = steps.length - 1;
+    const rest = 2; // extra beats on Closed before the next run
+    let beat = 0;
+    let runs = 0;
+    let inView = true;
+    new IntersectionObserver(([e]) => (inView = e.isIntersecting)).observe(trace);
+    show(0);
+    const timer = window.setInterval(() => {
+      if (!trace.isConnected) return window.clearInterval(timer);
+      if (!inView || document.hidden) return;
+      beat += 1;
+      if (beat === last && ++runs === 3) window.clearInterval(timer);
+      if (beat > last + rest) beat = 0;
+      show(beat);
+    }, 1900);
+  };
+  init();
+  document.addEventListener("astro:page-load", init);
+</script>

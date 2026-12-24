@@ -1,0 +1,20 @@
+---
+// A plain line icon for each penetration testing service, the same ones the home page uses.
+import { glyphs, type Glyph } from "../../lib/glyphs";
+interface Props {
+  slug: string;
+}
+const icons: Record<string, Glyph> = {
+  "web-application": "globe",
+  api: "link",
+  "mobile-application": "phone",
+  "external-network": "server",
+  "internal-network-ad": "office",
+  cloud: "cloud",
+  "ai-llm-mcp": "chat",
+};
+---
+
+<svg class="shrink-0 text-[var(--accent)]" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d={glyphs[icons[Astro.props.slug]]}></path>
+</svg>

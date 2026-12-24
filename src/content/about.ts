@@ -2,40 +2,23 @@
 // from the workshops page; the same rule applies: only claims we can back up.
 
 export const hero = {
-  badge: "HashVault Systems LLP · Bengaluru",
   title: "Practitioners building security that holds up",
-  body: "HashVault is a security company run by people who break systems for a living. We build continuous threat exposure management, test applications and infrastructure, and train the next generation of practitioners, all with the same hands-on approach.",
+  body: "We are a security company run by people who break systems for a living. We are one security partner for the whole job: managed security, penetration testing and hands-on workshops today, and an AI-first exposure management platform in development.",
 } as const;
 
-// The three lines of business, each linking to its page.
-export const pillars = [
-  {
-    label: "Product",
-    title: "HashVault CTEM",
-    body: "Continuous threat exposure management: every exposure proven, routed to its owner and re-tested, with evidence your auditor can use. In development, with pilots from mid-2027.",
-    href: "/products/ctem",
-    cta: "Get early access",
-  },
-  {
-    label: "Services",
-    title: "Security testing",
-    body: "AI-powered, practitioner-verified VAPT across web apps, APIs, networks, cloud, mobile and AI systems.",
-    href: "/services",
-    cta: "Request a quote",
-  },
-  {
-    label: "Workshops",
-    title: "Hands-on training",
-    body: "Lab-first workshops for colleges and technical teams, built around real attacker scenarios.",
-    href: "/workshops",
-    cta: "Book a workshop",
-  },
-] as const;
+// The story, from the pitch: why the platform, and why the services are not a side business.
+export const story = {
+  title: "Finding more is the easy part",
+  paragraphs: [
+    "Scanners and attack surface tools find plenty. What stays open is the rest of the job: knowing which findings are real, who should fix them, and whether the fix held. We call these the four gaps: assets, exploitability, ownership and closure.",
+    "The platform is being built to close them. It will find what you run, prove what is exploitable safely and with evidence, name the team that should fix it, write the fix for your stack, and re-check before anything is marked closed.",
+    "The same people who test production systems for clients are the ones building it. That is why the pentest work and the product share one standard: show the evidence.",
+  ],
+} as const;
 
 export const problem = {
-  kicker: "Why HashVault exists",
   title:
-    "Most security training still optimises for completion, not operational readiness",
+    "Most security training is built to finish a course, not to get you ready for real work",
   gaps: [
     {
       title: "Theory first",
@@ -43,11 +26,11 @@ export const problem = {
     },
     {
       title: "Behind the threats",
-      body: "Static curricula struggle to keep up with cloud misconfigurations, API abuse and modern attacker techniques. Content lags behind what teams actually face.",
+      body: "Fixed syllabuses struggle to keep up with badly set up cloud accounts, misuse of APIs and new attacker tricks. Lessons lag behind what teams actually face.",
     },
     {
       title: "Certificates, not capability",
-      body: "Security teams need people who can triage alerts, think like attackers and explain their reasoning under pressure. The industry has plenty of certificates and not enough of that.",
+      body: "Security teams need people who can sort alerts, think like attackers and explain their reasoning under pressure. The industry has plenty of certificates and not enough of that.",
     },
   ],
 } as const;
@@ -65,8 +48,7 @@ type Leader = {
 };
 
 // A formal leadership block, About only: names, titles and profile links.
-export const leadership: { kicker: string; title: string; people: readonly Leader[] } = {
-  kicker: "Leadership",
+export const leadership: { title: string; people: readonly Leader[] } = {
   title: "Who leads HashVault",
   people: [
     { name: "Adithyakarthik M", role: "Founder & CEO", photo: "/team/adithyakarthik.avif" },
@@ -77,8 +59,8 @@ export const leadership: { kicker: string; title: string; people: readonly Leade
 // What every client can hold us to.
 export const commitments = [
   {
-    title: "Every finding verified by hand",
-    body: "Our analysts reproduce every issue before it reaches your report. No unverified scanner output.",
+    title: "AI agents search, people prove",
+    body: "AI agents cover far more ground than a person could. An analyst proves every issue before it reaches your report.",
   },
   {
     title: "Critical issues the same day",
@@ -92,5 +74,5 @@ export const commitments = [
 
 export const contact = {
   title: "Talk to our team",
-  body: "Every enquiry is read by the people who do the work and answered within one business day. Pick the route that fits, or just email us.",
+  body: "Every enquiry is read by the people who do the work and answered within one business day. Use the contact form, or just email us.",
 } as const;

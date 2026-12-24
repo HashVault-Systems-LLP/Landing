@@ -1,0 +1,36 @@
+---
+// Short points as open text, three to a row, with a dotted rule between neighbours.
+// Stacks on phones. Set `level` to 2 when the section has no heading of its own.
+import { textLink } from "../../lib/ui";
+interface Props {
+  items: readonly { title: string; body: string; id?: string; link?: { label: string; href: string } }[];
+  level?: 2 | 3;
+  class?: string;
+}
+const { items, level = 3, class: className } = Astro.props;
+const H = `h${level}` as const;
+---
+
+<ul class:list={["grid gap-y-9 md:grid-cols-3 md:gap-y-14", className]}>
+  {
+    items.map((it) => (
+      <li id={it.id} class="scroll-mt-28">
+        <H class="h3 !text-[clamp(1.375rem,2vw,1.75rem)]">{it.title}</H>
+        <p class="body mt-3">{it.body}</p>
+        {it.link && <p class="mt-4"><a href={it.link.href} class={textLink}>{it.link.label}</a></p>}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  @media (min-width: 48rem) {
+    li:not(:nth-child(3n + 1)) {
+      padding-left: clamp(1.5rem, 3.5vw, 3.5rem);
+      background: radial-gradient(circle, var(--violet-hi) 1.2px, transparent 1.5px) 0 0 / 4px 10px repeat-y;
+    }
+    li:not(:nth-child(3n)) {
+      padding-right: 1.5rem;
+    }
+  }
+</style>

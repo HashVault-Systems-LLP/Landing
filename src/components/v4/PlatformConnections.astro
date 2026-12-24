@@ -1,0 +1,218 @@
+---
+// What the platform is being built to read from, and where it will send what it finds: three
+// things you run pour into our mark, and three things your teams use come out. Names come from
+// `integrations` in platform.ts. A wide drawing, and a tall one for phones.
+import { integrations } from "../../content/platform";
+const [from, to, audit] = integrations;
+const lines = (t: readonly string[]) => [`${t.slice(0, 2).join(", ")},`, t.slice(2).join(", ")];
+const into = [
+  { name: "Your cloud", short: "Cloud", tool: "AWS", art: "cloud" },
+  { name: "Your code", short: "Code", tool: "GitHub", art: "code" },
+  { name: "Your web addresses", short: "Addresses", tool: "DNS", art: "address" },
+] as const;
+const out = [
+  { name: "Fixes, to your teams", lines: lines(to.items), art: "fix" },
+  { name: "Proof, to your audit tool", lines: lines(audit.items), art: "proof" },
+  { name: "Anything else", lines: ["File downloads", "Links to other tools"], art: "file" },
+] as const;
+const label = `Reads from ${from.items.join(", ")}. Sends fixes to ${to.items.join(", ")}. Sends proof to ${audit.items.join(", ")}. File downloads and links to other tools for anything else.`;
+const views = [
+  { id: "w", box: "0 0 1100 480", cls: "hidden md:block", hub: { x: 550, y: 240, r: 92 } },
+  { id: "p", box: "0 0 360 690", cls: "md:hidden", hub: { x: 180, y: 252, r: 62 } },
+];
+---
+
+<div class="conn play reveal mt-10 lg:mt-14" data-play="600">
+  {
+    views.map((v) => {
+      const wide = v.id === "w";
+      const { x: hx, y: hy, r } = v.hub;
+      const at = (i: number) => (wide ? { x: 330, y: 92 + i * 148 } : { x: 60 + i * 120, y: 64 });
+      const to = (i: number) => (wide ? { x: 770, y: 92 + i * 148 } : { x: 66, y: 414 + i * 106 });
+      return (
+        <svg viewBox={v.box} class:list={["block h-auto w-full", v.cls]} role="img" aria-label={label}>
+          <defs>
+            <linearGradient id={`ci-${v.id}`} gradientUnits="userSpaceOnUse" x1={wide ? 330 : 0} y1={wide ? 0 : 60} x2={wide ? hx : 0} y2={wide ? 0 : hy}>
+              <stop offset="0" stop-color="#d3d3f6" stop-opacity=".25" /><stop offset="1" stop-color="#9f94eb" />
+            </linearGradient>
+            <linearGradient id={`co-${v.id}`} gradientUnits="userSpaceOnUse" x1={wide ? hx : 0} y1={wide ? 0 : hy} x2={wide ? 770 : 0} y2={wide ? 0 : 620}>
+              <stop offset="0" stop-color="#7a69f0" /><stop offset="1" stop-color="#5948d2" />
+            </linearGradient>
+            <linearGradient id={`ch-${v.id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" /><stop offset="1" stop-color="#d9d6fb" /></linearGradient>
+            <radialGradient id={`cg-${v.id}`}><stop offset="0" stop-color="#6f5eea" stop-opacity=".75" /><stop offset="1" stop-color="#6f5eea" stop-opacity="0" /></radialGradient>
+          </defs>
+
+          <circle cx={hx} cy={hy} r={r * 2.6} fill={`url(#cg-${v.id})`} />
+
+          {/* The streams */}
+          {into.map((_, i) => {
+            const p = at(i);
+            const d = wide ? `M${p.x + 46} ${p.y}C${p.x + 140} ${p.y} ${hx - 160} ${hy + (i - 1) * 34} ${hx - 60} ${hy + (i - 1) * 34}` : `M${p.x} ${p.y + 62}C${p.x} ${p.y + 110} ${hx + (i - 1) * 26} ${hy - 110} ${hx + (i - 1) * 26} ${hy - 40}`;
+            return (
+              <g>
+                <path d={d} pathLength="1" class="ln" stroke={`url(#ci-${v.id})`} stroke-width={wide ? 24 : 18} style={`--d:${0.5 + i * 0.15}s;--t:.8s`} />
+                <path d={d} class="stream" stroke="#fff" stroke-width="2.5" style={`--w:${i * -0.7}s`} />
+              </g>
+            );
+          })}
+          {out.map((_, i) => {
+            const p = to(i);
+            const d = wide ? `M${hx + 60} ${hy + (i - 1) * 34}C${hx + 160} ${hy + (i - 1) * 34} ${p.x - 140} ${p.y} ${p.x - 46} ${p.y}` : i === 0 ? `M${hx} ${hy + 40}C${hx} ${hy + 104} ${p.x} ${hy + 84} ${p.x} ${p.y - 40}` : `M${p.x} ${to(i - 1).y + 34}V${p.y - 34}`;
+            return (
+              <g>
+                <path d={d} pathLength="1" class="ln" stroke={`url(#co-${v.id})`} stroke-width={wide ? 24 : 18} style={`--d:${1.5 + i * 0.15}s;--t:.8s`} />
+                <path d={d} class="stream" stroke="#fff" stroke-width="2.5" style={`--w:${i * -0.7}s`} />
+              </g>
+            );
+          })}
+
+          {/* What you run */}
+          {into.map((s, i) => {
+            const p = at(i);
+            return (
+              <g class="pop" style={`--d:${0.1 + i * 0.12}s`}>
+                <g transform={`translate(${p.x} ${p.y}) scale(${wide ? 1 : 0.86})`}>
+                  {s.art === "cloud" && <path d="M-30 26a21 21 0 0 1-3-41.800A29 29 0 0 1 22-23a22 22 0 0 1 9 49Z" fill="#fff" />}
+                  {s.art === "code" && (
+                    <>
+                      <rect x="-42" y="-31" width="84" height="62" rx="10" fill="#fff" />
+                      <path d="M-42-21a10 10 0 0 1 10-10h64a10 10 0 0 1 10 10v6h-84Z" fill="#9f94eb" />
+                      <path d="m-16-3-10 9.5 10 9.500M16-3 26 6.5 16 16M4-6-4 19" fill="none" stroke="#4d3eb8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+                    </>
+                  )}
+                  {s.art === "address" && (
+                    <>
+                      <circle r="33" fill="#fff" />
+                      <path d="M-33 0h66M0-33c-19 19-19 47 0 66M0-33c19 19 19 47 0 66M-28-17h56M-28 17h56" fill="none" stroke="#9f94eb" stroke-width="4.5" />
+                    </>
+                  )}
+                </g>
+                <text x={wide ? p.x - 68 : p.x} y={wide ? p.y - 3 : p.y - 46} text-anchor={wide ? "end" : "middle"} class="name">{wide ? s.name : s.short}</text>
+                <text x={wide ? p.x - 68 : p.x} y={wide ? p.y + 22 : p.y + 50} text-anchor={wide ? "end" : "middle"} class="tool">{s.tool}</text>
+              </g>
+            );
+          })}
+
+          {/* The platform: our mark */}
+          <g class="pop" style="--d:.9s">
+            <circle class="beat" cx={hx} cy={hy} r={r + 12} fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" />
+            <circle cx={hx} cy={hy} r={r + 12} fill="#fff" fill-opacity=".14" />
+            <circle cx={hx} cy={hy} r={r} fill={`url(#ch-${v.id})`} />
+            <image href="/logo-mark.svg" x={hx - r * 0.56} y={hy - r * 0.66} width={r * 1.12} height={r * 0.94} />
+            <text x={hx} y={hy + r * 0.6} text-anchor="middle" class="plat" style={`font-size:${wide ? 20 : 15.5}px`}>platform</text>
+          </g>
+
+          {/* What comes out */}
+          {out.map((o, i) => {
+            const p = to(i);
+            return (
+              <g class="pop" style={`--d:${2 + i * 0.15}s`}>
+                <g transform={`translate(${p.x} ${p.y}) scale(${wide ? 1 : 0.86})`}>
+                  {o.art === "fix" && (
+                    <>
+                      <path d="M-40-30h80a9 9 0 0 1 9 9v34a9 9 0 0 1-9 9h-52l-18 15v-15h-10a9 9 0 0 1-9-9v-34a9 9 0 0 1 9-9Z" fill="#fff" />
+                      <circle cx="-22" cy="-4" r="13" fill="#5948d2" />
+                      <path d="m-28-3.5 4.5 4.5 8-9" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+                      <path d="M4-10h30M4 3h20" stroke="#9f94eb" stroke-width="6" stroke-linecap="round" />
+                    </>
+                  )}
+                  {o.art === "proof" && (
+                    <>
+                      <path d="M-44-22a7 7 0 0 1 7-7h20l9 10h45a7 7 0 0 1 7 7v38a7 7 0 0 1-7 7h-74a7 7 0 0 1-7-7Z" fill="#9f94eb" />
+                      <path d="M-30-14h58v34h-58Z" fill="#fff" />
+                      <path d="M-44-2h88v28a7 7 0 0 1-7 7h-74a7 7 0 0 1-7-7Z" fill="#d3d3f6" />
+                      <path d="M0 3 15 8v9c0 7-7 11-15 14-8-3-15-7-15-14V8Z" fill="#5948d2" />
+                    </>
+                  )}
+                  {o.art === "file" && (
+                    <>
+                      <path d="M-26-36h34l20 20v52h-54Z" fill="#fff" />
+                      <path d="M8-36v20h20Z" fill="#9f94eb" />
+                      <path d="M0-8v26m-11-10L0 19 11 8" fill="none" stroke="#5948d2" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+                    </>
+                  )}
+                </g>
+                <text x={wide ? p.x + 68 : p.x + 56} y={p.y - 14} class="name">{o.name}</text>
+                <text x={wide ? p.x + 68 : p.x + 56} y={p.y + 10} class="tool">{o.lines[0]}</text>
+                <text x={wide ? p.x + 68 : p.x + 56} y={p.y + (wide ? 33 : 31)} class="tool">{o.lines[1]}</text>
+              </g>
+            );
+          })}
+        </svg>
+      );
+    })
+  }
+</div>
+
+<style>
+  .conn {
+    overflow: hidden;
+    border-radius: 1.75rem;
+    background: radial-gradient(120% 90% at 50% 50%, #2b2070, #100d2b 70%);
+    padding: 1rem;
+  }
+  .name {
+    fill: #fff;
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 640;
+    letter-spacing: -0.02em;
+  }
+  .tool {
+    fill: #cfcaf7;
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 520;
+  }
+  .plat {
+    fill: #100d2b;
+    font-family: var(--font-display);
+    font-weight: 640;
+    letter-spacing: -0.02em;
+  }
+  /* A thin current runs inside each band, in towards the mark and out again. */
+  .stream {
+    fill: none;
+    stroke-linecap: round;
+    stroke-dasharray: 34 90;
+    opacity: 0.55;
+  }
+  .beat {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @media (min-width: 48rem) {
+    .conn {
+      padding: 1.5rem;
+    }
+    .name {
+      font-size: 19px;
+    }
+    .tool {
+      font-size: 16.5px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .stream {
+      animation: stream 2.6s linear var(--w) infinite;
+    }
+    :global(html[data-js]) .conn .stream {
+      opacity: 0;
+    }
+    :global(html[data-js]) .conn[data-on] .stream {
+      opacity: 0.55;
+      transition: opacity 600ms linear 2.4s;
+    }
+    .beat {
+      animation: beat 2.6s ease-out infinite;
+    }
+  }
+  @keyframes stream {
+    from { stroke-dashoffset: 124; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes beat {
+    from { transform: scale(1); opacity: 1; }
+    to { transform: scale(1.35); opacity: 0; }
+  }
+</style>

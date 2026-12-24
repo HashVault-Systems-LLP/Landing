@@ -1,0 +1,112 @@
+---
+// The site's one AI agent: a small hovering robot with a dark visor and a spark on its antenna.
+// Drawn around its own centre, about 42 wide and 52 tall at scale 1. Goes inside an <svg>,
+// inside a .play picture if it should change its mood (`at`).
+//   search  wide eyes, looking about
+//   calm    nothing here: eyes closed, content
+//   found   something is open: coral eyes and spark
+interface Props {
+  x: number;
+  y: number;
+  scale?: number;
+  shell?: "white" | "lilac" | "indigo";
+  tone?: "search" | "calm" | "found";
+  /** Seconds into the picture at which it stops searching and takes its tone. */
+  at?: number;
+  /** For an agent that finds something: its eyes are coral between these two moments, then it takes its tone. */
+  found?: [from: number, to: number];
+  /** While it searches, light falls on whatever is below it. */
+  beam?: boolean;
+  /** Offsets the hover, so a group never bobs in step. */
+  beat?: number;
+}
+const { x, y, scale = 1, shell = "white", tone = "search", found, at = found?.[1], beam = false, beat = 0 } = Astro.props;
+const [body, trim] = { white: ["#fff", "#9f94eb"], lilac: ["#d3d3f6", "#5948d2"], indigo: ["#9f94eb", "#fff"] }[shell];
+const spark = "M0-33.500C.9-28.900 2.100-27.700 6.700-26.800 2.100-25.900.9-24.700 0-20.100-.9-24.700-2.100-25.900-6.700-26.800-2.100-27.700-.9-28.900 0-33.500Z";
+const swaps = at !== undefined && tone !== "search";
+const looksUntil = found?.[0] ?? at;
+---
+
+<g transform={`translate(${x} ${y}) scale(${scale})`}>
+  <g class="hover" style={`--b:${-beat}s`}>
+    {beam && swaps && <g class="out" style={`--d:${looksUntil}s`}><path d="M-6 20H6L25 62H-25Z" fill="#fff" opacity=".34" /></g>}
+    <!-- One dark edge round the whole robot keeps it readable on any ground -->
+    <g fill="#100d2b" stroke="#100d2b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M0-16V-22" fill="none" stroke-width="7"></path>
+      <path d={spark} stroke-width="4"></path>
+      <rect x="-21" y="-8" width="42" height="13" rx="4"></rect>
+      <rect x="-17" y="-17" width="34" height="28" rx="12"></rect>
+      <path d="M-9 13H9C9 20 5 23.500 0 23.500S-9 20-9 13Z"></path>
+    </g>
+    <path d="M0-16V-22" stroke={trim} stroke-width="2.600"></path>
+    <path d={spark} fill={trim}></path>
+    <rect x="-21" y="-8" width="42" height="13" rx="4" fill={trim}></rect>
+    <rect x="-17" y="-17" width="34" height="28" rx="12" fill={body}></rect>
+    <path d="M-9 13H9C9 20 5 23.500 0 23.500S-9 20-9 13Z" fill={trim}></path>
+    <rect x="-13" y="-11" width="26" height="16" rx="8" fill="#100d2b"></rect>
+    {
+      (tone === "search" || swaps) && (
+        <g class={swaps ? "out" : undefined} style={swaps ? `--d:${looksUntil}s` : undefined}>
+          <g class="look" fill="#d3d3f6" style={`--b:${-beat}s`}>
+            <rect x="-7.500" y="-7" width="4.600" height="8" rx="2.300" />
+            <rect x="2.900" y="-7" width="4.600" height="8" rx="2.300" />
+          </g>
+        </g>
+      )
+    }
+    {
+      found && (
+        <g class="out" style={`--d:${found[1]}s`}>
+          <g class="pop" style={`--d:${found[0]}s;--s:1`} fill="#ff6b6c">
+            <path d={spark} />
+            <circle cx="-5.300" cy="-3" r="3.500" />
+            <circle cx="5.300" cy="-3" r="3.500" />
+          </g>
+        </g>
+      )
+    }
+    {
+      tone === "calm" && (
+        <g class={swaps ? "pop" : undefined} style={swaps ? `--d:${at! + 0.15}s;--s:1` : undefined}>
+          <path d="M-8.200-1.600a3.200 3.200 0 0 1 6.400 0M1.800-1.600a3.200 3.200 0 0 1 6.400 0" fill="none" stroke="#d3d3f6" stroke-width="2.400" stroke-linecap="round" />
+        </g>
+      )
+    }
+    {
+      tone === "found" && (
+        <g class={swaps ? "pop" : undefined} style={swaps ? `--d:${at}s;--s:1` : undefined} fill="#ff6b6c">
+          <path d={spark} />
+          <circle cx="-5.300" cy="-3" r="3.500" />
+          <circle cx="5.300" cy="-3" r="3.500" />
+        </g>
+      )
+    }
+  </g>
+</g>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.play[data-on]) .hover {
+      animation: agent-hover 2.6s ease-in-out var(--b, 0s) infinite;
+    }
+    :global(.play[data-on]) .look {
+      animation: agent-look 1.5s ease-in-out var(--b, 0s) infinite;
+    }
+  }
+  @keyframes agent-hover {
+    50% {
+      transform: translateY(-3px);
+    }
+  }
+  @keyframes agent-look {
+    0%,
+    30%,
+    100% {
+      transform: translateX(-2.2px);
+    }
+    50%,
+    80% {
+      transform: translateX(2.2px);
+    }
+  }
+</style>

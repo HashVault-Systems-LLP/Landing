@@ -1,10 +1,9 @@
-// The long-form half of each service page: a plain-language overview, the coverage map
+// The long-form half of each service page: the coverage map
 // (areas and the specific checks in each), the engagement phases with what each one
 // produces, and what we need from you. Keyed by service slug (see services.ts).
 // Describe method and scope only: no client names, results or numbers we can't back up.
 
 export type ServiceDetail = {
-  overview: readonly string[];
   coverage: readonly { area: string; summary: string; checks: readonly string[] }[];
   phases: readonly { title: string; body: string; out: string }[];
   needs: readonly string[];
@@ -24,10 +23,6 @@ const retest = {
 
 export const serviceDetail: Record<string, ServiceDetail> = {
   "web-application": {
-    overview: [
-      "A web application test looks at your app the way an attacker would: first as an anonymous visitor, then as each kind of logged-in user. We map every page, request and role, then try to read data, take actions and reach accounts that should be out of reach.",
-      "AI agents handle the breadth: crawling, fuzzing every parameter, trying thousands of payload variations. The serious findings usually come from the part tools can't do, which is understanding what your app is meant to allow and finding the request that breaks that rule.",
-    ],
     coverage: [
       {
         area: "Authentication & sessions",
@@ -110,10 +105,6 @@ export const serviceDetail: Record<string, ServiceDetail> = {
   },
 
   api: {
-    overview: [
-      "An API test covers every endpoint your API exposes, not just the ones your app happens to call. We build an inventory from your specification, collections and live traffic, then test each endpoint with identities swapped between users, roles and tenants.",
-      "Most serious API bugs are authorisation bugs: an endpoint that returns or changes an object without checking who's asking. Scanners can't see them, because the response looks perfectly normal. Only the data in it is wrong.",
-    ],
     coverage: [
       {
         area: "Authorisation",
@@ -192,10 +183,6 @@ export const serviceDetail: Record<string, ServiceDetail> = {
   },
 
   "mobile-application": {
-    overview: [
-      "Once it's published, your app is a package anyone can download, unpack and run on a phone they control. We look at what's inside it, what it stores on the device, what it sends over the network, and what its backend accepts without checking.",
-      "We test on rooted Android and jailbroken iOS devices with instrumentation, so client-side protections can be switched off and the app's real behaviour observed, the way an attacker would see it.",
-    ],
     coverage: [
       {
         area: "Code & secrets",
@@ -272,10 +259,6 @@ export const serviceDetail: Record<string, ServiceDetail> = {
   },
 
   "external-network": {
-    overview: [
-      "An external test starts where any attacker starts: with your name, your domains and your IP ranges. We find everything you expose to the internet, confirm with you that it's yours, and test each service for the weaknesses attackers exploit first.",
-      "It often turns up assets that aren't on anyone's list: an old staging server, a forgotten subdomain, a management panel left open. Finding those is part of the job.",
-    ],
     coverage: [
       {
         area: "Discovery",
@@ -350,10 +333,6 @@ export const serviceDetail: Record<string, ServiceDetail> = {
   },
 
   "internal-network-ad": {
-    overview: [
-      "An internal test assumes the first part of an attack has already worked: someone clicked a phishing link, or a laptop was stolen. Starting from one ordinary user account on one machine, we find out how far an attacker can get, and how quickly.",
-      "Most internal paths run through Active Directory: weak service account passwords, misconfigured permissions, and certificate templates that let an ordinary user become a domain administrator. We map those paths, then walk them carefully.",
-    ],
     coverage: [
       {
         area: "Active Directory",
@@ -422,10 +401,6 @@ export const serviceDetail: Record<string, ServiceDetail> = {
   },
 
   cloud: {
-    overview: [
-      "A cloud assessment reviews how your AWS, Azure or GCP accounts are set up: who can do what, what's exposed to the internet, what's logged and what's encrypted. It runs with read-only access, so nothing in your environment changes.",
-      "Benchmarks produce long lists. We go further and trace which misconfigurations actually connect: the public resource, the over-privileged role and the missing log that together hand an attacker your data.",
-    ],
     coverage: [
       {
         area: "Identity & access",
@@ -482,7 +457,7 @@ export const serviceDetail: Record<string, ServiceDetail> = {
       },
       {
         title: "Benchmark and review",
-        body: "Automated checks against the CIS benchmark for your provider, reviewed by hand to cut the noise.",
+        body: "Automated checks against the CIS benchmark for your provider, then reviewed by an analyst to cut the noise.",
         out: "A prioritised list, not a raw scanner dump",
       },
       {
@@ -502,10 +477,6 @@ export const serviceDetail: Record<string, ServiceDetail> = {
   },
 
   "ai-llm-mcp": {
-    overview: [
-      "An AI security test looks at everything around the model: the system prompt, the documents it retrieves, the tools it can call, the MCP servers it connects to, and the people and content that can talk to it. That's where the risk lives, whichever model sits underneath.",
-      "We test for the failures specific to AI systems: instructions hidden in content the model reads, data it can be talked into revealing, and tools that let a manipulated model act on your systems.",
-    ],
     coverage: [
       {
         area: "Prompt injection",

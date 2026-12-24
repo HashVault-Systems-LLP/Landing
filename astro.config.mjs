@@ -11,9 +11,37 @@ export default defineConfig({
   output: "static",
   // Hosted on Vercel: the contact endpoint deploys as a serverless function.
   adapter: vercel(),
-  // One product so far: /products lands on it. Pricing now lives on the services page.
-  // /products/asm is the old URL from before the product moved from EASM to CTEM.
-  redirects: { "/products": "/products/ctem", "/products/asm": "/products/ctem", "/pricing": "/services#pricing" },
+  // Old URLs. The pitch v4 redesign (2026-12-17) folded the Platform sub-pages into anchors on
+  // /platform. The one-stop redesign (2026-12-24) points the old /solve and /use-cases pages at
+  // the matching /solutions page.
+  redirects: {
+    "/products": "/platform",
+    "/products/asm": "/platform",
+    "/products/ctem": "/platform",
+    "/pricing": "/services",
+    "/platform/tour": "/platform#example",
+    "/platform/discover": "/platform#find",
+    "/platform/validate": "/platform#prove",
+    "/platform/mobilise": "/platform#mobilise",
+    "/platform/safety": "/platform#safety",
+    "/platform/integrations": "/platform#integrations",
+    "/platform/roadmap": "/platform#status",
+    "/solve/ai-exposure": "/solutions/ai-security",
+    "/solve/exploitability": "/solutions/alerts-to-fixes",
+    "/solve/remediation": "/solutions/alerts-to-fixes",
+    "/use-cases/audit-compliance": "/solutions/proof-for-customers",
+    "/use-cases/pre-launch": "/services",
+    "/use-cases/enterprise-deals": "/solutions/proof-for-customers",
+    "/use-cases/ai-features": "/solutions/ai-security",
+    "/use-cases/cloud-migration": "/services/cloud",
+    "/use-cases/ransomware-readiness": "/services/internal-network-ad",
+    "/industries/banking": "/services",
+    "/industries/healthcare": "/services",
+    "/industries/fintech": "/#who",
+    "/industries/saas": "/#who",
+    "/solutions": "/#problems",
+    "/services/managed-security": "/managed-security",
+  },
   integrations: [react(), mdx(), sitemap()],
   env: {
     schema: {

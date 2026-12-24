@@ -1,0 +1,81 @@
+---
+// /learn/ctem: a plain explainer of the CTEM framework, then a short bridge to the platform.
+import Base from "../../layouts/Base.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import CtaPanel from "../../components/v4/CtaPanel.astro";
+import Sky from "../../components/v4/Sky.astro";
+import WheelScene from "../../components/v4/scenes/WheelScene.astro";
+import { learnCtem } from "../../content/learn";
+---
+
+<Base
+  title="What is CTEM? Continuous threat exposure management explained | HashVault"
+  description="Continuous threat exposure management (CTEM) explained: the five stages (scope, discover, prioritise, validate, mobilise) and how CTEM differs from vulnerability management, attack surface management and penetration testing."
+  hero="paper"
+>
+  <SiteHeader />
+
+  <main id="main">
+    <Sky night eager into="#fff">
+      <div class="shell pt-16 pb-[18rem] text-center sm:pt-20 lg:pb-[22rem]">
+        <h1 class="d-lg rise mx-auto max-w-[16.7em]">{learnCtem.title}</h1>
+        <p class="lead rise mx-auto mt-6 !text-white" style="--i:1">{learnCtem.body}</p>
+      </div>
+    </Sky>
+
+    <section class="g-white scroll-mt-20" id="stages">
+      <div class="shell pad">
+        <h2 class="d-lg reveal">{learnCtem.stagesTitle}</h2>
+        <p class="lead mt-4">When the last stage is done, the first one starts again.</p>
+        <div class="mx-auto mt-12 max-w-[46rem]"><WheelScene /></div>
+        <dl class="mt-16">
+          {
+            learnCtem.stages.map((s) => (
+              <div class="grid gap-x-10 gap-y-2 border-t border-line py-7 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+                <dt class="d-md">{s.title}</dt>
+                <dd>
+                  <p class="h3">{s.question}</p>
+                  <p class="body mt-2">{s.body}</p>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </section>
+
+    <section class="g-paper scroll-mt-20" id="versus">
+      <div class="shell pad">
+        <h2 class="d-lg reveal max-w-[15.2em]">{learnCtem.versusTitle}</h2>
+        <ul class="cols mt-12 grid gap-y-10 lg:grid-cols-3">
+          {
+            learnCtem.versus.map((v, i) => (
+              <li class="reveal" style={`--i:${i}`}>
+                <h3 class="h3">{v.title}</h3>
+                <p class="body mt-3">{v.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="fine mt-10 max-w-2xl">{learnCtem.note}</p>
+      </div>
+    </section>
+
+    <CtaPanel title={learnCtem.bridge.title} body={learnCtem.bridge.body} href={learnCtem.bridge.cta.href} label={learnCtem.bridge.cta.label} />
+  </main>
+
+  <SiteFooter />
+</Base>
+
+<style>
+  @media (min-width: 64rem) {
+    .cols li + li {
+      padding-left: clamp(1.5rem, 3.5vw, 3.5rem);
+      background: radial-gradient(circle, #b9b2f1 1.2px, transparent 1.5px) 0 0 / 4px 10px repeat-y;
+    }
+    .cols li:not(:last-child) {
+      padding-right: 1.5rem;
+    }
+  }
+</style>

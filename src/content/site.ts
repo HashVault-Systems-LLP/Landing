@@ -1,9 +1,6 @@
-// Site-wide facts: company, navigation and footer. Page copy lives in home.ts, product.ts,
-// services.ts, industries.ts, workshops.ts and about.ts.
-import { industries } from "./industries";
+// Site-wide facts: company, navigation and footer (one-stop redesign, 2026-12-24).
 import { services } from "./services";
-import { solves } from "./solve";
-import { useCases } from "./use-cases";
+import { solutions } from "./solutions";
 
 export const contactEmail = "hello@hashvaultsystems.com";
 export const discordUrl = "https://discord.gg/vzkckMfD9B";
@@ -15,147 +12,144 @@ export const company = {
   url: "https://hashvaultsystems.com",
 } as const;
 
-export const productName = "HashVault CTEM";
-export const productHref = "/products/ctem";
+// The product has no name of its own yet (founder decision, 2026-12-24).
+/** Inside a sentence: "shape the HashVault platform". */
+export const productName = "the HashVault platform";
+/** At the start of a sentence, and in page titles. */
+export const productFull = "The HashVault platform";
+export const productHref = "/platform";
+export const partnersHref = "/platform/design-partners";
+/** Where every "talk to us" action lands: one form that routes by what the visitor needs. */
+export const contactHref = "/contact";
 
-// Header button on the home page and on any page without its own.
-export const defaultCta = {
-  label: "Request a quote",
-  href: "/#contact",
+/** The line. Defined once so it never drifts. */
+export const line = {
+  a: "One security partner",
+  b: "for your whole company.",
 } as const;
 
-// The main pages. `match` lists the path prefixes that belong to the page (nav highlight
-// and header button); `cta` is the header button there.
-export const pages = [
-  {
-    label: "Services",
-    href: "/services",
-    match: ["/services", "/industries", "/use-cases", "/solve"],
-    cta: { label: "Request a quote", href: "/services#scope" },
-  },
+export const defaultCta = { label: "Talk to us", href: contactHref } as const;
+
+export type NavItem = { label: string; href: string; note?: string };
+export type NavGroup = {
+  label: string;
+  /** Paths that mark this group as the current one. */
+  match: readonly string[];
+  sections: readonly { title?: string; items: readonly NavItem[] }[];
+};
+
+// The header: five groups and one button.
+export const nav: readonly NavGroup[] = [
   {
     label: "Platform",
-    href: productHref,
-    match: ["/products"],
-    cta: { label: "Get early access", href: `${productHref}#early-access` },
+    match: ["/platform", "/learn"],
+    sections: [
+      {
+        title: "In development",
+        items: [
+          { label: "How the platform works", href: productHref, note: "Find, prove, own, fix, close" },
+          { label: "One exposure, start to finish", href: `${productHref}#example`, note: "A worked example" },
+          { label: "Safety", href: `${productHref}#safety`, note: "Proof without damage" },
+        ],
+      },
+      {
+        title: "Get involved",
+        items: [
+          { label: "Design partners", href: partnersHref, note: "Help shape the first version" },
+          { label: "What is CTEM?", href: "/learn/ctem", note: "The idea behind it, in plain words" },
+        ],
+      },
+    ],
+  },
+  {
+    label: "Services",
+    match: ["/services", "/managed-security", "/workshops"],
+    sections: [
+      {
+        title: "Run by our team",
+        items: [
+          { label: "Managed security", href: "/managed-security", note: "Your security team, all year" },
+          { label: "Workshops and training", href: "/workshops", note: "Hands-on, led by practitioners" },
+        ],
+      },
+      {
+        title: "Penetration testing",
+        items: [...services.map((s) => ({ label: s.short, href: `/services/${s.slug}` })), { label: "All penetration testing", href: "/services" }],
+      },
+    ],
+  },
+  {
+    label: "Solutions",
+    match: ["/solutions"],
+    sections: [
+      {
+        title: "The problem you have",
+        items: solutions.map((s) => ({ label: s.name, href: `/solutions/${s.slug}`, note: s.pain })),
+      },
+    ],
   },
   {
     label: "Resources",
-    href: "/resources",
-    match: ["/resources"],
-    cta: { label: "Request a quote", href: "/services#scope" },
+    match: ["/resources", "/community", "/blog"],
+    sections: [
+      {
+        items: [
+          { label: "Research and blog", href: "/community", note: "Notes from real engagements" },
+          { label: "Free subdomain finder", href: "/resources", note: "The names on public record for your domain" },
+          { label: "Sample reports", href: "/services#reports", note: "Read the work before you buy it" },
+        ],
+      },
+    ],
   },
   {
-    label: "Training & workshops",
-    href: "/workshops",
-    match: ["/workshops"],
-    cta: { label: "Book a workshop", href: "/workshops#book" },
+    label: "Company",
+    match: ["/about", "/trust", "/contact"],
+    sections: [
+      {
+        items: [
+          { label: "About", href: "/about", note: "Who we are" },
+          { label: "Trust and security", href: "/trust", note: "How we handle access and data" },
+          { label: "Contact", href: contactHref, note: "Talk to the people who do the work" },
+        ],
+      },
+    ],
   },
-  {
-    label: "About us",
-    href: "/about",
-    match: ["/about"],
-    cta: { label: "Get in touch", href: "/about#contact" },
-  },
-] as const;
-
-// The Company menu in the header.
-export const companyMenu = {
-  label: "Company",
-  match: ["/about", "/community", "/blog"],
-  links: [
-    {
-      label: "About us",
-      href: "/about",
-      body: "Who we are and who leads the work",
-    },
-    {
-      label: "Community & blog",
-      href: "/community",
-      body: "Research and field notes",
-    },
-  ],
-} as const;
-
-// The Services menu: the problems we solve, then every service, industry and use-case page.
-export const servicesMenu = {
-  solves: solves.map((s) => ({
-    slug: s.slug,
-    label: s.short,
-    href: `/solve/${s.slug}`,
-  })),
-  services: services.map((s) => ({
-    slug: s.slug,
-    label: s.name,
-    href: `/services/${s.slug}`,
-  })),
-  industries: industries.map((i) => ({
-    slug: i.slug,
-    label: i.name,
-    href: `/industries/${i.slug}`,
-  })),
-  useCases: useCases.map((u) => ({
-    slug: u.slug,
-    label: u.short,
-    href: `/use-cases/${u.slug}`,
-  })),
-} as const;
-
-/** The brand line. Defined once, so the homepage, the footer and anything else never drift. */
-export const tagline = "Always watching, always testing.";
+];
 
 export const footer = {
-  // Not the tagline: a plain description of what we do, under the logo.
-  blurb:
-    "Penetration testing and AI security, with every finding verified by hand. From Bengaluru.",
+  blurb: "HashVault is one security partner for your whole company: managed security, penetration testing and training today, and a platform in development. From Bengaluru.",
   columns: [
     {
-      title: "What we solve",
-      links: solves.map((s) => ({
-        label: s.name,
-        href: `/solve/${s.slug}`,
-      })),
+      title: "Platform",
+      links: [
+        { label: "How the platform works", href: productHref },
+        { label: "One exposure, start to finish", href: `${productHref}#example` },
+        { label: "Safety", href: `${productHref}#safety` },
+        { label: "Design partners", href: partnersHref },
+        { label: "What is CTEM?", href: "/learn/ctem" },
+      ],
     },
     {
       title: "Services",
       links: [
-        ...services.map((s) => ({
-          label: s.name,
-          href: `/services/${s.slug}`,
-        })),
-        { label: "All services", href: "/services" },
+        { label: "Managed security", href: "/managed-security" },
+        ...services.map((s) => ({ label: s.short, href: `/services/${s.slug}` })),
+        { label: "All penetration testing", href: "/services" },
+        { label: "Workshops and training", href: "/workshops" },
       ],
     },
     {
-      title: "Industries",
-      links: industries.map((i) => ({
-        label: i.name,
-        href: `/industries/${i.slug}`,
-      })),
-    },
-    {
-      title: "Use cases",
-      links: useCases.map((u) => ({
-        label: u.name,
-        href: `/use-cases/${u.slug}`,
-      })),
-    },
-    {
-      title: "Platform",
-      links: [
-        { label: productName, href: productHref },
-        { label: "How it works", href: `${productHref}#how-it-works` },
-        { label: "Safety model", href: `${productHref}#safety` },
-        { label: "Early access", href: `${productHref}#early-access` },
-      ],
+      title: "Solutions",
+      links: solutions.map((s) => ({ label: s.name, href: `/solutions/${s.slug}` })),
     },
     {
       title: "Company",
       links: [
-        { label: "About us", href: "/about" },
-        { label: "Training & workshops", href: "/workshops" },
-        { label: "Community & blog", href: "/community" },
+        { label: "About", href: "/about" },
+        { label: "Trust and security", href: "/trust" },
+        { label: "Research and blog", href: "/community" },
         { label: "Free subdomain finder", href: "/resources" },
+        { label: "Contact", href: contactHref },
         { label: "Privacy", href: "/privacy" },
       ],
     },
@@ -163,6 +157,6 @@ export const footer = {
 } as const;
 
 export const community = {
-  title: "Join a community of growing cyber enthusiasts",
-  body: "Research, practitioner insights and field notes from real engagements.",
+  title: "Join the community",
+  body: "Research, practitioner notes and field notes from real engagements, on our Discord.",
 } as const;

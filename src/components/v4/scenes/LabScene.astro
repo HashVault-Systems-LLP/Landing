@@ -1,0 +1,242 @@
+---
+// /workshops: the live lab as a race. Three teams at one long desk; every weak spot they find
+// hoists their flag one step. The team in last place gets going late and wins.
+const step = 46;
+const top = (level: number) => 30 + (5 - level) * step;
+const teams = [
+  { name: "Team 1", pole: 26, end: 3, flag: "#100d2b", text: "#fff", shirt: ["#100d2b", "#4d3eb8"], hair: ["short", "bun"], cls: "one", at: [0.4, 1.7] },
+  { name: "Team 2", pole: 196, end: 4, flag: "#9f94eb", text: "#100d2b", shirt: ["#9f94eb", "#5948d2"], hair: ["long", "short"], cls: "two", at: [0.7, 1.1, 2.1] },
+  { name: "Team 3", pole: 366, end: 5, flag: "#5948d2", text: "#fff", shirt: ["#5948d2", "#9f94eb"], hair: ["bun", "long"], cls: "three", at: [] },
+];
+const hair: Record<string, string> = {
+  short: "M-17-1a17 17.5 0 0 1 34-1c-8 0-13-3-17-8-3 5-9 8-17 9Z",
+  bun: "M-17 1a17 18 0 0 1 34 0c-5-8-11-11-17-11s-12 3-17 11ZM-8-21a8 7.5 0 1 1 16 0c0 4-4 6-8 6s-8-2-8-6Z",
+  long: "M-18 20c-3-8-2-15-1-21a19 18.5 0 0 1 38 0c1 6 2 13-1 21h-8V0C5-1 0-5-2-9-4-4-7-1-11 0v20Z",
+};
+const flag = (w: number) => `M0 0H${w}L${w - 18} 25 ${w} 50H0Z`;
+const bits = [
+  { x: 352, y: 34, r: 20, c: "#9f94eb" },
+  { x: 346, y: 74, r: 60, c: "#100d2b" },
+  { x: 392, y: 14, r: -30, c: "#5948d2" },
+  { x: 452, y: 12, r: 40, c: "#5948d2" },
+  { x: 508, y: 28, r: 15, c: "#9f94eb" },
+  { x: 502, y: 96, r: -20, c: "#100d2b" },
+  { x: 424, y: 104, r: 50, c: "#9f94eb" },
+];
+---
+
+<div class="win play p-2" data-play="10">
+  <svg
+    viewBox="0 0 520 408"
+    class="block h-auto w-full"
+    role="img"
+    aria-label="Three teams race in a live practice lab. Each weak spot they find raises their flag, and the team in last place catches up and wins."
+  >
+    <!-- The wall they race up -->
+    <rect x="0" y="0" width="520" height="368" rx="16" fill="#ecebfb"></rect>
+    {[0, 1, 2, 3, 4].map((i) => <path d={`M4 ${top(i + 1) + 25}H518`} stroke="#d3d3f6" stroke-width="3" stroke-dasharray="1 10" stroke-linecap="round" />)}
+
+    {
+      teams.map((t) => (
+        <>
+          <rect x={t.pole - 4} y="14" width="8" height="344" rx="4" fill="#fff" />
+          <circle cx={t.pole} cy="14" r="9" fill={t.flag} />
+          <g class:list={["flag", t.cls]} style={`--end:${top(t.end)}px`}>
+            <g class="wave" style={`--w:-${t.pole * 3}ms`}>
+              <path d={flag(136)} transform={`translate(${t.pole} 0)`} fill={t.flag} />
+              <text x={t.pole + 60} y="33" text-anchor="middle" class="pt" style={`font-size:24px;font-weight:680;fill:${t.text}`}>{t.name}</text>
+            </g>
+          </g>
+        </>
+      ))
+    }
+
+    <!-- The teams -->
+    {
+      teams.map((t) => (
+        <g transform={`translate(${t.pole + 66} 0)`}>
+          {[-32, 32].map((x, i) => (
+            <g class:list={["head", t.cls]} style={`--n:${i}`}>
+              <g transform={`translate(${x} -8)`}>
+                {t.cls === "three" && i === 1 && (
+                  <g class="pop" style="--d:2.75s;--s:1"><path d="M20 336C38 322 40 304 35 284" fill="none" stroke={t.shirt[i]} stroke-width="13" stroke-linecap="round" /><circle cx="34" cy="279" r="8" fill="#fff" /></g>
+                )}
+                {t.cls === "three" && i === 0 && (
+                  <g class="pop" style="--d:3.9s;--s:1"><path d="M-20 336C-36 324-38 306-32 288" fill="none" stroke={t.shirt[i]} stroke-width="13" stroke-linecap="round" /><circle cx="-31" cy="283" r="8" fill="#d3d3f6" /></g>
+                )}
+                <path d="M-28 396v-56a22 22 0 0 1 22-20H6a22 22 0 0 1 22 20v56Z" fill={t.shirt[i]} />
+                <path d="M-6 312H6v10a6 6 0 0 1-12 0Z" fill={i ? "#fff" : "#d3d3f6"} />
+                <circle cx="0" cy="299" r="16" fill={i ? "#fff" : "#d3d3f6"} />
+                <path d={hair[t.hair[i]]} transform="translate(0 298)" fill="#100d2b" />
+              </g>
+            </g>
+          ))}
+          <path d="M-32 330a7 7 0 0 1 7-7h50a7 7 0 0 1 7 7v38h-64Z" fill="#fff" stroke="#d3d3f6" stroke-width="2.5" />
+          <circle cx="0" cy="346" r="5" fill="#5948d2" />
+        </g>
+      ))
+    }
+    <rect x="0" y="364" width="520" height="44" rx="14" fill="#100d2b"></rect>
+    <rect x="0" y="364" width="520" height="13" rx="6" fill="#4d3eb8"></rect>
+
+    <!-- Each find -->
+    {
+      teams.map((t) =>
+        t.at.map((d, i) => (
+          <g class="find" style={`--d:${(d - 0.12).toFixed(2)}s`}>
+            <g transform={`translate(${t.pole + 66} ${i % 2 ? 250 : 262})`}>
+              <circle r="15" fill="#ff6b6c" />
+              <path d="M0-6.5v7M0 6.2v.1" stroke="#fff" stroke-width="4" stroke-linecap="round" />
+            </g>
+          </g>
+        )),
+      )
+    }
+    <g class="pop" style="--d:2.7s"><g class="shout">
+      <path d="M372 200h122a14 14 0 0 1 14 14v26a14 14 0 0 1-14 14h-46l-12 15-4-15h-60a14 14 0 0 1-14-14v-26a14 14 0 0 1 14-14Z" fill="#fff"></path>
+      <circle cx="379" cy="227" r="13" fill="#5948d2"></circle><path d="m373 227 4.5 4.5 8-9" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      <g class="out" style="--d:4s"><circle cx="379" cy="227" r="13.5" fill="#ff6b6c"></circle><path d="M379 221v6M379 233v.1" stroke="#fff" stroke-width="4" stroke-linecap="round"></path></g>
+      <text x="447" y="235" text-anchor="middle" class="pt" style="font-size:23px;font-weight:680">Found it!</text>
+    </g></g>
+
+    {bits.map((b, i) => <g class="pop" style={`--d:${(3.95 + i * 0.04).toFixed(2)}s;--s:.2`}><rect x={b.x - 4} y={b.y - 7} width="8" height="14" rx="2.5" fill={b.c} transform={`rotate(${b.r} ${b.x} ${b.y})`} /></g>)}
+  </svg>
+</div>
+
+<style>
+  .flag {
+    transform: translateY(var(--end));
+  }
+  .find {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Go back to the start at once; a half-faded part would hang there until its turn. */
+    :global(html[data-js]) .play:not([data-on]) :is(.pop, .out) {
+      transition: none;
+    }
+    :global(html[data-js]) .play .flag {
+      transform: translateY(214px);
+    }
+    :global(html[data-js]) .play[data-on] .flag {
+      animation: up-one 4.4s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+    }
+    :global(html[data-js]) .play[data-on] .flag.two {
+      animation-name: up-two;
+    }
+    :global(html[data-js]) .play[data-on] .flag.three {
+      animation-name: up-three;
+    }
+    :global(html[data-js]) .play[data-on] .find {
+      animation: find 620ms ease-out var(--d) both;
+    }
+    .wave {
+      transform-box: fill-box;
+      transform-origin: 0 50%;
+    }
+    :global(html[data-js]) .play[data-on] .wave {
+      animation: wave 1.5s ease-in-out var(--w) infinite alternate;
+    }
+    .shout {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    :global(html[data-js]) .play[data-on] .shout {
+      animation: shout 0.6s ease-in-out 3.1s 2;
+    }
+    :global(html[data-js]) .play[data-on] .head {
+      animation: nod 1.1s ease-in-out calc(var(--n) * -0.5s) infinite alternate;
+    }
+    :global(html[data-js]) .play[data-on] .head.three {
+      animation: cheer 0.36s ease-out 3.9s 6 alternate;
+    }
+  }
+  /* Levels are 46 apart: 214, 168, 122, 76, 30. */
+  @keyframes up-one {
+    0%,
+    9% {
+      transform: translateY(214px);
+    }
+    16%,
+    38.6% {
+      transform: translateY(168px);
+    }
+    46%,
+    100% {
+      transform: translateY(122px);
+    }
+  }
+  @keyframes up-two {
+    0%,
+    16% {
+      transform: translateY(214px);
+    }
+    23%,
+    25% {
+      transform: translateY(168px);
+    }
+    32%,
+    47.7% {
+      transform: translateY(122px);
+    }
+    55%,
+    100% {
+      transform: translateY(76px);
+    }
+  }
+  @keyframes up-three {
+    0%,
+    58% {
+      transform: translateY(214px);
+    }
+    66%,
+    72% {
+      transform: translateY(122px);
+    }
+    79%,
+    85% {
+      transform: translateY(76px);
+    }
+    92%,
+    100% {
+      transform: translateY(30px);
+    }
+  }
+  @keyframes shout {
+    50% {
+      transform: scale(1.09);
+    }
+  }
+  @keyframes find {
+    0% {
+      opacity: 0;
+      transform: translateY(26px);
+    }
+    30%,
+    60% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-26px);
+    }
+  }
+  @keyframes wave {
+    from {
+      transform: skewY(-2.5deg);
+    }
+    to {
+      transform: skewY(3deg) scaleX(0.965);
+    }
+  }
+  @keyframes nod {
+    to {
+      transform: translateY(3px);
+    }
+  }
+  @keyframes cheer {
+    to {
+      transform: translateY(-9px);
+    }
+  }
+</style>

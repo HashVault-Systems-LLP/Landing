@@ -1,0 +1,19 @@
+---
+// A blog post as one open row: title, one line, date. The list draws the hairlines.
+// Used by /community and by "Keep reading" under a post.
+import { excerptOf, formatDate, type Post } from "../../lib/blog";
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+---
+
+<li class="group relative grid gap-x-12 gap-y-3 border-b border-line py-7 md:grid-cols-[minmax(0,1fr)_auto] md:items-baseline">
+  <div>
+    <h3 class="h3">
+      <a href={`/blog/${post.id}`} class="transition-colors group-hover:text-[var(--accent)] after:absolute after:inset-0">{post.data.title}</a>
+    </h3>
+    <p class="body mt-2 line-clamp-2">{excerptOf(post, 18)}</p>
+  </div>
+  <p class="fine whitespace-nowrap">{formatDate(post.data.date)}{post.data.readTime && <span>, {post.data.readTime}</span>}</p>
+</li>

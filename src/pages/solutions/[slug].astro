@@ -1,0 +1,119 @@
+---
+// /solutions/<slug>: one pain point, in the buyer's words (one-stop redesign, 2026-12-24).
+// The pain and its picture → what goes wrong, with any published numbers → how we help
+// (offers, with their status) → what you get → other problems → talk to us.
+import Base from "../../layouts/Base.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import CheckList from "../../components/v4/CheckList.astro";
+import Columns from "../../components/v4/Columns.astro";
+import CtaPanel from "../../components/v4/CtaPanel.astro";
+import Ground from "../../components/v4/Ground.astro";
+import RelatedSolutions from "../../components/v4/RelatedSolutions.astro";
+import Status from "../../components/v4/Status.astro";
+import SolutionScene from "../../components/v4/scenes/SolutionScene.astro";
+import { offers } from "../../content/offers";
+import { solutions, type Solution } from "../../content/solutions";
+import { btnPrimary } from "../../lib/ui";
+
+export function getStaticPaths() {
+  return solutions.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+}
+interface Props {
+  s: Solution;
+}
+const { s } = Astro.props;
+const talk = `/contact?need=${s.need}`;
+---
+
+<Base title={`${s.name} | HashVault`} description={`${s.pain} ${s.summary}`}>
+  <SiteHeader />
+
+  <main id="main">
+    <section class="g-violet">
+      <div class="shell grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:py-24">
+        <div>
+          <h1 class="d-lg rise">{s.pain}</h1>
+          <p class="lead rise mt-6 !text-white" style="--i:1">{s.lead}</p>
+          <a href={talk} class:list={[btnPrimary, "rise mt-8"]} style="--i:2">Talk to us</a>
+        </div>
+        <div class="rise" style="--i:2"><SolutionScene slug={s.slug} /></div>
+      </div>
+    </section>
+
+    <Ground ground="white" id="wrong">
+      <h2 class="d-lg reveal">What goes wrong</h2>
+      <Columns items={s.wrong} class="mt-12" />
+      {
+        s.stats && (
+          <ul class="play mt-16 grid gap-x-16 gap-y-12 md:mt-20 md:grid-cols-2" data-play="600">
+            {s.stats.map((st, i) => (
+              <li>
+                <p class="d-lg">{st.value}</p>
+                <div class="mt-5 h-3 overflow-hidden rounded-full bg-lilac" aria-hidden="true">
+                  <div class="fill h-full rounded-full bg-violet" style={`width:max(${st.share * 100}%, 5px);--d:${0.2 + i * 0.4}s`} />
+                </div>
+                <p class="lead mt-5">{st.claim}</p>
+                <a href={st.source.url} class="fine mt-2 inline-block underline underline-offset-4" rel="noopener">
+                  {st.source.publisher}, {st.source.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </Ground>
+
+    <Ground ground="paper" id="help">
+      <h2 class="d-lg reveal">How we help</h2>
+      <ul class="mt-8">
+        {
+          s.help.map((h) => {
+            const o = offers[h.offer];
+            return (
+              <li class="group relative grid gap-x-16 gap-y-4 border-line py-9 not-first:border-t lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
+                <div>
+                  <h3 class="d-md transition-colors duration-200 group-hover:text-accent">{o.name}</h3>
+                  <Status status={o.status} class="mt-3" />
+                </div>
+                <div>
+                  <p class="body !text-[1.125rem]">{h.body}</p>
+                  <a href={h.href ?? o.href} class="mt-4 inline-block font-semibold after:absolute after:inset-0">
+                    {h.label ?? o.cta} <span class="inline-block transition-[translate] duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </Ground>
+
+    <Ground ground="night" id="get" class="grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
+      <h2 class="d-lg reveal">What you get</h2>
+      <CheckList items={s.get} class="!gap-5 text-[1.1875rem]" />
+    </Ground>
+
+    <RelatedSolutions except={s.slug} ground="white" />
+
+    <CtaPanel title="Is this your problem?" body="Tell us where you are. The people who would do the work will reply." href={talk} label="Talk to us" />
+  </main>
+
+  <SiteFooter />
+</Base>
+
+<style>
+  /* The published numbers: each bar is filled to its true share. */
+  .fill {
+    transform-origin: left;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-js]) .fill {
+      transform: scaleX(0);
+    }
+    :global(html[data-js]) .play[data-on] .fill {
+      transform: none;
+      transition: transform 1.2s var(--ease) var(--d);
+    }
+  }
+</style>

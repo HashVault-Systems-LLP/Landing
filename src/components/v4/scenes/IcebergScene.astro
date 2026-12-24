@@ -1,0 +1,254 @@
+---
+// "We don't know what we have exposed." The two things you know about stand on the tip. A small
+// submarine goes down with a light and shows what is under the water, then marks it found.
+type Thing = "server" | "browser" | "folder" | "robot";
+const things: { kind: Thing; x: number; y: number; label: string; tx: number; anchor: "start" | "end"; hot: number }[] = [
+  { kind: "server", x: 118, y: 232, label: "Forgotten server", tx: 168, anchor: "start", hot: 0.8 },
+  { kind: "browser", x: 352, y: 290, label: "Old test site", tx: 308, anchor: "end", hot: 1.45 },
+  { kind: "folder", x: 144, y: 340, label: "Open folder", tx: 196, anchor: "start", hot: 2.1 },
+  { kind: "robot", x: 300, y: 402, label: "AI trial", tx: 254, anchor: "end", hot: 2.85 },
+];
+const states = [
+  { cls: "", color: "#9f94eb", delay: 0 },
+  { cls: "hot", color: "#ff6b6c", delay: 0 },
+  { cls: "pop", color: "#4d3eb8", delay: 2.2 },
+];
+const wave = (y: number, h: number) => `M-140 ${y}q35 -${h} 70 0${"t70 0".repeat(11)}`;
+---
+
+<div class="play" data-play="10">
+  <svg viewBox="0 0 560 480" class="block h-auto w-full" role="img" aria-label="An iceberg: your website and email stand above the water, and a small submarine lights up the forgotten server, old test site, open folder and AI trial hidden below.">
+    <defs>
+      <linearGradient id="ib-sea" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#4d3eb8"></stop>
+        <stop offset=".22" stop-color="#2a2064"></stop>
+        <stop offset="1" stop-color="#100d2b"></stop>
+      </linearGradient>
+      <linearGradient id="ib-ice" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ecebfb"></stop>
+        <stop offset="1" stop-color="#b9b0f3"></stop>
+      </linearGradient>
+      <linearGradient id="ib-beam" x1="1" y1="0" x2="0" y2="0">
+        <stop offset="0" stop-color="#fff"></stop>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
+      </linearGradient>
+      <clipPath id="ib-bowl"><path d="M4 0H556V172A276 300 0 0 1 4 172Z"></path></clipPath>
+      <clipPath id="ib-berg"><path d="M58 172H432l-12 62-32 84-38 66-52 62-34 8-66-14-64-52-62-78-30-62 2-36Z"></path></clipPath>
+      <!-- The light stops at the far side of the ice -->
+      <clipPath id="ib-lit"><path d="M600 172H58L44 212 42 248 72 310 134 388 198 440 264 454 298 446V500H600Z"></path></clipPath>
+    </defs>
+
+    <!-- Above the water -->
+    <path d="M206 60V14M322 96V53" stroke="#100d2b" stroke-width="5" stroke-linecap="round"></path>
+    <g class="flag"><path d="M209 13h108l-10 18 10 18H209Z" fill="#fff"></path><text x="216" y="39" class="pt" style="font-size:22.500px">Website</text></g>
+    <g class="flag" style="animation-delay:-1.4s"><path d="M325 53h84l-10 18 10 18h-84Z" fill="#fff"></path><text x="332" y="79" class="pt" style="font-size:22.500px">Email</text></g>
+
+    <!-- The sea -->
+    <g clip-path="url(#ib-bowl)">
+      <path class="wave" d={`${wave(172, 13)}V480H-140Z`} fill="url(#ib-sea)"></path>
+      <path d="M60 176 104 134l36-16 34 8 32-68 42 50 28 8 46-22 44 50 30 6 34 26Z" fill="#fff"></path>
+      <path d="M206 58l42 50-18 34 20 34h-64l10-42-22-8Z" fill="#d3d3f6"></path>
+      <path d="M322 94l44 50 30 6 34 26h-72l-28-48Z" fill="#d3d3f6"></path>
+      <path d="M58 172H432l-12 62-32 84-38 66-52 62-34 8-66-14-64-52-62-78-30-62 2-36Z" fill="url(#ib-ice)"></path>
+      <g clip-path="url(#ib-berg)">
+        <path d="M30 172H200l-46 92 34 66-60 90-120-60Z" fill="#fff" opacity=".5"></path>
+        <path d="M300 172H432l-12 62-32 84-46-58Z" fill="#9f94eb" opacity=".38"></path>
+        <path d="M342 260l46 58-38 66-52 62-34 8 14-90Z" fill="#9f94eb" opacity=".5"></path>
+      </g>
+      <g clip-path="url(#ib-lit)"><path class="beam sub" d="M384 402 90 348V460Z" fill="url(#ib-beam)"></path></g>
+
+      {
+        things.map((t, i) => (
+          <>
+            {states.map((s) => (
+              <g class={s.cls} style={`color:${s.color};--d:${s.cls === "hot" ? t.hot : 3.5 + i * 0.2}s;--s:1`}>
+                <g transform={`translate(${t.x} ${t.y})`}>
+                  {t.kind === "server" && (
+                    <>
+                      <path d="M-26-30h52a6 6 0 0 1 6 6v17a6 6 0 0 1-6 6h-52a6 6 0 0 1-6-6v-17a6 6 0 0 1 6-6ZM-26 4h52a6 6 0 0 1 6 6v17a6 6 0 0 1-6 6h-52a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6Z" fill="currentColor" />
+                      {s.cls && <path d="M-19-15.500h.1M-19 18.500h.1M-3-15.500H18M-3 18.500H18" stroke="#fff" stroke-width="6" stroke-linecap="round" />}
+                    </>
+                  )}
+                  {t.kind === "browser" && (
+                    <>
+                      <rect x="-37" y="-28" width="74" height="56" rx="8" fill="currentColor" />
+                      {s.cls && <path d="M-26-17h.1M-15-17h.1" stroke="#fff" stroke-width="6" stroke-linecap="round" />}
+                      {s.cls && <path d="M-29-6h58v23a4 4 0 0 1-4 4h-50a4 4 0 0 1-4-4Z" fill="#fff" />}
+                    </>
+                  )}
+                  {t.kind === "folder" && (
+                    <>
+                      <path d="M-30-27h20l8 9h28a6 6 0 0 1 6 6v33a6 6 0 0 1-6 6h-56a6 6 0 0 1-6-6v-42a6 6 0 0 1 6-6Z" fill="currentColor" />
+                      {s.cls && <path d="M-29-6h58" stroke="#fff" stroke-width="5" stroke-linecap="round" />}
+                    </>
+                  )}
+                  {t.kind === "robot" && (
+                    <>
+                      <path d="M0-32v10" stroke="currentColor" stroke-width="5" />
+                      <circle cx="0" cy="-33" r="5" fill="currentColor" />
+                      <path d="M-18-24h36a10 10 0 0 1 10 10v26a10 10 0 0 1-10 10h-36a10 10 0 0 1-10-10v-26a10 10 0 0 1 10-10ZM-33-8v14M33-8v14" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+                      {s.cls && <path d="M-10-5v5M10-5v5M-8 11H8" stroke="#fff" stroke-width="6" stroke-linecap="round" />}
+                    </>
+                  )}
+                  {s.cls === "pop" && (
+                    <>
+                      <circle cx="32" cy="-26" r="14" fill="#fff" />
+                      <path d="m26-26 4.500 4.500 8-9" fill="none" stroke="#5948d2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                    </>
+                  )}
+                </g>
+              </g>
+            ))}
+            <text x={t.tx} y={t.y + 8} text-anchor={t.anchor} class="pt pop" style={`font-size:23px;--d:${t.hot + 0.05}s;--s:1`}>{t.label}</text>
+          </>
+        ))
+      }
+
+      <path class="wave slow" d={`${wave(176, 11)}v16${"q-35 8 -70 0t-70 0".repeat(6)}Z`} fill="#9f94eb" opacity=".55"></path>
+    </g>
+
+    <!-- The submarine -->
+    <g class="sub">
+      <g class="bob">
+        <path d="M444 378v-15h12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path d="M470 392l20-14v48l-20-14Z" fill="#9f94eb"></path>
+        <path d="M424 380h24a8 8 0 0 1 8 8v8h-40v-8a8 8 0 0 1 8-8Z" fill="#d3d3f6"></path>
+        <rect x="392" y="386" width="86" height="42" rx="21" fill="#fff"></rect>
+        <circle cx="416" cy="406" r="13" fill="#5948d2"></circle>
+        <circle cx="412" cy="402" r="4" fill="#fff"></circle>
+        <image href="/logo-mark.svg" x="436" y="394" width="30" height="25"></image>
+        <path d="M393 394h-7a4 4 0 0 0-4 4v9a4 4 0 0 0 4 4h7Z" fill="#100d2b"></path>
+      </g>
+      <g class="bubbles" fill="none" stroke="#d3d3f6" stroke-width="2.500">
+        <circle cx="488" cy="372" r="5" style="--i:0"></circle>
+        <circle cx="496" cy="366" r="3.500" style="--i:1"></circle>
+        <circle cx="482" cy="362" r="4" style="--i:2"></circle>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .hot,
+  .bubbles circle {
+    opacity: 0;
+  }
+  .beam {
+    opacity: 0.72;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-js]) .play .wave {
+      animation: ib-wave 5s linear infinite;
+    }
+    :global(html[data-js]) .play .slow {
+      animation-duration: 8s;
+      animation-direction: reverse;
+    }
+    :global(html[data-js]) .play .flag {
+      transform-box: fill-box;
+      transform-origin: left center;
+      animation: ib-flag 2.4s ease-in-out infinite alternate;
+    }
+    :global(html[data-js]) .play .sub {
+      transform: translate(62px, -236px);
+    }
+    :global(html[data-js]) .play[data-on] .sub {
+      animation: ib-dive 2.7s ease-in-out 0.3s both;
+    }
+    :global(html[data-js]) .play .beam {
+      opacity: 0;
+    }
+    :global(html[data-js]) .play[data-on] .beam {
+      animation:
+        ib-dive 2.7s ease-in-out 0.3s both,
+        ib-light 0.3s linear 0.6s both;
+    }
+    :global(html[data-js]) .play .bob {
+      animation: ib-bob 2.2s ease-in-out infinite alternate;
+    }
+    :global(html[data-js]) .play .bubbles circle {
+      animation: ib-bubble 2.4s linear calc(var(--i) * 0.8s) infinite;
+    }
+    :global(html[data-js]) .play .hot {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    :global(html[data-js]) .play[data-on] .hot {
+      animation: ib-hot 0.5s var(--ease) var(--d) both;
+    }
+  }
+  @keyframes ib-wave {
+    to {
+      transform: translateX(140px);
+    }
+  }
+  @keyframes ib-flag {
+    from {
+      transform: skewY(-2.5deg);
+    }
+    to {
+      transform: skewY(2.5deg) scaleX(0.97);
+    }
+  }
+  /* Down past one hidden thing after another, along the edge of the ice. */
+  @keyframes ib-dive {
+    0% {
+      transform: translate(62px, -236px);
+    }
+    15%,
+    27% {
+      transform: translate(62px, -172px);
+    }
+    42%,
+    52% {
+      transform: translate(56px, -114px);
+    }
+    67%,
+    78% {
+      transform: translate(36px, -62px);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes ib-light {
+    to {
+      opacity: 0.72;
+    }
+  }
+  @keyframes ib-bob {
+    from {
+      transform: translateY(-3px);
+    }
+    to {
+      transform: translateY(3px);
+    }
+  }
+  @keyframes ib-bubble {
+    from {
+      opacity: 0;
+      transform: none;
+    }
+    20% {
+      opacity: 0.9;
+    }
+    to {
+      opacity: 0;
+      transform: translate(6px, -54px);
+    }
+  }
+  @keyframes ib-hot {
+    from {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.14);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

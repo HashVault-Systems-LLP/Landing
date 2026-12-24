@@ -1,0 +1,84 @@
+---
+// /trust: how we handle access and data. Built only from commitments the site already makes;
+// credentials and registrations render from trust.ts and hide while those lists are empty.
+import Base from "../layouts/Base.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import Timeline from "../components/v4/Timeline.astro";
+import Sky from "../components/v4/Sky.astro";
+import { contactEmail } from "../content/site";
+import { credentials, engagementTrust, productTrust, registrations } from "../content/trust";
+import { btnPrimary, btnQuiet, textLink } from "../lib/ui";
+
+---
+
+<Base
+  title="Trust and security | HashVault"
+  description="How HashVault handles access and data: written authorisation before testing, redacted evidence, test data destroyed with a certificate, and the safety model the HashVault platform is being built on."
+  hero="violet"
+>
+  <SiteHeader />
+
+  <main id="main">
+    <Sky night eager into="#fff">
+      <div class="shell pt-16 pb-[18rem] text-center sm:pt-20 lg:pb-[22rem]">
+        <h1 class="d-lg rise mx-auto max-w-[16.7em]">You are trusting us with access. Here is how we treat it.</h1>
+        <p class="lead rise mx-auto mt-6 !text-white" style="--i:1">What we promise in every job today, and how the platform is being designed to stay safe. If something you need is not here, ask and we will answer in writing.</p>
+        <div class="rise mt-8 flex flex-wrap justify-center gap-3" style="--i:2">
+          <a href={`mailto:${contactEmail}`} class={btnPrimary}>Ask a security question</a>
+          <a href="/privacy" class={btnQuiet}>Privacy policy</a>
+        </div>
+      </div>
+    </Sky>
+
+    <section class="g-white scroll-mt-20" id="engagements">
+      <div class="shell pad">
+        <h2 class="d-lg reveal mb-12">In every penetration test</h2>
+        <Timeline items={engagementTrust} />
+      </div>
+    </section>
+
+    <section class="g-violet scroll-mt-20" id="platform">
+      <div class="shell pad grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-20">
+        <div class="self-start">
+          <h2 class="d-lg reveal">How the platform is designed to stay safe</h2>
+          <p class="lead reveal mt-5">The platform is in development. These are design commitments, not controls running today.</p>
+          <p class="mt-8"><a href="/platform#safety" class={textLink}>The full safety model</a></p>
+        </div>
+        <ul>
+          {
+            productTrust.map((t) => (
+              <li class="border-b border-line py-6 first:pt-0 last:border-0">
+                <h3 class="h3">{t.title}</h3>
+                <p class="body mt-2">{t.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    {
+      credentials.length || registrations.length ? (
+        <section class="g-white">
+          <div class="shell pad">
+            <h2 class="d-md">Credentials and registrations</h2>
+            <ul class="mt-10">
+              {registrations.map((r) => (
+                <li class="flex justify-between gap-4 border-b border-line py-4">
+                  <span class="text-muted">{r.label}</span>
+                  <span>{r.value}</span>
+                </li>
+              ))}
+              {credentials.map((c) => (
+                <li class="border-b border-line py-4">{c}</li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null
+    }
+  </main>
+
+  <SiteFooter />
+</Base>

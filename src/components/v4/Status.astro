@@ -1,0 +1,15 @@
+---
+// "Available today" or "In development", with a mark that does not rely on colour alone:
+// a filled dot for available, a hollow ring for in development.
+import type { OfferStatus } from "../../content/offers";
+interface Props {
+  status: OfferStatus;
+  class?: string;
+}
+const { status, class: className } = Astro.props;
+---
+
+<span class:list={["small inline-flex w-fit items-center gap-2.5 font-semibold", className]}>
+  <span class:list={["size-3 shrink-0 rounded-full", status === "Available today" ? "bg-ok" : "border-[2.5px] border-warn"]} aria-hidden="true"></span>
+  {status}
+</span>

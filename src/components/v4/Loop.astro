@@ -1,0 +1,114 @@
+---
+// The method as a flow graph that builds itself: everything you run → what looks wrong →
+// what is real → who fixes it → fixed and checked. Most lines go nowhere; one is a real way
+// in and is followed to its fix. Wide drawing on tablets and up, a downward one on phones.
+import type { Glyph } from "../../lib/glyphs";
+import PicNode from "./PicNode.astro";
+
+type Item = { label: string; icon: Glyph; y: number };
+
+const X = [16, 244, 484, 708, 916];
+const W = [164, 172, 158, 146, 188];
+const run: Item[] = [
+  { label: "Website", icon: "globe", y: 84 },
+  { label: "Online shop", icon: "cart", y: 148 },
+  { label: "Staff logins", icon: "people", y: 212 },
+  { label: "Cloud storage", icon: "cloud", y: 276 },
+  { label: "Old test site", icon: "flask", y: 340 },
+  { label: "AI assistant", icon: "chat", y: 404 },
+];
+const wrong: Item[] = [
+  { label: "Old software", icon: "clock", y: 100 },
+  { label: "Weak password", icon: "key", y: 172 },
+  { label: "Shared folder", icon: "folder", y: 244 },
+  { label: "No login needed", icon: "open", y: 340 },
+  { label: "Talks to anyone", icon: "chat", y: 412 },
+];
+const noise: [number, number][] = [[0, 0], [1, 1], [2, 1], [3, 2], [5, 4]];
+const mid = (y: number) => y + 22;
+const curve = (x1: number, y1: number, x2: number, y2: number) => {
+  const c = (x2 - x1) * 0.55;
+  return `M${x1} ${y1}C${x1 + c} ${y1} ${x2 - c} ${y2} ${x2} ${y2}`;
+};
+const link = (col: number, a: number, b: number) => curve(X[col] + W[col], mid(a), X[col + 1], mid(b));
+const R = 340; // the row the real one runs along
+const SAFE = 172;
+
+const heads = ["What you run", "What looks wrong", "What is real", "Who fixes it", "Fixed and checked"];
+const says = [
+  "We list everything you have online, forgotten things included.",
+  "Each one is checked for weak spots.",
+  "We try each weak spot safely. Most lead nowhere.",
+  "The real one goes to the team that can fix it, with the exact change.",
+  "Then we try the door again. Locked means closed.",
+];
+const at = [0, 1.6, 3.6, 6.4, 8.2];
+---
+
+<figure class="play reveal mt-12" data-play="9" style="--pace:.55">
+  <div class="win p-2 sm:p-4">
+    <!-- Wide -->
+    <svg viewBox="0 0 1120 480" class="hidden h-auto w-full md:block" role="img" aria-label="Example: six things a company runs lead to five things that look wrong. Four are not a way in. One, an old test site that needs no login, is. It goes to the payments team, who add a login, and it is checked again.">
+      {heads.map((h, i) => <text x={X[i] + 2} y="46" class="pt pt-soft pop" style={`--d:${at[i]}s;font-size:15px`}>{h}</text>)}
+      {[1, 2, 3, 4].map((i) => { const x = (X[i - 1] + W[i - 1] + X[i]) / 2; return <path d={`M${x} 26V458`} stroke="#c9c5f0" stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round" />; })}
+
+      <g class="dim" style="--d:5.4s">
+        {noise.map(([a, b], i) => <path d={link(0, run[a].y, wrong[b].y)} pathLength="1" class="ln" stroke="#8f84ea" stroke-width="2" style={`--d:${1 + i * 0.12}s`} />)}
+        {[0, 1, 2, 4].map((b, i) => <path d={link(1, wrong[b].y, SAFE)} pathLength="1" class="ln" stroke="#8f84ea" stroke-width="2" style={`--d:${2.7 + i * 0.14}s`} />)}
+        {wrong.map((n, i) => i !== 3 && <g class="pop" style={`--d:${1.7 + i * 0.12}s`}><PicNode x={X[1]} y={n.y} w={W[1]} label={n.label} icon={n.icon} /></g>)}
+        <g class="pop" style="--d:3.6s"><PicNode x={X[2]} y={SAFE} w={W[2]} label="Not a way in" icon="cross" tone="soft" /></g>
+        <g class="pop" style="--d:6.4s"><PicNode x={X[3]} y={244} w={W[3]} label="Web team" icon="people" /></g>
+        <g class="pop" style="--d:6.5s"><PicNode x={X[3]} y={412} w={W[3]} label="IT team" icon="people" /></g>
+      </g>
+      {run.map((n, i) => <g class={i === 4 ? "" : "dim"} style="--d:5.4s"><g class="pop" style={`--d:${0.1 + i * 0.1}s`}><PicNode x={X[0]} y={n.y} w={W[0]} label={n.label} icon={n.icon} /></g></g>)}
+
+      <path d={link(0, R, R)} pathLength="1" class="ln" stroke="#ff6b6c" stroke-width="4" style="--d:1.5s"></path>
+      <g class="pop" style="--d:2.1s"><PicNode x={X[1]} y={R} w={W[1]} label="No login needed" icon="open" /></g>
+      <path d={link(1, R, R)} pathLength="1" class="ln" stroke="#ff6b6c" stroke-width="4" style="--d:3.4s;--t:1.2s"></path>
+      <g class="pop" style="--d:4.5s"><PicNode x={X[2]} y={R} w={W[2]} label="A real way in" icon="open" tone="risk" /></g>
+      <path d={link(2, R, R)} pathLength="1" class="ln" stroke="#5948d2" stroke-width="4" style="--d:5.8s"></path>
+      <g class="pop" style="--d:6.6s"><PicNode x={X[3]} y={R} w={W[3]} label="Payments team" icon="people" size={14} /></g>
+      <path d={link(3, R, R)} pathLength="1" class="ln" stroke="#5948d2" stroke-width="4" style="--d:7.5s"></path>
+      <g class="pop" style="--d:8.3s"><PicNode x={X[4]} y={R - 4} w={W[4]} h={52} label="Login added" icon="lock" tone="solid" size={16} /></g>
+      <g class="pop" style="--d:9.4s">
+        <circle cx={X[4] + W[4] - 28} cy={R + 22} r="13" fill="#fff"></circle>
+        <path d={`M${X[4] + W[4] - 34} ${R + 22.5}l4.5 4.5 8-9`} fill="none" stroke="#5948d2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+      </g>
+      <text x={X[4] + 2} y={R + 74} class="pt pt-soft pop" style="--d:9.8s">Tried again: closed</text>
+    </svg>
+
+    <!-- Phone: the same story, downward -->
+    <svg viewBox="0 18 360 558" class="h-auto w-full md:hidden" aria-hidden="true">
+      <g class="dim" style="--d:5.4s">
+        <path d="M60 72C60 110 60 110 60 150" pathLength="1" class="ln" stroke="#8f84ea" stroke-width="2" style="--d:1s"></path>
+        <path d="M300 72C300 110 300 110 300 150" pathLength="1" class="ln" stroke="#8f84ea" stroke-width="2" style="--d:1.2s"></path>
+        <path d="M60 192C60 232 84 230 84 270" pathLength="1" class="ln" stroke="#8f84ea" stroke-width="2" style="--d:2.7s"></path>
+        <path d="M300 192C300 236 108 226 108 270" pathLength="1" class="ln" stroke="#8f84ea" stroke-width="2" style="--d:2.9s"></path>
+        <g class="pop" style="--d:.1s"><PicNode x={6} y={32} w={108} h={40} label="Website" icon="globe" size={13} /></g>
+        <g class="pop" style="--d:.3s"><PicNode x={246} y={32} w={108} h={40} label="AI helper" icon="chat" size={13} /></g>
+        <g class="pop" style="--d:1.7s"><PicNode x={2} y={152} w={114} h={40} label="Old software" icon="clock" size={12} /></g>
+        <g class="pop" style="--d:1.9s"><PicNode x={246} y={152} w={112} h={40} label="Open chat" icon="chat" size={12.5} /></g>
+        <g class="pop" style="--d:3.6s"><PicNode x={26} y={272} w={134} h={40} label="Not a way in" icon="cross" tone="soft" size={13} /></g>
+      </g>
+      <path d="M180 72V152" pathLength="1" class="ln" stroke="#ff6b6c" stroke-width="4" style="--d:1.5s"></path>
+      <g class="pop" style="--d:.2s"><PicNode x={120} y={32} w={120} h={40} label="Old test site" icon="flask" size={12.5} /></g>
+      <path d="M180 192C180 234 262 230 262 272" pathLength="1" class="ln" stroke="#ff6b6c" stroke-width="4" style="--d:3.4s;--t:1.2s"></path>
+      <g class="pop" style="--d:2.1s"><PicNode x={122} y={152} w={118} h={40} label="No login" icon="open" size={13} /></g>
+      <path d="M262 312C262 354 180 350 180 392" pathLength="1" class="ln" stroke="#5948d2" stroke-width="4" style="--d:5.8s"></path>
+      <g class="pop" style="--d:4.5s"><PicNode x={192} y={272} w={140} h={40} label="A real way in" icon="open" tone="risk" size={13} /></g>
+      <path d="M180 432V512" pathLength="1" class="ln" stroke="#5948d2" stroke-width="4" style="--d:7.5s"></path>
+      <g class="pop" style="--d:6.6s"><PicNode x={106} y={392} w={148} h={40} label="Payments team" icon="people" size={13} /></g>
+      <g class="pop" style="--d:8.3s"><PicNode x={90} y={512} w={180} h={50} label="Login added" icon="lock" tone="solid" size={15} /></g>
+      <g class="pop" style="--d:9.4s">
+        <circle cx="246" cy="537" r="12" fill="#fff"></circle>
+        <path d="m240.5 537.5 4 4 7-8" fill="none" stroke="#5948d2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"></path>
+      </g>
+    </svg>
+  </div>
+  <figcaption>
+    <ol class="mt-7 grid gap-x-8 gap-y-4 md:grid-cols-5">
+      {says.map((t, i) => <li class="small text-muted"><b class="font-semibold text-fg md:hidden">{heads[i]}. </b>{t}</li>)}
+    </ol>
+    <p class="fine mt-6">An example. The company is made up.</p>
+  </figcaption>
+</figure>

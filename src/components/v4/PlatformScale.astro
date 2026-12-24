@@ -1,0 +1,152 @@
+---
+// How far a check may go, as a line that climbs from "Only looks" and stops at a barrier
+// before "Never allowed". Across on desktop, down on phones. Same rules as `safetyClasses`
+// in platform.ts, in plain words.
+const rungs = [
+  { name: "Only looks", text: "Reads public records, as anyone can.", when: "Always on", icon: "M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 9.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z" },
+  { name: "Knocks", text: "Sees which doors answer.", when: "After you confirm it's yours", icon: "M6 21V4.500A1.500 1.500 0 0 1 7.500 3h9A1.500 1.500 0 0 1 18 4.500V21M3.500 21h17M14.500 12h.01" },
+  { name: "Tries the handle", text: "Shows a door is open, and stops at the first record.", when: "After you confirm it's yours", icon: "M5 4h5v16H5zM10 11h7.500a2.500 2.500 0 0 1 0 5M7.500 13.500h.01" },
+  { name: "Uses a key you give it", text: "Reads your cloud, code and domain names. It can look, not change.", when: "Off until you connect it", icon: "M8 10.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9zM11.300 11.800L20 3M16.500 6.500l3 3" },
+  { name: "Never allowed", text: "Breaking things, copying data in bulk, changing anything.", when: "Blocked, and not by a setting", icon: "M6 6l12 12M18 6L6 18" },
+];
+---
+
+<ol class="scale mt-10 lg:mt-14" aria-label="How far a check may go" data-build>
+  {
+    rungs.map((r, i) => (
+      <li class:list={["rung reveal", i === 4 && "never"]} style={`--i:${i}`}>
+        <span class="mark" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round">
+            <path d={r.icon} />
+          </svg>
+        </span>
+        <div>
+          <h3 class="h3">{r.name}</h3>
+          <p class="small mt-1 text-muted lg:mt-2">{r.text}</p>
+          <p class="small mt-1 font-semibold lg:mt-2">{r.when}</p>
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .scale {
+    display: grid;
+  }
+  .rung {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-bottom: 1.5rem;
+  }
+  .mark {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border: 2px solid var(--violet-hi);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+  }
+  /* The line to the next node. */
+  .rung:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 3.5rem;
+    bottom: 0;
+    left: calc(1.75rem - 1.5px);
+    width: 3px;
+    background: var(--violet);
+  }
+  /* The barrier: the line stops, and what is past it is only dotted. */
+  .never {
+    padding-top: 2.25rem;
+    padding-bottom: 0;
+  }
+  .never::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0.5rem;
+    width: 2.5rem;
+    height: 7px;
+    border-radius: 4px;
+    background: var(--ink);
+  }
+  .never::after {
+    content: "";
+    position: absolute;
+    top: 0.9rem;
+    left: calc(1.75rem - 1px);
+    height: 1.2rem;
+    border-left: 2px dotted var(--ink);
+  }
+  .never .mark {
+    border: 2px solid var(--ink);
+    background: var(--ink);
+    color: #fff;
+  }
+
+  @media (min-width: 64rem) {
+    .scale {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      column-gap: 2rem;
+    }
+    /* Each node stands a little higher than the one before it. */
+    .rung {
+      --up: calc((4 - var(--i)) * 2.25rem);
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      gap: 1.25rem;
+      padding: var(--up) 0 0;
+    }
+    .mark {
+      width: 5rem;
+      height: 5rem;
+    }
+    .mark svg {
+      width: 40px;
+      height: 40px;
+    }
+    .rung:not(:last-child)::before {
+      top: calc(var(--up) + 2.5rem - 1.5px);
+      bottom: auto;
+      left: 5rem;
+      width: calc(100% - 5rem + 2rem);
+      height: 3px;
+      transform: skewY(var(--slope, -9deg));
+      transform-origin: left;
+    }
+    .rung:nth-child(4)::before {
+      width: calc(50% - 1rem);
+    }
+    .never::before {
+      top: 0;
+      left: -4.200rem;
+      width: 8px;
+      height: 6.500rem;
+    }
+    .never::after {
+      top: calc(2.500rem - 1px);
+      left: -3rem;
+      width: 2.500rem;
+      height: 0;
+      border-left: 0;
+      border-top: 3px dotted var(--ink);
+    }
+  }
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+    :global(html[data-js]) .rung:not(:last-child)::before {
+      clip-path: inset(-4rem 100% -4rem 0);
+      transition: clip-path 600ms cubic-bezier(0.45, 0, 0.25, 1) calc(var(--i) * 260ms + 300ms);
+    }
+    :global(html[data-js]) .rung[data-shown]:not(:last-child)::before {
+      clip-path: inset(-4rem 0 -4rem 0);
+    }
+  }
+</style>

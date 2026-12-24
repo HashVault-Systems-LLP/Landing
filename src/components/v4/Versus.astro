@@ -1,0 +1,133 @@
+---
+// A penetration test beside managed security, over one year: the test is one short block that
+// ends with a report; managed security runs the whole way and carries on. Then the
+// differences in words.
+import { versus } from "../../content/managed";
+import { btnPrimary, btnQuiet } from "../../lib/ui";
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const lanes = [
+  { id: "wide", box: "0 0 1100 250", cls: "hidden md:block", x: 0, w: 1100, size: 17, y1: 84, y2: 186, h: 46, every: 1 },
+  { id: "tall", box: "0 0 360 236", cls: "md:hidden", x: 0, w: 360, size: 14.5, y1: 78, y2: 176, h: 36, every: 3 },
+];
+// Through the year: what managed security tests and closes, as a share of the lane.
+const beats = [0.06, 0.2, 0.31, 0.45, 0.58, 0.7, 0.84];
+---
+
+<div class="play mt-12" data-play="9">
+  {
+    lanes.map((l) => {
+      const at = (f: number) => l.x + f * l.w;
+      const wide = l.id === "wide";
+      const t0 = 0.17;
+      const t1 = wide ? 0.27 : 0.33;
+      const re = wide ? 0.39 : 0.56;
+      return (
+        <svg viewBox={l.box} class:list={["block h-auto w-full", l.cls]} role="img" aria-label="Over one year, a penetration test is one short project that ends with a report and a retest. Managed security runs all year and carries on.">
+          {months.map((m, i) => i % l.every === 0 && (
+            <>
+              <path d={`M${at(i / 12)} 30V${l.y2 + l.h + 8}`} stroke="#d3d3f6" stroke-width="1.5" stroke-dasharray="1 7" stroke-linecap="round" />
+              <text x={at(i / 12) + 6} y="18" class="pt pt-soft" style={`font-size:${wide ? 15 : 13.5}px`}>{m}</text>
+            </>
+          ))}
+
+          <text x="0" y={l.y1 - 14} class="pt" style={`font-size:${l.size}px;font-weight:700`}>Penetration test</text>
+          <rect class="grow" style="--d:.3s;--t:.7s" x={at(t0)} y={l.y1} width={at(t1) - at(t0)} height={l.h} rx={l.h / 2} fill="#9f94eb" />
+          <g class="pop" style="--d:1s">
+            <path d={`M${at(t1)} ${l.y1 + l.h}V${l.y1 - 4}`} stroke="#100d2b" stroke-width="4" stroke-linecap="round" />
+            <path d={`M${at(t1)} ${l.y1 - 4}h${wide ? 78 : 58}l-9 11 9 11h-${wide ? 78 : 58}Z`} fill="#100d2b" />
+            <text x={at(t1) + 9} y={l.y1 + 12} class="pt pt-on" style={`font-size:${wide ? 15 : 13}px`}>Report</text>
+          </g>
+          <g class="pop" style="--d:1.4s">
+            <circle cx={at(re)} cy={l.y1 + l.h / 2} r={l.h * 0.36} fill="#9f94eb" />
+            <text x={at(re) + l.h * 0.5} y={l.y1 + l.h / 2 + 5} class="pt" style={`font-size:${wide ? 15 : 13.5}px`}>Retest, then it ends</text>
+          </g>
+
+          <text x="0" y={l.y2 - 14} class="pt" style={`font-size:${l.size}px;font-weight:700`}>Managed security</text>
+          <g class="grow" style="--d:1.8s;--t:2.2s">
+            <path d={`M${l.h / 2} ${l.y2}H${l.w - l.h * 0.7}L${l.w} ${l.y2 + l.h / 2}L${l.w - l.h * 0.7} ${l.y2 + l.h}H${l.h / 2}a${l.h / 2} ${l.h / 2} 0 0 1 0-${l.h}Z`} fill="#5948d2" />
+          </g>
+          {beats.map((f, i) => (
+            <g class="pop" style={`--d:${2 + f * 2}s`}>
+              <circle cx={at(f)} cy={l.y2 + l.h / 2} r={l.h * 0.3} fill="#fff" />
+              <path d={`m${at(f) - l.h * 0.13} ${l.y2 + l.h / 2} ${l.h * 0.1} ${l.h * 0.1} ${l.h * 0.17}-${l.h * 0.19}`} fill="none" stroke="#5948d2" stroke-width={l.h * 0.075} stroke-linecap="round" stroke-linejoin="round" />
+              {i > 0 && wide && <path d={`M${at((beats[i - 1] + f) / 2) - 13} ${l.y2 + l.h / 2}h26`} stroke="#9f94eb" stroke-width="5" stroke-linecap="round" />}
+            </g>
+          ))}
+        </svg>
+      );
+    })
+  }
+</div>
+
+<div class="vs mt-10 lg:mt-12">
+  <p class="d-md head pen">Penetration test</p>
+  <p class="d-md head man">Managed security</p>
+  {
+    versus.rows.map((r) => (
+      <>
+        <p class="lab small font-semibold text-muted">{r.label}</p>
+        <p class="pen body"><b class="only font-semibold">Penetration test. </b>{r.pentest}</p>
+        <p class="man body font-semibold"><b class="only font-semibold text-violet">Managed security. </b>{r.managed}</p>
+      </>
+    ))
+  }
+</div>
+<p class="body mt-9">{versus.note}</p>
+<div class="mt-7 flex flex-wrap gap-3">
+  <a href="/contact?need=managed" class={btnPrimary}>Talk about managed security</a>
+  <a href="/services" class={btnQuiet}>See penetration testing</a>
+</div>
+
+<style>
+  .vs {
+    display: grid;
+  }
+  .head {
+    display: none;
+  }
+  .lab {
+    border-top: 1px solid var(--line);
+    padding-top: 1rem;
+  }
+  .vs .body {
+    color: var(--fg);
+    padding-top: 0.35rem;
+  }
+  .vs .man.body {
+    padding-bottom: 1.1rem;
+  }
+  @media (min-width: 48rem) {
+    .vs {
+      grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr) minmax(0, 1.15fr);
+      column-gap: clamp(1.5rem, 4vw, 4rem);
+    }
+    .head {
+      display: block;
+      padding-bottom: 1.1rem;
+    }
+    .head.pen {
+      grid-column: 2;
+    }
+    .only {
+      display: none;
+    }
+    .lab,
+    .vs .body {
+      border-top: 1px solid var(--line);
+      padding-block: 1.15rem;
+      font-size: 1.125rem;
+    }
+  }
+  /* Bars grow along the year. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-js]) .play .grow {
+      transform-box: fill-box;
+      transform-origin: left;
+      transform: scaleX(0);
+    }
+    :global(html[data-js]) .play[data-on] .grow {
+      transform: none;
+      transition: transform var(--t) cubic-bezier(0.4, 0, 0.3, 1) var(--d);
+    }
+  }
+</style>

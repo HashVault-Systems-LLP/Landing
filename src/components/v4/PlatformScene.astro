@@ -1,0 +1,278 @@
+---
+// The five pictures of the worked example on /platform: one old test site, from found to
+// locked, as small flow graphs. Indigo lines are the normal way, coral is the way in.
+// Each picture is drawn in its end state; when its step comes on (an ancestor gets data-on)
+// it builds itself once, left to right, in under five seconds.
+import Attacker from "./Attacker.astro";
+import PlatformDoor from "./PlatformDoor.astro";
+import PlatformFigure from "./PlatformFigure.astro";
+interface Props {
+  id: "found" | "proven" | "owned" | "fixed" | "closed";
+}
+const { id } = Astro.props;
+const alt = {
+  found: "Lines run from your company to the systems it knows about: website, email and payments. One more line finds an old test site that is on nobody's list.",
+  proven: "An attacker goes through the open door of the old test site, with no login, and reaches a customer record. The check stops at one record and hides the details.",
+  owned: "Three clues, who built it, who last changed it and where its code lives, all lead to the Payments team, 92% sure.",
+  fixed: "The vague note “Improve security” leads nowhere. The note “Add a login here” goes to the Payments team, and the door is locked.",
+  closed: "First try: the way in still works, so the problem is sent back. Second try: the way in stops at a locked door, so the problem closes.",
+}[id];
+
+const known = [
+  { y: 34, name: "Website", d: "M-10-8h20v16h-20Z", cut: "M-10-3h20" },
+  { y: 94, name: "Email", d: "M-11-8h22v16h-22Z", cut: "M-10-7L0 2 10-7" },
+  { y: 154, name: "Payments", d: "M-11-8h22v16h-22Z", cut: "M-11-2h22" },
+];
+const clues = [
+  { y: 48, text: "Who built it" },
+  { y: 122, text: "Who last changed it" },
+  { y: 196, text: "Where its code lives" },
+];
+---
+
+<div class="win p-3 sm:p-6">
+  <svg viewBox="0 0 400 270" class="ps block" role="img" aria-label={alt}>
+    {id === "found" && (
+      <>
+        {known.map((k, i) => (
+          <g style={`--at:${0.3 + i * 0.3}s`}>
+            <path class="flow a-draw" pathLength="1" d={`M90 138C152 138 140 ${k.y} 194 ${k.y}`} />
+            <g class="a-in late">
+              <circle cx="214" cy={k.y} r="20" class="node" />
+              <g transform={`translate(214 ${k.y})`}>
+                <path d={k.d} fill="#100d2b" stroke="#100d2b" stroke-width="2" stroke-linejoin="round" />
+                <path d={k.cut} fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" />
+              </g>
+              <text x="246" y={k.y + 5}>{k.name}</text>
+            </g>
+          </g>
+        ))}
+        <path class="way a-draw slow" style="--at:1.7s" pathLength="1" d="M90 138C160 138 120 224 190 224" />
+        <g class="a-pop" style="--at:2.5s">
+          <circle cx="214" cy="224" r="25" class="node hot" />
+          <path d="M202 212h24v24h-24Z" fill="#100d2b" stroke="#100d2b" stroke-width="2" stroke-linejoin="round" />
+          <path d="M210 221a4.500 4.500 0 1 1 6 4.200c-1.500.6-2 1.300-2 2.800M214 232h.01" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" />
+        </g>
+        <text x="250" y="220" class="b a-in" style="--at:2.7s">Old test site</text>
+        <text x="250" y="241" class="a-in" style="--at:3.1s">On nobody's list</text>
+        <PlatformFigure kind="company" x={58} y={186} />
+        <text x="58" y="210" text-anchor="middle">Your company</text>
+      </>
+    )}
+
+    {id === "proven" && (
+      <>
+        <path class="guide" d="M8 186H392" />
+        <Attacker x={46} y={186} scale={0.98} />
+        <text x="46" y="212" text-anchor="middle">An attacker</text>
+        <PlatformDoor x={150} y={82} open />
+        <text x="182" y="212" text-anchor="middle">Old test site</text>
+        <path class="way a-draw" style="--at:0.6s" pathLength="1" d="M92 142H156" />
+        <text x="190" y="56" text-anchor="middle" class="b a-in" style="--at:1.2s">No login needed</text>
+        <path class="way a-draw" style="--at:1.5s" pathLength="1" d="M200 142H300" />
+        <g class="a-pop" style="--at:2.2s"><PlatformFigure kind="record" x={340} y={186} /></g>
+        <text x="336" y="212" text-anchor="middle" class="b a-in" style="--at:2.7s">It stops at one,</text>
+        <text x="336" y="233" text-anchor="middle" class="a-in" style="--at:2.9s">details hidden</text>
+      </>
+    )}
+
+    {id === "owned" && (
+      <>
+        {clues.map((c, i) => (
+          <g style={`--at:${0.1 + i * 0.4}s`}>
+            <text x="164" y={c.y + 5} text-anchor="end" class="a-in">{c.text}</text>
+            <path class="flow a-draw later" pathLength="1" d={`M174 ${c.y}C222 ${c.y} 206 122 252 122`} />
+          </g>
+        ))}
+        <circle cx="318" cy="122" r="60" fill="#fff" stroke="#d3d3f6" stroke-width="13" />
+        <circle class="a-ring" style="--at:1.7s" cx="318" cy="122" r="60" fill="none" stroke="#5948d2" stroke-width="13" pathLength="100" stroke-dasharray="92 100" transform="rotate(-90 318 122)" />
+        <g class="a-in" style="--at:1.5s"><PlatformFigure kind="team" x={318} y={138} scale={1.1} /></g>
+        <text x="318" y="220" text-anchor="middle" class="b a-in" style="--at:2.3s">Payments team</text>
+        <text x="318" y="241" text-anchor="middle" class="a-in" style="--at:2.7s">92% sure</text>
+      </>
+    )}
+
+    {id === "fixed" && (
+      <>
+        <g class="a-in" style="--at:0.1s">
+          <rect x="9" y="20" width="156" height="44" rx="8" fill="#fbfaff" stroke="#4a4560" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round" />
+          <text x="87" y="47" text-anchor="middle">Improve security</text>
+        </g>
+        <g class="a-in" style="--at:0.6s">
+          <path class="guide" d="M170 42H226" />
+          <text x="236" y="47">How? Where?</text>
+        </g>
+        <g class="a-pop" style="--at:1.2s">
+          <rect x="9" y="122" width="162" height="48" rx="8" fill="#100d2b" />
+          <text x="90" y="152" text-anchor="middle" class="b inv">Add a login here</text>
+        </g>
+        <text x="10" y="194" class="a-in" style="--at:1.5s">To the Payments team</text>
+        <path class="flow a-draw" style="--at:1.9s" pathLength="1" d="M172 146H278" />
+        <PlatformDoor x={284} y={90} scale={1.15} class="closes" />
+        <text x="321" y="236" text-anchor="middle" class="b a-in" style="--at:3.5s">Locked</text>
+      </>
+    )}
+
+    {id === "closed" && (
+      <>
+        <path class="guide" d="M8 135H392" />
+        <text x="10" y="36">First try</text>
+        <PlatformDoor x={150} y={26} scale={0.88} open />
+        <path class="way a-draw" style="--at:0.3s" pathLength="1" d="M46 78H156" />
+        <path class="way a-draw" style="--at:0.8s" pathLength="1" d="M194 78H262" />
+        <text x="274" y="74" class="b a-in" style="--at:1.3s">Still open</text>
+        <text x="274" y="95" class="a-in" style="--at:1.6s">Sent back</text>
+
+        <text x="10" y="170" class="a-in" style="--at:2.1s">Second try</text>
+        <PlatformDoor x={150} y={160} scale={0.88} class="closes" />
+        <path class="way a-draw" style="--at:3.1s" pathLength="1" d="M46 212H134" />
+        <path class="a-in" style="--at:3.5s" d="M138 196v32" stroke="#100d2b" stroke-width="6" stroke-linecap="round" />
+        <text x="274" y="208" class="b a-in" style="--at:3.7s">Locked</text>
+        <text x="274" y="229" class="a-in" style="--at:3.9s">Now it closes</text>
+        <g class="a-pop" style="--at:3.8s">
+          <circle cx="242" cy="212" r="18" fill="#5948d2" />
+          <path d="M234 212l6 6 11-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+        {[78, 212].map((cy, i) => (
+          <g class="a-in" style={`--at:${i ? 2.8 : 0}s`}>
+            <circle cx="28" cy={cy} r="19" class="node" />
+            <circle cx="26" cy={cy - 2} r="7" fill="none" stroke="#100d2b" stroke-width="4" />
+            <path d={`M31.500 ${cy + 3.5}l6 6`} stroke="#100d2b" stroke-width="5" stroke-linecap="round" />
+          </g>
+        ))}
+      </>
+    )}
+  </svg>
+</div>
+
+<style is:global>
+  .ps {
+    width: 100%;
+    height: auto;
+  }
+  /* Sizes are in picture units: 16.5 is a little over 13px on a phone. */
+  .ps text {
+    fill: #4a4560;
+    font-family: var(--font-sans);
+    font-size: 16.5px;
+    font-weight: 540;
+  }
+  .ps text.b {
+    fill: #100d2b;
+    font-weight: 700;
+  }
+  .ps text.inv {
+    fill: #fff;
+  }
+  .ps .flow,
+  .ps .way,
+  .ps .guide {
+    fill: none;
+    stroke-linecap: round;
+  }
+  .ps .flow {
+    stroke: #5948d2;
+    stroke-width: 3;
+  }
+  .ps .way {
+    stroke: #ff6b6c;
+    stroke-width: 6;
+  }
+  .ps .guide {
+    stroke: #100d2b;
+    stroke-opacity: 0.55;
+    stroke-width: 2;
+    stroke-dasharray: 0.1 7;
+  }
+  .ps .node {
+    fill: #fff;
+    stroke: #9f94eb;
+    stroke-width: 2;
+  }
+  .ps .node.hot {
+    stroke: #ff6b6c;
+    stroke-width: 5;
+  }
+  .ps .a-pop {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @media (min-width: 40rem) {
+    .ps text {
+      font-size: 13.5px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-on] .ps .a-in {
+      animation: ps-in 450ms var(--ease) var(--at, 0s) both;
+    }
+    [data-on] .ps .a-in.late {
+      animation-delay: calc(var(--at) + 0.4s);
+    }
+    [data-on] .ps .a-pop {
+      animation: ps-pop 450ms var(--ease) var(--at, 0s) both;
+    }
+    [data-on] .ps .a-draw {
+      animation: ps-draw 550ms cubic-bezier(0.45, 0, 0.25, 1) var(--at, 0s) both;
+    }
+    [data-on] .ps .a-draw.slow {
+      animation-duration: 850ms;
+    }
+    [data-on] .ps .a-draw.later {
+      animation-delay: calc(var(--at) + 0.3s);
+    }
+    [data-on] .ps .a-ring {
+      animation: ps-ring 1200ms var(--ease) var(--at, 0s) both;
+    }
+    [data-on] .ps .closes .pd-leaf {
+      animation: pd-close 650ms var(--ease) 2500ms both;
+    }
+    [data-on] .ps .closes .pd-lock {
+      animation: ps-pop 400ms var(--ease) 3000ms both;
+    }
+  }
+  @keyframes ps-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes ps-pop {
+    from {
+      opacity: 0;
+      scale: 0.5;
+    }
+  }
+  /* The caps would show as a dot before the line starts, so it is hidden until it does. */
+  @keyframes ps-draw {
+    from {
+      stroke-dasharray: 1 2;
+      stroke-dashoffset: 1;
+      opacity: 0;
+    }
+    4% {
+      opacity: 1;
+    }
+    to {
+      stroke-dasharray: 1 2;
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes ps-ring {
+    from {
+      stroke-dasharray: 0 100;
+      opacity: 0;
+    }
+    4% {
+      opacity: 1;
+    }
+  }
+  @keyframes pd-close {
+    from {
+      transform: var(--open);
+    }
+    to {
+      transform: skewY(0deg) scaleX(1);
+    }
+  }
+</style>

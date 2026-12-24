@@ -1,0 +1,178 @@
+---
+// /about: the mark, drawn from its four strokes. Each stroke is one thing we do; the platform is
+// dashed because it is still being built. Each slides in and stops just short, then all four
+// lock together.
+const K = 0.36; // how far the uprights lean, from logo-mark.svg
+const LEAN = 0.62; // the bars' ends lean more
+const W = 114;
+const [TOP, BOTTOM] = [12, 432];
+const GAP = 6;
+type Bar = { l: number; r: number; y: number; h: number };
+const top: Bar = { l: 42, r: 512, y: 122, h: 86 };
+const low: Bar = { l: 6, r: 492, y: 254, h: 86 };
+const [left, right] = [58, 232]; // the uprights' left edges at the bottom
+const at = (x: number, y: number) => +(x + (BOTTOM - y) * K).toFixed(1);
+const mid = (x: number, y: number) => at(x, y) + W / 2;
+
+// Two sharp corners and two soft ones, like every stroke of the mark.
+const upright = (x: number) => {
+  const tl = at(x, TOP);
+  return `M${x} ${BOTTOM}L${tl - 66 * K} ${TOP + 66}Q${tl} ${TOP} ${tl + 58} ${TOP}H${tl + W}L${x + W + 66 * K} ${BOTTOM - 66}Q${x + W} ${BOTTOM} ${x + W - 58} ${BOTTOM}Z`;
+};
+const bar = ({ l, r, y, h }: Bar) =>
+  `M${l} ${y + h}L${l + 32 * LEAN} ${y + h - 32}Q${l + h * LEAN} ${y} ${l + h * LEAN + 52} ${y}H${r}L${r - 32 * LEAN} ${y + 32}Q${r - h * LEAN} ${y + h} ${r - h * LEAN - 52} ${y + h}Z`;
+// Where one stroke passes over another, the lower one stops short of it on both sides.
+const all = "M-80-80H640V540H-80Z";
+const underUp = (x: number) => `${all}M${x - GAP} ${BOTTOM + 40}V${BOTTOM}L${at(x, TOP) - GAP} ${TOP}V-40H${at(x, TOP) + W + GAP}V${TOP}L${x + W + GAP} ${BOTTOM}V${BOTTOM + 40}Z`;
+const underBar = (b: Bar) => `${all}M-80 ${b.y - GAP}H640V${b.y + b.h + GAP}H-80Z`;
+const d = { left: upright(left), right: upright(right), top: bar(top), low: bar(low) };
+---
+
+<div class="play" data-play="3600">
+  <svg
+    viewBox="0 0 520 444"
+    class="block h-auto w-full overflow-visible"
+    role="img"
+    aria-label="The HashVault mark is built from four strokes: managed security, penetration testing, training and the platform, which is dashed because it is still being built."
+  >
+    <defs>
+      <linearGradient id="hs-top" x1="0" x2="1"><stop offset=".45" stop-color="#fff" /><stop offset=".66" stop-color="#d3d3f6" /><stop offset=".84" stop-color="#d3d3f6" /><stop offset="1" stop-color="#fff" /></linearGradient>
+      <linearGradient id="hs-low" x1="0" x2="1"><stop offset="0" stop-color="#d3d3f6" /><stop offset=".2" stop-color="#9f94eb" /><stop offset=".46" stop-color="#9f94eb" /><stop offset=".7" stop-color="#d3d3f6" /></linearGradient>
+      <linearGradient id="hs-left" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#100d2b" /><stop offset=".5" stop-color="#1b1547" /><stop offset=".8" stop-color="#100d2b" /></linearGradient>
+      <linearGradient id="hs-shine" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset=".5" stop-color="#fff" stop-opacity=".32" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
+      <!-- cut: the gap at a crossing. gate: the edge each stroke slides out from. -->
+      <clipPath id="hs-cut-left"><path d={underBar(top)} clip-rule="evenodd" /></clipPath>
+      <clipPath id="hs-cut-right"><path d={underBar(low)} clip-rule="evenodd" /></clipPath>
+      <clipPath id="hs-cut-top"><path d={underUp(right)} clip-rule="evenodd" /></clipPath>
+      <clipPath id="hs-cut-low"><path d={underUp(left)} clip-rule="evenodd" /></clipPath>
+      <clipPath id="hs-gate-left"><path d="M-80-80H640V458H-80Z" /></clipPath>
+      <clipPath id="hs-gate-right"><path d="M-80-16H640V540H-80Z" /></clipPath>
+      <clipPath id="hs-gate-top"><path d="M10-80H640V540H10Z" /></clipPath>
+      <clipPath id="hs-gate-low"><path d="M-80-80H526V540H-80Z" /></clipPath>
+      <clipPath id="hs-solid"><path d={d.top} /><path d={d.low} /><path d={d.left} /></clipPath>
+    </defs>
+
+    <g class="mark">
+      <g clip-path="url(#hs-cut-low)"><g clip-path="url(#hs-gate-low)">
+        <g class="stroke" style="--from:translate(540px,0);--short:translate(30px,0);--d:.75s">
+          <path d={d.low} fill="url(#hs-low)" />
+          <text x="344" y="305.5" text-anchor="middle" class="pt" style="font-size:23.5px;font-weight:680">Penetration testing</text>
+        </g>
+      </g></g>
+      <g clip-path="url(#hs-cut-left)"><g clip-path="url(#hs-gate-left)">
+        <g class="stroke" style="--from:translate(-163px,452px);--short:translate(-8.6px,24px);--d:.05s">
+          <path d={d.left} fill="url(#hs-left)" />
+          <text x={mid(left, 334)} y="342" text-anchor="middle" class="pt pt-on" style="font-size:23.5px;font-weight:680">Training</text>
+        </g>
+      </g></g>
+      <g clip-path="url(#hs-cut-top)"><g clip-path="url(#hs-gate-top)">
+        <g class="stroke" style="--from:translate(-510px,0);--short:translate(-30px,0);--d:.4s">
+          <path d={d.top} fill="url(#hs-top)" />
+          <text x="194" y="173.5" text-anchor="middle" class="pt" style="font-size:23.5px;font-weight:680">Managed security</text>
+        </g>
+      </g></g>
+      <g clip-path="url(#hs-cut-right)"><g clip-path="url(#hs-gate-right)">
+        <g class="stroke" style="--from:translate(163px,-452px);--short:translate(8.6px,-24px);--d:1.2s">
+          <path d={d.right} fill="#fff" fill-opacity=".1" />
+          <path d={d.right} class="ants" fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="13 10" stroke-linejoin="round" />
+          <text x={mid(right, 72)} y="80" text-anchor="middle" class="pt pt-on" style="font-size:23.5px;font-weight:680">The</text>
+          <text x={mid(right, 98)} y="106" text-anchor="middle" class="pt pt-on" style="font-size:23.5px;font-weight:680">platform</text>
+        </g>
+      </g></g>
+      <g clip-path="url(#hs-solid)"><path class="shine" d="M-170 450-20 0H70L-80 450Z" fill="url(#hs-shine)" /></g>
+    </g>
+
+    <!-- Click -->
+    <g class="click" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round">
+      <path d="M128 92 96 72M154 62 134 32M190 38 184 4" />
+      <path d="M426 366 458 386M402 398 422 428M370 422 376 456" />
+    </g>
+  </svg>
+</div>
+
+<style>
+  .click {
+    opacity: 0;
+  }
+  .shine {
+    transform: translateX(-60px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-js]) .play:not([data-on]) .stroke {
+      transform: var(--from);
+    }
+    :global(html[data-js]) .play[data-on] .stroke {
+      transform: none;
+      animation:
+        lock 0.34s cubic-bezier(0.3, 2, 0.5, 1) 2.15s backwards,
+        slide 0.75s cubic-bezier(0.3, 0.9, 0.4, 1) var(--d) backwards;
+    }
+    .mark,
+    .click {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    :global(html[data-js]) .play[data-on] .mark {
+      animation: settle 420ms ease-out 2.2s;
+    }
+    :global(html[data-js]) .play[data-on] .click {
+      animation: click 560ms ease-out 2.22s;
+    }
+    :global(html[data-js]) .play[data-on] .shine {
+      animation: shine 6s ease-in-out 2.5s infinite;
+    }
+    :global(html[data-js]) .play[data-on] .ants {
+      animation: ants 1.5s linear infinite;
+    }
+  }
+  /* "lock" holds each stroke just short of its place until all four have arrived. */
+  @keyframes slide {
+    from {
+      transform: var(--from);
+    }
+    to {
+      transform: var(--short);
+    }
+  }
+  @keyframes lock {
+    from {
+      transform: var(--short);
+    }
+  }
+  @keyframes settle {
+    30% {
+      transform: scale(0.975);
+    }
+    65% {
+      transform: scale(1.018);
+    }
+  }
+  @keyframes click {
+    0% {
+      opacity: 0;
+      transform: scale(0.84);
+    }
+    25%,
+    60% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.06);
+    }
+  }
+  @keyframes shine {
+    from {
+      transform: translateX(-60px);
+    }
+    22%,
+    100% {
+      transform: translateX(760px);
+    }
+  }
+  @keyframes ants {
+    to {
+      stroke-dashoffset: -23;
+    }
+  }
+</style>

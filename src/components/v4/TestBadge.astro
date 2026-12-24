@@ -1,0 +1,68 @@
+---
+// The middle of the hero graph: who does the testing. Our mark on a white disc, set in a lit
+// violet capsule; a slow gleam crosses it and rings spread out behind it. Goes inside an <svg>.
+interface Props {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** Lettering sizes. */
+  name: number;
+  note: number;
+  /** Two of these can be on one page: keeps their gradients apart. */
+  id: string;
+}
+const { x, y, w, h, name, note, id } = Astro.props;
+const r = h / 2;
+const disc = r - h * 0.1;
+const tx = x + r + disc + h * 0.17;
+---
+
+<g class="badge">
+  {[0, 1].map((i) => <rect class="ring" style={`--w:${i * 1.7}s`} x={x} y={y} width={w} height={h} rx={r} fill="none" stroke="#fff" stroke-width="2" />)}
+  <g class="pop" style="--d:.1s">
+    <rect x={x - 7} y={y - 7} width={w + 14} height={h + 14} rx={r + 7} fill="#fff" fill-opacity="0.2"></rect>
+    <rect x={x} y={y} width={w} height={h} rx={r} fill={`url(#bd-${id})`}></rect>
+    <g clip-path={`url(#bc-${id})`}>
+      <ellipse cx={x + w * 0.62} cy={y + h * 1.12} rx={w * 0.46} ry={h * 0.62} fill="#ff6b6c" opacity="0.36" style={`filter:blur(${h * 0.2}px)`}></ellipse>
+      <rect class="gleam" x={x - h} y={y - 4} width={h * 0.55} height={h + 8} fill={`url(#bg-${id})`} style={`--far:${w + h * 2}px`}></rect>
+    </g>
+    <rect x={x + 1} y={y + 1} width={w - 2} height={h - 2} rx={r - 1} fill="none" stroke="#fff" stroke-opacity="0.45" stroke-width="1.5"></rect>
+    <circle cx={x + r} cy={y + r} r={disc} fill="#fff"></circle>
+    <image href="/logo-mark.svg" x={x + r - disc * 0.66} y={y + r - disc * 0.55} width={disc * 1.32} height={disc * 1.1}></image>
+    <text x={tx} y={y + h * 0.48} fill="#fff" font-weight="680" style={`font-family:var(--font-display);font-size:${name}px;letter-spacing:-.035em`}>We test all of this</text>
+    <text x={tx + 1} y={y + h * 0.73} class="pt pt-on" style={`font-size:${note}px;fill:#e9e6ff`}>AI finds it, our analysts prove it</text>
+  </g>
+  <defs>
+    <linearGradient id={`bd-${id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a69f0"></stop><stop offset=".5" stop-color="#4d3eb8"></stop><stop offset="1" stop-color="#2a1f78"></stop></linearGradient>
+    <linearGradient id={`bg-${id}`} x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"></stop><stop offset=".5" stop-color="#fff" stop-opacity=".5"></stop><stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient>
+    <clipPath id={`bc-${id}`}><rect x={x} y={y} width={w} height={h} rx={r}></rect></clipPath>
+  </defs>
+</g>
+
+<style>
+  .ring {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .gleam {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ring {
+      animation: ring 3.4s ease-out var(--w) infinite;
+    }
+    .gleam {
+      animation: gleam 4.2s ease-in-out 1s infinite;
+    }
+  }
+  @keyframes ring {
+    0% { opacity: 0.7; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.22, 1.75); }
+  }
+  @keyframes gleam {
+    0% { opacity: 1; transform: translateX(0) skewX(-18deg); }
+    45%, 100% { opacity: 1; transform: translateX(var(--far)) skewX(-18deg); }
+  }
+</style>

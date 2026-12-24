@@ -1,0 +1,249 @@
+---
+// Penetration testing, in one picture: a swarm of AI agents tries every door and window of a
+// company at once. Two are open. An analyst checks both: one is nothing, one is real and is locked.
+import { glyphs } from "../../../lib/glyphs";
+import Agent from "./Agent.astro";
+import Analyst from "./Analyst.astro";
+
+// The ground is a 10 × 10 square seen from above one corner: x runs down to the right, y down to the left.
+const C = 26, S = 15, OX = 280, OY = 150;
+const pt = (x: number, y: number, z = 0) => `${+(OX + (x - y) * C).toFixed(1)} ${+(OY + (x + y) * S - z).toFixed(1)}`;
+const poly = (...p: string[]) => `M${p.join("L")}Z`;
+type Box = [x0: number, x1: number, y0: number, y1: number, z0: number, z1: number];
+const top = ([x0, x1, y0, y1, , z]: Box) => poly(pt(x0, y0, z), pt(x1, y0, z), pt(x1, y1, z), pt(x0, y1, z));
+/** A patch of the wall that faces left (at depth y), and of the wall that faces right (at depth x). */
+const left = (y: number, x0: number, x1: number, z0: number, z1: number) => poly(pt(x0, y, z0), pt(x1, y, z0), pt(x1, y, z1), pt(x0, y, z1));
+const right = (x: number, y0: number, y1: number, z0: number, z1: number) => poly(pt(x, y0, z0), pt(x, y1, z0), pt(x, y1, z1), pt(x, y0, z1));
+const flat = (x0: number, x1: number, y0: number, y1: number, z = 0) => top([x0, x1, y0, y1, 0, z]);
+const walls = (b: Box) => ({ l: left(b[3], b[0], b[1], b[4], b[5]), r: right(b[1], b[2], b[3], b[4], b[5]), t: top(b) });
+
+const office: Box = [0.8, 5, 0.8, 4.8, 0, 168];
+const shed: Box = [6.4, 9.2, 0.9, 4, 0, 84];
+const shop: Box = [0.8, 4.2, 6, 9.2, 0, 66];
+const O = walls(office), H = walls(shed), B = walls(shop);
+
+// Office windows. Each lights up as the swarm sweeps by, from the top left down.
+const rows = [136, 111, 86, 61];
+const lit = (n: number) => (n % 7 === 3 ? "#9f94eb" : n % 5 === 1 ? "#fff" : "#d3d3f6");
+const windows = rows.flatMap((z, r) => [
+  ...[0, 1, 2, 3, 4].map((c) => ({ d: left(4.8, 1.15 + c * 0.76, 1.67 + c * 0.76, z, z + 16), dim: "#4d3eb8", on: lit(r * 5 + c), at: 0.55 + c * 0.1 + r * 0.13 })),
+  ...[0, 1, 2, 3, 4].map((c) => ({ d: right(5, 4.45 - c * 0.76, 3.93 - c * 0.76, z, z + 16), dim: "#382c93", on: r * 5 + c === 11 ? "#d3d3f6" : "#9f94eb", at: 0.95 + c * 0.1 + r * 0.13 })),
+]);
+const tree = (x: number, y: number, r: number) => ({ at: pt(x, y).split(" ").map(Number), r });
+const trees = [tree(0.7, 9.7, 9), tree(5.1, 9.5, 11), tree(9.5, 9.4, 11), tree(8.8, 9.6, 8)];
+
+// The swarm: where each agent ends up, when it sets off, and what it finds.
+const swarm = [
+  { x: 196, y: 128, s: 0.76, d: 0.1, tone: "calm", at: 1.7, shell: "white" },
+  { x: 262, y: 176, s: 0.8, d: 0.22, tone: "calm", at: 1.85, shell: "lilac" },
+  { x: 214, y: 208, s: 0.76, d: 0.3, tone: "calm", at: 1.75, shell: "white" },
+  { x: 282, y: 62, s: 0.8, d: 0.16, tone: "calm", at: 2, shell: "white" },
+  { x: 334, y: 152, s: 0.8, d: 0.34, tone: "calm", at: 2.05, shell: "white" },
+  { x: 372, y: 104, s: 0.72, d: 0.4, tone: "calm", at: 2.1, shell: "lilac" },
+  { x: 129, y: 128, s: 0.7, d: 0.05, tone: "calm", at: 1.6, shell: "lilac" },
+  { x: 88, y: 296, s: 0.8, d: 0.2, tone: "calm", at: 1.7, shell: "white" },
+  { x: 474, y: 47, s: 0.8, d: 0.45, tone: "calm", at: 2.2, shell: "indigo" },
+  { x: 470, y: 232, s: 0.76, d: 0.5, tone: "calm", at: 2.2, shell: "white" },
+] as const;
+---
+
+<div class="play" data-play="11">
+  <svg viewBox="0 0 560 470" class="block h-auto w-full overflow-visible" role="img" aria-label="A swarm of AI agents tries every door and window of a company at once. Two look open. A security analyst checks both: one is nothing, the other is real, and it is locked.">
+    <defs>
+      <linearGradient id="ag-edge"><stop offset=".5" stop-color="#9f94eb"></stop><stop offset=".5" stop-color="#7a6de0"></stop></linearGradient>
+      <linearGradient id="ag-l" x2="0" y2="1"><stop stop-color="#3a2e9a"></stop><stop offset="1" stop-color="#2a2170"></stop></linearGradient>
+      <linearGradient id="ag-r" x2="0" y2="1"><stop stop-color="#221b57"></stop><stop offset="1" stop-color="#140f38"></stop></linearGradient>
+      <linearGradient id="ag-cloud" x2="0" y2="1"><stop offset=".45" stop-color="#fff"></stop><stop offset="1" stop-color="#d3d3f6"></stop></linearGradient>
+      <linearGradient id="ag-risk" x2="0" y2="1"><stop stop-color="#ff8f8f"></stop><stop offset="1" stop-color="#ff6b6c"></stop></linearGradient>
+    </defs>
+
+    <!-- The ground -->
+    <path d="M20 300 280 450 540 300V318L280 468 20 318Z" fill="url(#ag-edge)" stroke="url(#ag-edge)" stroke-width="14" stroke-linejoin="round"></path>
+    <path d={flat(0, 10, 0, 10)} fill="#d3d3f6" stroke="#d3d3f6" stroke-width="14" stroke-linejoin="round"></path>
+    <path d={flat(4.9, 10, 4.9, 10)} fill="#ecebfb"></path>
+    <path d={flat(4.6, 6, 0, 10)} fill="#ecebfb"></path>
+    <path d={flat(0, 10, 4.9, 5.9)} fill="#ecebfb"></path>
+    <path d={[5.9, 6.9, 7.9, 8.9].map((n) => `M${pt(n, 4.9)}L${pt(n, 10)}M${pt(4.9, n)}L${pt(10, n)}`).join("")} stroke="#dcdaf7" stroke-width="2"></path>
+
+    <!-- Phone mast -->
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M126 252 141 146 156 252M130 226 152 226M134 198 148 198M130 226 148 198M152 226 134 198" stroke="#100d2b" stroke-width="4"></path>
+      <path class="wave" d="M126 134a19 19 0 0 1 0-24M156 134a19 19 0 0 0 0-24" stroke="#d3d3f6" stroke-width="4"></path>
+      <path class="wave late" d="M115 142a34 34 0 0 1 0-40M167 142a34 34 0 0 0 0-40" stroke="#9f94eb" stroke-width="4"></path>
+    </g>
+
+    <!-- The office -->
+    <path d={O.l} fill="url(#ag-l)"></path><path d={O.r} fill="url(#ag-r)"></path><path d={O.t} fill="#d3d3f6"></path>
+    <path d={flat(1.15, 4.65, 1.15, 4.45, 162)} fill="#9f94eb"></path>
+    <path d={left(3.6, 1.6, 3, 162, 178)} fill="#5948d2"></path><path d={right(3, 2.2, 3.6, 162, 178)} fill="#3a2e9a"></path><path d={flat(1.6, 3, 2.2, 3.6, 178)} fill="#ecebfb"></path>
+    {windows.map((w) => <path d={w.d} fill={w.dim} />)}
+    {windows.map((w) => <path d={w.d} fill={w.on} class="pop" style={`--d:${w.at.toFixed(2)}s;--s:1`} />)}
+    <path d={left(4.8, 1.15, 2.6, 0, 40)} fill="#4d3eb8"></path>
+    <path d={left(4.8, 3.1, 4.6, 0, 42)} fill="#9f94eb"></path>
+    <path d={left(4.8, 3.22, 3.8, 4, 38) + left(4.8, 3.92, 4.48, 4, 38)} fill="#2a2170"></path>
+    <path d={right(5, 4.4, 1.5, 6, 40)} fill="#382c93"></path>
+
+    <!-- The server shed, its ladder and the cloud -->
+    <path d="M449 200V96M464 200V96M449 182h15M449 164h15M449 146h15M449 128h15M449 110h15" fill="none" stroke="#d3d3f6" stroke-width="3.500" stroke-linecap="round"></path>
+    <path d={H.l} fill="url(#ag-l)"></path><path d={H.r} fill="url(#ag-r)"></path><path d={H.t} fill="#ecebfb"></path>
+    <path d={flat(6.7, 8.9, 1.2, 3.7, 80)} fill="#d3d3f6"></path>
+    {[0, 1, 2].map((i) => <path d={right(9.2, 3.7 - i * 0.95, 2.95 - i * 0.95, 12, 72)} fill="#382c93" />)}
+    {[0, 1, 2].flatMap((i) => [0, 1, 2, 3].map((j) => <path d={right(9.2, 3.55 - i * 0.95, 3.35 - i * 0.95, 20 + j * 13, 26 + j * 13)} fill="#d3d3f6" class="led" style={`--b:${-(i * 0.7 + j * 0.45)}s`} />))}
+    <path d="M414 96a22 22 0 0 1 3-44 30 30 0 0 1 56-13 25 25 0 0 1 39 12 23 23 0 0 1 5 45Z" fill="url(#ag-cloud)"></path>
+    <path d="M444 96V79a13 13 0 0 1 26 0v17Z" fill="#5948d2"></path>
+
+    <!-- Its door: looks open, turns out to be nothing -->
+    <path d={left(4, 6.9, 8.3, 0, 54)} fill="#9f94eb"></path>
+    <g class="out" style="--d:2.6s">
+      <g class="pop" style="--d:1.4s;--s:1">
+        <path d={flat(6.9, 8.3, 4, 5.1)} fill="#ff6b6c" opacity=".4" />
+        <path d={left(4, 6.9, 8.3, 0, 54)} fill="url(#ag-risk)" />
+      </g>
+    </g>
+
+    <!-- The shop -->
+    <path d={B.l} fill="#fff"></path><path d={B.r} fill="#b9b0f3"></path><path d={B.t} fill="#ecebfb"></path>
+    <path d={flat(1.1, 3.9, 6.3, 8.9, 62)} fill="#d3d3f6"></path>
+    <path d={left(9.2, 1.2, 2.5, 14, 42) + left(9.2, 2.85, 3.85, 0, 42)} fill="#5948d2"></path>
+    <path d={poly(pt(0.95, 9.2, 54), pt(4.05, 9.2, 54), pt(4.05, 9.8, 42), pt(0.95, 9.8, 42))} fill="#4d3eb8"></path>
+    <path d={[0, 2, 4].map((i) => poly(pt(0.95 + i * 0.62, 9.2, 54), pt(1.57 + i * 0.62, 9.2, 54), pt(1.57 + i * 0.62, 9.8, 42), pt(0.95 + i * 0.62, 9.8, 42))).join("")} fill="#9f94eb"></path>
+
+    <!-- Its side door: really open, then locked -->
+    <path d={right(4.2, 8.6, 6.6, 0, 52)} fill="#100d2b"></path>
+    <g class="out" style="--d:4.6s">
+      <g class="pop" style="--d:1.55s;--s:1">
+        <path d={flat(4.2, 5.7, 6.6, 8.6)} fill="#ff6b6c" opacity=".4" />
+        <path d={right(4.2, 8.6, 6.6, 0, 52)} fill="url(#ag-risk)" />
+      </g>
+    </g>
+    <clipPath id="ag-door"><path d={right(4.2, 8.6, 6.6, 0, 52)}></path></clipPath>
+    <g clip-path="url(#ag-door)">
+      <g class="shutter">
+        <path d={right(4.2, 8.6, 6.6, 0, 52)} fill="#5948d2"></path>
+        <path d={[13, 26, 39].map((z) => `M${pt(4.2, 8.6, z)}L${pt(4.2, 6.6, z)}`).join("")} stroke="#4d3eb8" stroke-width="2.500"></path>
+      </g>
+    </g>
+
+    {trees.map(({ at: [tx, ty], r }) => (
+      <>
+        <path d={`M${tx} ${ty}v${-r * 1.6}`} stroke="#100d2b" stroke-width="3" stroke-linecap="round" />
+        <circle cx={tx} cy={ty - r * 2} r={r} fill="#5948d2" /><path d={`M${tx} ${ty - r * 3}a${r} ${r} 0 0 1 0 ${r * 2}Z`} fill="#4d3eb8" />
+      </>
+    ))}
+
+    <!-- The swarm -->
+    {swarm.map((a, i) => (
+      <g class="fly" style={`--d:${a.d}s;--fx:${-a.x - 60 + (i % 3) * 20}px;--fy:${-120 + (i % 4) * 34}px`}>
+        <Agent x={a.x} y={a.y} scale={a.s} tone={a.tone} at={a.at} shell={a.shell} beat={i * 0.37} beam />
+      </g>
+    ))}
+    <g class="fly" style="--d:.42s;--fx:-420px;--fy:-150px"><Agent x={372} y={226} scale={0.94} beat={0.6} tone="calm" found={[1.45, 2.7]} beam /></g>
+    <g class="fly" style="--d:.28s;--fx:-260px;--fy:-190px"><Agent x={186} y={236} scale={0.94} beat={1.4} tone="calm" found={[1.6, 4.6]} beam /></g>
+
+    <!-- The analyst checks both -->
+    <g class="walk"><Analyst x={264} y={386} scale={1} /></g>
+
+    <g class="pop" style="--d:2.6s"><circle cx={376} cy={296} r="13" fill="#fff" /><path d="m369.500 296.500 4.600 4.600 8.600-9.400" fill="none" stroke="#5948d2" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"></path></g>
+    <g class="out" style="--d:4.3s">
+      <g class="pop slam" style="--d:3.4s">
+        <g transform="rotate(-9 196 296)"><rect x="160" y="276" width="72" height="37" rx="8" fill="#fff" stroke="#ff6b6c" stroke-width="4" /><text x="196" y="302" text-anchor="middle" class="pt lab" style="font-weight:750">Real</text></g>
+      </g>
+    </g>
+    <g class="pop" style="--d:4.7s">
+      <circle cx="196" cy="300" r="18" fill="#fff"></circle>
+      <g transform="translate(184 287.500) scale(1)"><path d={glyphs.lock} fill="none" stroke="#5948d2" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"></path></g>
+    </g>
+
+    <text x="0" y="24" class="pt pt-on lab">AI agents try<tspan x="0" dy="1.24em">every door</tspan></text>
+    <g class="pop" style="--d:1.9s;--s:1"><text x="560" y="438" text-anchor="end" class="pt pt-on lab">An analyst<tspan x="560" dy="1.24em">proves it</tspan></text></g>
+  </svg>
+</div>
+
+<style>
+  .lab {
+    font-size: 21px;
+  }
+  @media (max-width: 640px) {
+    .lab {
+      font-size: 24px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-js]) .play .fly {
+      opacity: 0;
+      transform: translate(var(--fx), var(--fy));
+      transition: opacity 260ms linear;
+    }
+    :global(html[data-js]) .play[data-on] .fly {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 160ms linear var(--d),
+        transform 950ms cubic-bezier(0.22, 0.9, 0.3, 1.06) var(--d);
+    }
+    :global(html[data-js]) .play .walk {
+      opacity: 0;
+      transition: opacity 260ms linear;
+    }
+    :global(html[data-js]) .play[data-on] .walk {
+      opacity: 1;
+      transition: opacity 260ms linear 1.7s;
+      animation: swarm-walk 1.7s linear 1.7s both;
+    }
+    .slam {
+      --s: 1.9;
+    }
+    :global(html[data-js]) .play .shutter {
+      transform: translateY(-104%);
+      transform-box: fill-box;
+    }
+    :global(html[data-js]) .play[data-on] .shutter {
+      transform: none;
+      transition: transform 420ms cubic-bezier(0.5, 0, 0.3, 1) 4.3s;
+    }
+    .led {
+      animation: swarm-led 3.2s steps(1) var(--b) infinite;
+    }
+    .wave {
+      animation: swarm-wave 2.4s ease-in-out infinite;
+    }
+    .wave.late {
+      animation-delay: 0.35s;
+    }
+  }
+  /* In from the right, a stop at the first door, then across to the second. */
+  @keyframes swarm-walk {
+    0% {
+      transform: translate(196px, 2px);
+    }
+    10% {
+      transform: translate(172px, -5px);
+    }
+    20%,
+    55% {
+      transform: translate(148px, -8px);
+    }
+    66% {
+      transform: translate(111px, -9px);
+    }
+    77% {
+      transform: translate(74px, -4px);
+    }
+    88% {
+      transform: translate(37px, -5px);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes swarm-led {
+    70% {
+      opacity: 0.25;
+    }
+  }
+  @keyframes swarm-wave {
+    50% {
+      opacity: 0.25;
+    }
+  }
+</style>

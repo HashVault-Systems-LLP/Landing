@@ -1,0 +1,142 @@
+---
+// Web application test. A friendly shop; a trick typed into its search box makes the customer
+// list slide out of the page. Once fixed, the same trick finds nothing.
+const people = [
+  { y: 252, c: "#fff", w: 128 },
+  { y: 307, c: "#d3d3f6", w: 96 },
+  { y: 362, c: "#fff", w: 142 },
+  { y: 417, c: "#d3d3f6", w: 108 },
+];
+// The list's torn lower edge.
+const tear = Array.from({ length: 12 }, (_, i) => `l12.5 ${i % 2 ? 12 : -12}`).join("");
+---
+
+<div class="win play p-2" data-play="10">
+  <svg
+    viewBox="0 0 520 420"
+    class="block h-auto w-full overflow-visible"
+    role="img"
+    aria-label="An attacker types a trick into a shop's search box and the customer list slides out of the page. After the fix, the same trick finds nothing."
+  >
+    <defs>
+      <clipPath id="web-page"><rect width="520" height="420" rx="13"></rect></clipPath>
+      <clipPath id="web-slot"><rect x="60" y="150" width="400" height="360"></rect></clipPath>
+      <clipPath id="web-text"><rect x="112" y="124" width="296" height="50"></rect></clipPath>
+    </defs>
+
+    <g clip-path="url(#web-page)">
+      <rect width="520" height="420" fill="#f6f5ff"></rect>
+      <!-- Shelf, and the things for sale -->
+      <rect y="376" width="520" height="44" fill="#d3d3f6"></rect>
+      <rect y="376" width="520" height="9" fill="#9f94eb"></rect>
+      <g>
+        <path d="M61 274h10v94H61Z" fill="#100d2b"></path>
+        <rect x="36" y="364" width="60" height="12" rx="6" fill="#100d2b"></rect>
+        <path d="M47 214h38a7 7 0 0 1 6.7 5l18 57a6 6 0 0 1-6 8H28a6 6 0 0 1-6-8l18-57a7 7 0 0 1 7-5Z" fill="#5948d2"></path>
+        <path d="M47 214h17l-14 70H28a6 6 0 0 1-6-8l18-57a7 7 0 0 1 7-5Z" fill="#9f94eb"></path>
+      </g>
+      <g>
+        <path d="M140 356v-62c0-8 8-12 15-8 12 7 25 5 33-6 4-6 12-7 17-2l37 37c9 8 22 9 34 13 13 4 18 14 18 28Z" fill="#5948d2"></path>
+        <path d="M140 356v-62c0-8 8-12 15-8 4 2 8 3 12 4l-4 66Z" fill="#4d3eb8"></path>
+        <path d="M256 326c7 2 14 3 20 5 13 4 18 13 18 25h-46c-3-12 0-23 8-30Z" fill="#d3d3f6"></path>
+        <path d="m198 300 15-13M211 312l15-13M224 324l15-13" stroke="#fff" stroke-width="6" stroke-linecap="round"></path>
+        <path d="M134 352h164v10a14 14 0 0 1-14 14H148a14 14 0 0 1-14-14Z" fill="#100d2b"></path>
+      </g>
+      <g>
+        <path d="M352 236v-10a14 14 0 0 1 28 0v10" fill="none" stroke="#100d2b" stroke-width="8"></path>
+        <path d="M318 278a48 48 0 0 1 96 0v84a14 14 0 0 1-14 14h-68a14 14 0 0 1-14-14Z" fill="#4d3eb8"></path>
+        <path d="M332 316h68a6 6 0 0 1 6 6v32a12 12 0 0 1-12 12h-56a12 12 0 0 1-12-12v-32a6 6 0 0 1 6-6Z" fill="#9f94eb"></path>
+        <path d="M340 282h52" stroke="#d3d3f6" stroke-width="7" stroke-linecap="round"></path>
+        <rect x="360" y="312" width="12" height="20" rx="5" fill="#100d2b"></rect>
+      </g>
+      <g>
+        <path d="M468 330c-6-40-30-52-36-54 0 26 12 48 36 60Z" fill="#9f94eb"></path>
+        <path d="M468 330c0-44 22-72 34-82 8 34-6 70-34 88Z" fill="#5948d2"></path>
+        <path d="M466 332c-10-50-6-84 4-104 16 28 16 74 0 106Z" fill="#4d3eb8"></path>
+        <path d="M438 326h60l-7 42a9 9 0 0 1-9 8h-28a9 9 0 0 1-9-8Z" fill="#100d2b"></path>
+      </g>
+
+      <!-- Awning -->
+      {Array.from({ length: 8 }, (_, i) => <path d={`M${i * 65} 40h65v36a32.5 20 0 0 1-65 0Z`} fill={i % 2 ? "#fff" : "#5948d2"} />)}
+      <rect y="40" width="520" height="8" fill="#100d2b" opacity="0.16"></rect>
+      <!-- Browser bar -->
+      <rect width="520" height="42" fill="#100d2b"></rect>
+      <circle cx="24" cy="21" r="6.5" fill="#9f94eb"></circle><circle cx="46" cy="21" r="6.5" fill="#d3d3f6"></circle><circle cx="68" cy="21" r="6.5" fill="#fff"></circle>
+      <rect x="96" y="10" width="330" height="22" rx="11" fill="#fff" opacity="0.14"></rect>
+    </g>
+
+    <!-- The customer list slides out of the search box, past the edge of the page -->
+    <g clip-path="url(#web-slot)">
+      <g class="sheet">
+        <path d={`M110 140h300v316${tear.replaceAll("l12.5", "l-12.5")}${tear.replaceAll("l12.5", "l-12.5")}Z`} fill="#ff6b6c"></path>
+        <text x="134" y="215" class="pt" style="font-size:25px;font-weight:700">Customer list</text>
+        {
+          people.map((p) => (
+            <g transform={`translate(154 ${p.y})`}>
+              <circle r="20" fill={p.c} />
+              <circle cy="-4.5" r="6.5" fill="#100d2b" />
+              <path d="M-11.5 11a11.5 9.5 0 0 1 23 0 20 20 0 0 1-23 0Z" fill="#100d2b" />
+              <rect x="36" y="-13" width={p.w} height="11" rx="5.5" fill="#100d2b" />
+              <rect x="36" y="5" width={p.w + 48} height="9" rx="4.5" fill="#fff" opacity="0.6" />
+            </g>
+          ))
+        }
+      </g>
+    </g>
+
+    <!-- Search box -->
+    <rect x="50" y="118" width="420" height="62" rx="31" fill="#fff" stroke="#5948d2" stroke-width="5"></rect>
+    <g class="out" style="--d:3.1s"><g class="pop" style="--d:1s;--s:1"><rect x="50" y="118" width="420" height="62" rx="31" fill="none" stroke="#ff6b6c" stroke-width="7" /></g></g>
+    <path d="M96 157l10 10M89 137a11.5 11.5 0 1 0 0 23 11.5 11.5 0 0 0 0-23Z" fill="none" stroke="#100d2b" stroke-width="5" stroke-linecap="round"></path>
+    <g clip-path="url(#web-text)">
+      <text x="118" y="158" class="pt" style="font-size:26px;font-weight:620">show all customers</text>
+      <g class="typed"><rect x="112" y="124" width="320" height="50" fill="#fff"></rect><rect class="caret" x="116" y="132" width="3.5" height="34" rx="1.7" fill="#5948d2"></rect></g>
+    </g>
+
+    <!-- Fixed: locked, and the same words find nothing -->
+    <g class="pop" style="--d:3.4s">
+      <circle cx="438" cy="149" r="21" fill="#5948d2"></circle>
+      <path d="M431.5 147v-5a6.5 6.5 0 0 1 13 0v5" fill="none" stroke="#fff" stroke-width="4"></path>
+      <rect x="427" y="146" width="22" height="15" rx="4" fill="#fff"></rect>
+    </g>
+    <g class="pop" style="--d:4.3s">
+      <path d="M150 208l13-15 13 15Z" fill="#5948d2"></path>
+      <rect x="118" y="205" width="204" height="54" rx="16" fill="#5948d2"></rect>
+      <text x="220" y="240.5" text-anchor="middle" class="pt pt-on" style="font-size:25px">Nothing found</text>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .sheet {
+    transform: translateY(-330px);
+  }
+  .typed {
+    transform: translateX(238px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-js]) .play[data-on] .sheet {
+      animation: web-sheet 5s both;
+    }
+    :global(html[data-js]) .play[data-on] .typed {
+      animation: web-typed 5s both;
+    }
+    :global(html[data-js]) .play[data-on] .caret {
+      animation: web-caret 1.1s steps(1) infinite;
+    }
+  }
+  @keyframes web-sheet {
+    0%, 21% { transform: translateY(-330px); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1); }
+    40%, 57% { transform: none; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+    66%, 100% { transform: translateY(-330px); }
+  }
+  @keyframes web-typed {
+    0%, 3% { transform: none; animation-timing-function: steps(18); }
+    19%, 69% { transform: translateX(238px); animation-timing-function: step-end; }
+    70% { transform: none; animation-timing-function: steps(18); }
+    84%, 100% { transform: translateX(238px); }
+  }
+  @keyframes web-caret {
+    50% { opacity: 0; }
+  }
+</style>

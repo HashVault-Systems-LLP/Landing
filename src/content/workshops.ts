@@ -2,11 +2,9 @@
 // HashVault actually delivers; add numbers here only once they can be backed up.
 
 export const hero = {
-  badge: "Practitioner-led cybersecurity training · Bengaluru",
   title: "Security training that holds up in the real world",
-  body: "Hands-on workshops for colleges and technical teams, built around real attacker scenarios, structured assessments and formats institutions can run without diluting the work into theory.",
-  primaryCta: "Schedule a briefing",
-  secondaryCta: "See workshop tracks",
+  body: "Hands-on workshops for colleges and technical teams, built around real attacks and led by people who test systems for a living. Based in Bengaluru.",
+  cta: { label: "Book a workshop", href: "/contact?need=workshop" },
 } as const;
 
 export type Level = "Core" | "Applied" | "Advanced" | "Tailored";
@@ -37,7 +35,7 @@ export const workshops: readonly Workshop[] = [
     duration: "2–3 days",
     batch: "50–80",
     coverage:
-      "CTF challenges, offensive workflows and real-world scenarios, solved hands-on.",
+      "Capture-the-flag (CTF) challenges and real-world attacks, solved hands-on.",
   },
   {
     id: "HV-211",
@@ -46,7 +44,7 @@ export const workshops: readonly Workshop[] = [
     duration: "1–2 days",
     batch: "30–60",
     coverage:
-      "OWASP Top 10, Burp Suite and practical labs, ending in a capstone that exploits a real web app.",
+      "The most common web flaws (the OWASP Top 10), the Burp Suite tool and practical labs, ending in a capstone where you break into a real web app.",
   },
   {
     id: "HV-212",
@@ -55,7 +53,7 @@ export const workshops: readonly Workshop[] = [
     duration: "2 days",
     batch: "30–60",
     coverage:
-      "End-to-end AWS security, from finding misconfigurations to exploiting them.",
+      "AWS cloud security from end to end: find the settings that were left open, then use them the way an attacker would.",
   },
   {
     id: "HV-300",
@@ -63,60 +61,43 @@ export const workshops: readonly Workshop[] = [
     level: "Tailored",
     duration: "As scoped",
     coverage:
-      "Built around your team: red teaming, secure development or cloud security, at the depth you need.",
+      "Built around your team: red teaming (a full mock attack), secure development or cloud security, at the depth you need.",
   },
 ];
 
-export const lab = {
-  title: "Most of every session happens in a live lab",
-  body: "Learners work through real attacker workflows with the tools practitioners use, not slides about them. A facilitator checks in at every stage.",
-  points: [
-    "Hands-on labs mapped to real attacker workflows",
-    "Formats colleges can adopt without heavy faculty overhead",
-    "Assessment checkpoints with feedback at each stage",
-    "Debriefs that turn lab activity into visible capability growth",
-  ],
-  note: "Hosted lab environments are available as an add-on, so students can start without any local setup.",
-} as const;
-
+/** Inside a session. The 70/30 split is drawn as a bar above these. */
 export const method = {
-  kicker: "How delivery works",
-  title: "Structured enough for institutions. Intense enough to feel real.",
+  title: "Inside a session",
+  lead: "People remember what they do, not what they hear. So learners work through real attacks in a live lab, with the tools practitioners use.",
   items: [
     {
-      title: "70% hands-on, 30% theory",
-      body: "Most of every session runs in live lab environments. People remember what they do, not what they hear, so we build accordingly.",
-    },
-    {
-      title: "Scenario-led delivery",
-      body: "Labs follow real attacker workflows: recon, enumeration, exploitation, lateral movement and covering tracks, on current tooling.",
+      title: "Labs follow a real attack",
+      body: "Look around, find a way in, move further, cover the tracks. All of it on current tools.",
+      link: { label: "The problem this solves", href: "/solutions/team-skills" },
     },
     {
       title: "A practitioner debrief at every stage",
-      body: "Each session closes with a structured debrief that turns lab activity into clear capability signals and next steps for each learner.",
+      body: "A facilitator checks in as you go. Each session closes by showing every learner what they can now do and what to work on next.",
+    },
+    {
+      title: "Hosted labs, if you need them",
+      body: "Available as an add-on, so students can start without any local setup.",
     },
   ],
 } as const;
 
-export const stats = [
-  { value: "70/30", label: "Hands-on to theory, in every session" },
-  { value: "5", label: "Workshop tracks, from first steps to cloud" },
-  { value: "50–100+", label: "Students per college batch" },
-  { value: "24h", label: "From your brief to a scoped proposal" },
-] as const;
-
 export const steps = [
   {
-    title: "Discovery call",
-    body: "We learn your department, skill baseline, dates and what you expect from the workshop.",
+    title: "First call",
+    body: "We learn your department, what people already know, your dates and what you expect.",
   },
   {
-    title: "Scoped proposal",
-    body: "A one to two page proposal: track, format, pricing and what we need from you.",
+    title: "Written proposal",
+    body: "Within 24 hours: one or two pages with the track, the format, a fixed quote and what we need from you.",
   },
   {
     title: "Workshop delivery",
-    body: "We arrive prepared. 70% hands-on labs, 30% guided instruction, feedback collected at close.",
+    body: "We arrive prepared: 70% hands-on labs, 30% guided teaching, and feedback collected at the end.",
   },
   {
     title: "Follow-through",
@@ -170,28 +151,7 @@ export const faq = [
   },
 ] as const;
 
-export const pipeline = {
-  title: "The real goal is a security talent pipeline you can build on",
-  body: "We run single events, but the stronger move is a cadence: recurring labs each semester, sharper capability signals and a programme that draws serious talent to your institution.",
-  bodyShort: "One workshop helps. A cadence each semester builds real talent.",
-  perks: [
-    {
-      full: "A scoped proposal within 24 hours of your brief",
-      short: "Proposal within 24 hours",
-    },
-    {
-      full: "Multi-session plans that fit your academic calendar",
-      short: "Semester-long plans",
-    },
-    {
-      full: "Hosted lab environments available as an add-on",
-      short: "Hosted labs available",
-    },
-  ],
-} as const;
-
-export const contact = {
-  title:
-    "Tell us the batch size, the context and what your programme is missing",
-  body: "A useful brief covers student count, department, available dates and whether you want a one-day session or a multi-day bootcamp. We'll come back with a scoped proposal.",
+export const booking = {
+  title: "Book a workshop",
+  body: "We run single events. The stronger move is a regular programme: labs every semester, planned around your academic calendar, skills you can see growing, and a name that draws serious talent to your institution.",
 } as const;

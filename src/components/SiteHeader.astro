@@ -1,310 +1,177 @@
 ---
-// Sticky header: a full-width bar, flat over the hero, that gains a frosted backdrop and a
-// hairline once the page scrolls (data-scrolled, set in Base.astro). A full bar rather than
-// a floating pill: it reads as infrastructure, which is the register we want. The button follows the page. "Services" opens
-// a menu led by the three problems we solve, then a three-column list of every service,
-// industry and use-case page; "Company" opens About and Community (data-dropdown, Base.astro).
-import { ArrowRightIcon, CaretDownIcon, FilePdfIcon, MoonIcon, SunIcon } from "@phosphor-icons/react/dist/ssr";
-import Logo from "./Logo.astro";
-import { industryIcon, serviceIcon, solveIcon, useCaseIcon } from "./services/icons";
-import { companyMenu, defaultCta, pages, servicesMenu } from "../content/site";
-import { btnSignal } from "../lib/ui";
+// Top of every page, in the reference's order: a slim announcement bar, then the white header (the mark, five menu groups that open a full-width panel,
+// and one red button). Only the header sticks.
+// On phones the same groups are an accordion inside the mobile menu (opened by Base's script).
+import { btnPrimarySm } from "../lib/ui";
+import { company, defaultCta, nav } from "../content/site";
 
-const path = Astro.url.pathname.replace(/\/$/, "") || "/";
-const matches = (prefixes: readonly string[]) => prefixes.some((m) => path === m || path.startsWith(`${m}/`));
-const cta = pages.find((p) => matches(p.match))?.cta ?? defaultCta;
-const [servicesPage, platformPage, resourcesPage, workshopsPage] = pages;
-const servicesActive = matches(servicesPage.match);
-const companyActive = matches(companyMenu.match);
-
-const link =
-  "rounded-sm px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground aria-[current=page]:bg-foreground/[0.07] aria-[current=page]:text-foreground";
-const menuButton =
-  "flex items-center gap-1 rounded-sm px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-foreground/[0.05] hover:text-foreground data-active:bg-foreground/[0.07] data-active:text-foreground";
-const menuPanel =
-  "invisible absolute top-full left-1/2 -translate-x-1/2 translate-y-1 pt-3 opacity-0 transition-[opacity,translate,visibility] duration-200 group-hover/dd:visible group-hover/dd:translate-y-0 group-hover/dd:opacity-100 group-data-open/dd:visible group-data-open/dd:translate-y-0 group-data-open/dd:opacity-100";
-const menuLink = "group/item flex items-center gap-3 rounded-sm px-2.5 py-2 text-sm transition-colors hover:bg-foreground/[0.05] aria-[current=page]:text-primary";
-const caret = "transition-transform group-hover/dd:rotate-180 group-data-open/dd:rotate-180";
-const mobileSummary =
-  "flex cursor-pointer list-none items-center justify-between rounded-sm px-3 py-3 text-base font-medium hover:bg-foreground/[0.05] [&::-webkit-details-marker]:hidden";
-const mobileSub = "block rounded-sm px-3 py-2 text-sm hover:bg-foreground/[0.05] aria-[current=page]:text-primary";
+const path = Astro.url.pathname;
+const current = (match: readonly string[]) => match.some((m) => path === m || path.startsWith(`${m}/`));
+const id = (label: string) => `nav-${label.toLowerCase()}`;
 ---
 
-<header
-  class="group/nav sticky top-0 z-30 border-b border-transparent transition-[background-color,border-color,box-shadow] duration-300 data-scrolled:border-hairline data-scrolled:bg-[color-mix(in_oklab,var(--page-bg)_95%,transparent)] data-scrolled:shadow-[0_10px_30px_-22px_var(--shade)] data-scrolled:backdrop-blur-xl"
-  data-nav
->
-  <div class="shell relative flex h-[4.25rem] items-center gap-2">
-    <a href="/" class="mr-2 flex shrink-0 items-center gap-2.5 font-display text-lg font-semibold tracking-tight">
-      <Logo class="size-7" />
-      HashVault
+<div class="announce">
+  <p class="shell py-2 text-center">
+    Managed security, penetration testing and training are available today.
+    <a href={defaultCta.href} class="ml-1 whitespace-nowrap">Talk to us</a>
+  </p>
+</div>
+<header class="site-header" data-nav>
+  <div class="shell flex h-[4.5rem] items-center justify-between gap-6">
+    <a href="/" class="flex items-center gap-3" aria-label={`${company.name}, home`}>
+      <img src="/logo-mark.svg" alt="" width="763" height="639" class="w-8" />
+      <span class="font-display text-[1.25rem] font-[680] tracking-[-0.04em]">HashVault</span>
     </a>
 
-    <nav class="mx-auto hidden items-center gap-0.5 lg:flex" aria-label="Primary">
-      <!-- Services. Not `relative`: the wide panel centres on the header bar, not the button. -->
-      <div class="group/dd" data-dropdown>
-        <button type="button" aria-expanded="false" aria-controls="services-menu" data-active={servicesActive ? "" : undefined} class={menuButton}>
-          {servicesPage.label}
-          <CaretDownIcon size={12} weight="bold" className={caret} />
-        </button>
-        <div id="services-menu" class:list={[menuPanel, "w-[62rem]"]}>
-          <div class="rounded-md border border-hairline bg-card p-3 shadow-[0_24px_60px_-20px_var(--shade)]">
-            <div class="mb-2 rounded-sm border border-primary/15 bg-primary/[0.04] p-2">
-              <p class="eyebrow px-2.5 pt-1 pb-2 !text-[11px] !text-muted-foreground">What we solve</p>
-              <ul class="grid grid-cols-3 gap-1">
-                {
-                  servicesMenu.solves.map((s) => {
-                    const Icon = solveIcon(s.slug);
-                    return (
-                      <li>
-                        <a href={s.href} class={menuLink} aria-current={path === s.href ? "page" : undefined}>
-                          <Icon size={18} weight="duotone" className="shrink-0 text-primary" />
-                          {s.label}
-                        </a>
-                      </li>
-                    );
-                  })
-                }
-              </ul>
-            </div>
-            <div class="grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1fr)] gap-2">
-              <div class="p-2">
-                <p class="eyebrow px-2.5 pt-1 pb-2 !text-[11px] !text-muted-foreground">Services</p>
-                <ul>
-                  {
-                    servicesMenu.services.map((s) => {
-                      const Icon = serviceIcon(s.slug);
-                      return (
-                        <li>
-                          <a href={s.href} class={menuLink} aria-current={path === s.href ? "page" : undefined}>
-                            <Icon size={18} weight="duotone" className="shrink-0 text-primary" />
-                            {s.label}
-                          </a>
-                        </li>
-                      );
-                    })
-                  }
-                </ul>
-              </div>
-              <div class="rounded-sm bg-sink p-2">
-                <p class="eyebrow px-2.5 pt-1 pb-2 !text-[11px] !text-muted-foreground">Industries</p>
-                <ul>
-                  {
-                    servicesMenu.industries.map((s) => {
-                      const Icon = industryIcon(s.slug);
-                      return (
-                        <li>
-                          <a href={s.href} class={menuLink} aria-current={path === s.href ? "page" : undefined}>
-                            <Icon size={18} weight="duotone" className="shrink-0 text-primary" />
-                            {s.label}
-                          </a>
-                        </li>
-                      );
-                    })
-                  }
-                </ul>
-              </div>
-              <div class="rounded-sm bg-sink p-2">
-                <p class="eyebrow px-2.5 pt-1 pb-2 !text-[11px] !text-muted-foreground">Use cases</p>
-                <ul>
-                  {
-                    servicesMenu.useCases.map((s) => {
-                      const Icon = useCaseIcon(s.slug);
-                      return (
-                        <li>
-                          <a href={s.href} class={menuLink} aria-current={path === s.href ? "page" : undefined}>
-                            <Icon size={18} weight="duotone" className="shrink-0 text-primary" />
-                            {s.label}
-                          </a>
-                        </li>
-                      );
-                    })
-                  }
-                </ul>
-              </div>
-            </div>
-            <div class="tone-ink mt-2 flex items-center justify-between gap-6 rounded-sm px-5 py-4">
-              <a href="/services#reports" class="group/rep flex items-center gap-4">
-                <span class="icon-tile size-10"><FilePdfIcon size={20} weight="duotone" /></span>
-                <span>
-                  <span class="t-mono block text-muted-foreground">Featured</span>
-                  <span class="mt-0.5 block text-sm font-medium">Read a sample report for every service</span>
-                </span>
-                <ArrowRightIcon size={14} className="text-primary transition-transform group-hover/rep:translate-x-1" />
-              </a>
-              <a href={servicesPage.href} class="flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-                All services <ArrowRightIcon size={13} weight="bold" />
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Platform -->
-      <a href={platformPage.href} aria-current={matches(platformPage.match) ? "page" : undefined} class={link}>
-        {platformPage.label}
-      </a>
-
-      <!-- Workshops -->
-      <a href={workshopsPage.href} aria-current={matches(workshopsPage.match) ? "page" : undefined} class={link}>Workshops</a>
-
-      <!-- Resources -->
-      <a href={resourcesPage.href} aria-current={matches(resourcesPage.match) ? "page" : undefined} class={link}>
-        {resourcesPage.label}
-      </a>
-
-      <!-- Company -->
-      <div class="group/dd relative" data-dropdown>
-        <button type="button" aria-expanded="false" aria-controls="company-menu" data-active={companyActive ? "" : undefined} class={menuButton}>
-          {companyMenu.label}
-          <CaretDownIcon size={12} weight="bold" className={caret} />
-        </button>
-        <div id="company-menu" class:list={[menuPanel, "w-[22rem]"]}>
-          <ul class="rounded-md border border-hairline bg-card p-2 shadow-[0_24px_60px_-20px_var(--shade)]">
-            {
-              companyMenu.links.map((l) => (
-                <li>
-                  <a
-                    href={l.href}
-                    aria-current={path === l.href ? "page" : undefined}
-                    class="block rounded-sm px-3 py-2.5 transition-colors hover:bg-foreground/[0.05] aria-[current=page]:text-primary"
-                  >
-                    <span class="block text-sm font-medium">{l.label}</span>
-                    <span class="block text-xs text-muted-foreground">{l.body}</span>
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </div>
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex items-center gap-7">
+        {
+          nav.map((g) => (
+            <li>
+              <button
+                type="button"
+                class="nav-link"
+                aria-expanded="false"
+                aria-controls={id(g.label)}
+                data-current={current(g.match) ? "" : undefined}
+                data-nav-trigger
+              >
+                {g.label}
+                <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+                  <path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </li>
+          ))
+        }
+      </ul>
     </nav>
 
-    <div class="ml-auto flex items-center gap-1 lg:ml-0">
+    <div class="flex items-center gap-3">
+      <a href={defaultCta.href} class:list={[btnPrimarySm, "max-[359px]:hidden"]}>{defaultCta.label}</a>
       <button
         type="button"
-        class="hidden size-9 place-items-center rounded-sm text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground sm:grid"
-        aria-label="Switch colour theme"
-        title="Switch colour theme"
-        data-theme-toggle
-      >
-        <SunIcon size={18} className="theme-sun" />
-        <MoonIcon size={18} className="theme-moon" />
-      </button>
-      <a href={cta.href} class:list={[btnSignal, "h-10 px-4 text-sm whitespace-nowrap"]} data-magnetic="0.15">
-        {cta.label}
-        <ArrowRightIcon size={14} weight="bold" className="hidden transition-transform group-hover:translate-x-0.5 sm:block" />
-      </a>
-      <button
-        type="button"
-        class="grid size-9 place-items-center rounded-sm text-foreground hover:bg-foreground/[0.06] lg:hidden"
-        aria-label="Open menu"
-        aria-expanded="false"
+        class="grid size-10 place-items-center rounded-[8px] border border-[color-mix(in_oklab,var(--hdr-fg)_30%,transparent)] lg:hidden"
         aria-controls="mobile-menu"
+        aria-expanded="false"
+        aria-label="Open menu"
         data-menu-toggle
       >
-        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <path class="menu-line menu-line-top" d="M5 8h14"></path>
-          <path class="menu-line menu-line-bottom" d="M5 16h14"></path>
-        </svg>
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"
+          ><path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg
+        >
       </button>
     </div>
+  </div>
 
-    <nav
-      id="mobile-menu"
-      class="absolute inset-x-0 top-[calc(100%+0.5rem)] hidden max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-md border border-hairline bg-card p-2 shadow-2xl lg:hidden"
-      aria-label="Mobile"
-    >
-      <details class="group/m" open={servicesActive}>
-        <summary class={mobileSummary}>
-          {servicesPage.label}
-          <CaretDownIcon size={16} className="text-muted-foreground transition-transform group-open/m:rotate-180" />
-        </summary>
-        <div class="mb-2 ml-3 border-l border-hairline pl-2">
-          <p class="eyebrow px-3 pt-2 pb-1 !text-[11px] !text-muted-foreground">What we solve</p>
-          {
-            servicesMenu.solves.map((s) => (
-              <a href={s.href} aria-current={path === s.href ? "page" : undefined} class={mobileSub}>
-                {s.label}
-              </a>
-            ))
-          }
-          <p class="eyebrow px-3 pt-3 pb-1 !text-[11px] !text-muted-foreground">Services</p>
-          {
-            servicesMenu.services.map((s) => (
-              <a href={s.href} aria-current={path === s.href ? "page" : undefined} class={mobileSub}>
-                {s.label}
-              </a>
-            ))
-          }
-          <p class="eyebrow px-3 pt-3 pb-1 !text-[11px] !text-muted-foreground">Industries</p>
-          {
-            servicesMenu.industries.map((s) => (
-              <a href={s.href} aria-current={path === s.href ? "page" : undefined} class={mobileSub}>
-                {s.label}
-              </a>
-            ))
-          }
-          <p class="eyebrow px-3 pt-3 pb-1 !text-[11px] !text-muted-foreground">Use cases</p>
-          {
-            servicesMenu.useCases.map((s) => (
-              <a href={s.href} aria-current={path === s.href ? "page" : undefined} class={mobileSub}>
-                {s.label}
-              </a>
-            ))
-          }
-          <a href={servicesPage.href} class="block rounded-sm px-3 py-2 text-sm font-medium text-primary hover:bg-foreground/[0.05]">All services →</a>
+  <!-- Desktop panels: one per group, full width under the bar. -->
+  {
+    nav.map((g) => (
+      <div id={id(g.label)} class="nav-panel g-white" hidden data-nav-panel>
+        <div class="shell grid gap-x-14 gap-y-8 py-10" style={`grid-template-columns: ${g.sections.map((s) => (s.items.length > 4 ? "2fr" : "1fr")).join(" ")}`}>
+          {g.sections.map((s) => (
+            <div>
+              {s.title && <p class="fine font-semibold">{s.title}</p>}
+              <ul
+                class:list={[
+                  "grid gap-x-10 gap-y-1",
+                  s.title && "mt-3",
+                  g.sections.length === 1 ? "grid-cols-3" : s.items.length > 4 && "grid-cols-2",
+                ]}
+              >
+                {s.items.map((l) => (
+                  <li>
+                    <a href={l.href} class="nav-item" aria-current={path === l.href ? "page" : undefined}>
+                      <span class="block font-semibold">{l.label}</span>
+                      {l.note && <span class="small block text-muted">{l.note}</span>}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
-      </details>
-      <a
-        href={platformPage.href}
-        aria-current={matches(platformPage.match) ? "page" : undefined}
-        class="flex items-center justify-between rounded-sm px-3 py-3 text-base font-medium hover:bg-foreground/[0.05] aria-[current=page]:text-primary"
-      >
-        {platformPage.label}
-        <ArrowRightIcon size={16} className="text-muted-foreground" />
-      </a>
-      <a
-        href={workshopsPage.href}
-        aria-current={matches(workshopsPage.match) ? "page" : undefined}
-        class="flex items-center justify-between rounded-sm px-3 py-3 text-base font-medium hover:bg-foreground/[0.05] aria-[current=page]:text-primary"
-      >
-        Workshops
-        <ArrowRightIcon size={16} className="text-muted-foreground" />
-      </a>
-      <a
-        href={resourcesPage.href}
-        aria-current={matches(resourcesPage.match) ? "page" : undefined}
-        class="flex items-center justify-between rounded-sm px-3 py-3 text-base font-medium hover:bg-foreground/[0.05] aria-[current=page]:text-primary"
-      >
-        {resourcesPage.label}
-        <ArrowRightIcon size={16} className="text-muted-foreground" />
-      </a>
-      <details class="group/m" open={companyActive}>
-        <summary class={mobileSummary}>
-          {companyMenu.label}
-          <CaretDownIcon size={16} className="text-muted-foreground transition-transform group-open/m:rotate-180" />
-        </summary>
-        <div class="mb-2 ml-3 border-l border-hairline pl-2">
-          {
-            companyMenu.links.map((l) => (
-              <a href={l.href} aria-current={path === l.href ? "page" : undefined} class={mobileSub}>
-                {l.label}
-              </a>
-            ))
-          }
-        </div>
-      </details>
-      <button
-        type="button"
-        class="mt-1 flex w-full items-center justify-between rounded-sm border-t border-hairline px-3 py-3 text-base font-medium hover:bg-foreground/[0.05]"
-        data-theme-toggle
-      >
-        <span class="theme-sun">Light mode</span>
-        <span class="theme-moon">Dark mode</span>
-        <SunIcon size={18} className="theme-sun text-muted-foreground" />
-        <MoonIcon size={18} className="theme-moon text-muted-foreground" />
-      </button>
+      </div>
+    ))
+  }
+
+  <div id="mobile-menu" hidden class="g-white absolute inset-x-0 top-full h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-line lg:hidden">
+    <nav aria-label="Main" class="shell py-6">
+      <div class="divide-y divide-line border-y border-line">
+        {
+          nav.map((g) => (
+            <details class="nav-acc" open={current(g.match)}>
+              <summary class="flex cursor-pointer items-center justify-between py-4 text-[1.375rem] font-semibold">
+                {g.label}
+                <svg width="14" height="14" viewBox="0 0 10 10" aria-hidden="true">
+                  <path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </summary>
+              <ul class="pb-5">
+                {g.sections.flatMap((s) => s.items).map((l) => (
+                  <li>
+                    <a href={l.href} class="block py-2 text-muted hover:text-fg" aria-current={path === l.href ? "page" : undefined}>
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ))
+        }
+      </div>
+      <a href={defaultCta.href} class:list={[btnPrimarySm, "mt-8 w-full"]}>{defaultCta.label}</a>
     </nav>
   </div>
 </header>
+
+<script>
+  // Desktop menu panels: click or hover opens one; Escape, an outside click, leaving the
+  // header or tabbing away closes it.
+  const header = document.querySelector<HTMLElement>("[data-nav]");
+  const triggers = [...document.querySelectorAll<HTMLButtonElement>("[data-nav-trigger]")];
+  if (header && triggers.length) {
+    const panelOf = (t: HTMLButtonElement) => document.getElementById(t.getAttribute("aria-controls") ?? "");
+    let open: HTMLButtonElement | null = null;
+
+    const close = () => {
+      if (!open) return;
+      open.setAttribute("aria-expanded", "false");
+      const p = panelOf(open);
+      if (p) p.hidden = true;
+      open = null;
+      header.removeAttribute("data-open");
+    };
+    const show = (t: HTMLButtonElement) => {
+      if (open === t) return;
+      close();
+      const p = panelOf(t);
+      if (!p) return;
+      p.hidden = false;
+      t.setAttribute("aria-expanded", "true");
+      open = t;
+      header.setAttribute("data-open", "");
+    };
+
+    const canHover = window.matchMedia("(hover: hover)").matches;
+    triggers.forEach((t) => {
+      t.addEventListener("click", () => (open === t ? close() : show(t)));
+      if (canHover) t.addEventListener("pointerenter", () => show(t));
+    });
+    if (canHover) header.addEventListener("pointerleave", close);
+    header.addEventListener("focusout", (e) => {
+      const to = (e as FocusEvent).relatedTarget as Node | null;
+      if (to && !header.contains(to)) close();
+    });
+    document.addEventListener("click", (e) => {
+      if (!header.contains(e.target as Node)) close();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && open) {
+        const t = open;
+        close();
+        t.focus();
+      }
+    });
+  }
+</script>

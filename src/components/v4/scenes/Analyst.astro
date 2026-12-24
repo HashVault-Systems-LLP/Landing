@@ -1,0 +1,49 @@
+---
+// A security analyst with a tablet, for pictures that show people at work. Feet at 0,0, about
+// 40 wide and 114 tall at scale 1, facing left; `flip` turns them round. Goes inside an <svg>.
+interface Props {
+  x: number;
+  y: number;
+  scale?: number;
+  flip?: boolean;
+  look?: "a" | "b";
+  jacket?: string;
+  sleeve?: string;
+}
+const { x, y, scale = 1, flip = false, look = "a", jacket = "#5948d2", sleeve = "#4d3eb8" } = Astro.props;
+const skin = "#d3d3f6";
+---
+
+<g transform={`translate(${x} ${y}) scale(${flip ? -scale : scale} ${scale})`}>
+  <!-- Far arm -->
+  <path d="M10-74C15-66 15-60 9-56L-6-55" fill="none" stroke={sleeve} stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path>
+  <!-- Legs and shoes -->
+  <path d="M-10-48H11L12-4H4L1-34-3-4H-11Z" fill="#100d2b" stroke="#100d2b" stroke-width="2" stroke-linejoin="round"></path>
+  <path d="M-17 0c0-4 3-6 7-6h8v6ZM-1 0c0-4 3-6 7-6h7v6Z" fill="#100d2b"></path>
+  <!-- Jacket over a white shirt -->
+  <path d="M-13-74c0-8 5-11 12-11h3c7 0 12 3 12 11l1 32h-29Z" fill={jacket}></path>
+  <path d="M-8-85h12l-5 14Z" fill="#fff"></path>
+  <!-- Head -->
+  <path d="M-5-94h9v9a4.500 4.500 0 0 1-9 0Z" fill="#b9b0f3"></path>
+  <path d="M-11-103c0-7 4-11 10-11s11 4 11 11-5 14-11 14-10-7-10-14Z" fill={skin}></path>
+  {
+    look === "a" ? (
+      <path d="M-12-104c-1-9 5-13 13-13 9 0 14 6 12 15-1 4-3 7-5 9 0-5-1-9-4-12-5 2-11 3-16 1Z" fill="#100d2b" />
+    ) : (
+      <>
+        <circle cx="10" cy="-116" r="6.500" fill="#100d2b" />
+        <path d="M-12-102c-1-10 4-15 12-15 10 0 15 7 13 17-1 6-4 9-7 10 1-5 1-10-2-14-5 3-11 3-16 2Z" fill="#100d2b" />
+      </>
+    )
+  }
+  <circle cx="-7" cy="-101" r="1.300" fill="#100d2b"></circle><circle cx="-1.500" cy="-101" r="1.300" fill="#100d2b"></circle>
+  {look === "b" && <path d="M-11-101h2M-4.500-101h1M1-101h5" stroke="#5948d2" stroke-width="1.300" />}
+  <path d="M-7.500-96c1.500 1.600 3.500 1.600 5 .3" fill="none" stroke="#100d2b" stroke-width="1.300" stroke-linecap="round"></path>
+  <!-- Tablet, then the near hand over it -->
+  <g transform="rotate(-14 -14 -60)">
+    <rect x="-26" y="-71" width="22" height="17" rx="3" fill="#100d2b"></rect>
+    <rect x="-23.500" y="-68.500" width="17" height="12" rx="1.500" fill="#fff"></rect>
+  </g>
+  <path d="M-9-73C-15-64-14-56-7-54" fill="none" stroke={sleeve} stroke-width="8.500" stroke-linecap="round" stroke-linejoin="round"></path>
+  <circle cx="-7.500" cy="-54.500" r="4" fill={skin}></circle>
+</g>

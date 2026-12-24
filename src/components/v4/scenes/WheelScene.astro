@@ -1,0 +1,237 @@
+---
+// /learn/ctem: the five stages as a ferris wheel that never stops. Whichever cabin is at the
+// top lights up, and the sign at the foot of the wheel says what that stage asks.
+import { learnCtem } from "../../../content/learn";
+const stages = learnCtem.stages.slice(0, 5);
+const C = { x: 260, y: 172, r: 141 };
+const spot = (i: number) => {
+  const a = (-72 * i * Math.PI) / 180;
+  return { x: +(C.x + C.r * Math.sin(a)).toFixed(1), y: +(C.y - C.r * Math.cos(a)).toFixed(1) };
+};
+const spots = stages.map((_, i) => spot(i));
+// Seconds each stage waits at the top plus the turn to the next one; the CSS uses the same.
+const BEAT = 1.6;
+---
+
+<div class="win play p-2" data-play="3600">
+  <svg
+    viewBox="0 0 520 452"
+    class="block h-auto w-full"
+    role="img"
+    aria-label={`A ferris wheel with five cabins, ${stages.map((s) => s.title.toLowerCase()).join(", ")}, that keeps turning: when the last stage is done, the first one comes round again.`}
+  >
+    <rect width="520" height="452" rx="16" fill="#ecebfb"></rect>
+    <path d="M0 372C80 338 150 352 230 366S420 330 520 352V436a16 16 0 0 1-16 16H16a16 16 0 0 1-16-16Z" fill="#d3d3f6"></path>
+
+    <!-- Stand -->
+    <path d={`M${C.x} ${C.y}L132 420M${C.x} ${C.y}L388 420`} stroke="#100d2b" stroke-width="13" stroke-linecap="round"></path>
+
+    <g class="spin">
+      <circle cx={C.x} cy={C.y} r={C.r} fill="none" stroke="#9f94eb" stroke-width="9"></circle>
+      <circle cx={C.x} cy={C.y} r={C.r - 24} fill="none" stroke="#9f94eb" stroke-width="3"></circle>
+      {spots.map((p) => <path d={`M${C.x} ${C.y}L${p.x} ${p.y}`} stroke="#9f94eb" stroke-width="6" />)}
+      {
+        Array.from({ length: 20 }, (_, i) => {
+          const a = (i * 18 * Math.PI) / 180;
+          return <circle cx={(C.x + C.r * Math.sin(a)).toFixed(1)} cy={(C.y - C.r * Math.cos(a)).toFixed(1)} r="3" fill="#fff" />;
+        })
+      }
+
+      {
+        stages.map((s, i) => (
+          <g transform={`translate(${spots[i].x} ${spots[i].y})`}>
+            <g class="level">
+              <g class="sway">
+                <g class:list={["cabin", i === 0 && "first"]} style={`--at:${(i * BEAT).toFixed(1)}s`}>
+                  <path d="M-34 24 0 0 34 24" fill="none" stroke="#100d2b" stroke-width="5" stroke-linejoin="round" />
+                  <path d="M-52 30h104v42a22 22 0 0 1-22 22h-60a22 22 0 0 1-22-22Z" fill="#fff" />
+                  <path d="M-60 32C-52 14-26 12 0 12s52 2 60 20Z" fill="#100d2b" />
+                  <text y="68" text-anchor="middle" class="pt" style="font-size:21.5px;font-weight:680">{s.title}</text>
+                  <g class="lit">
+                    <path d="M-52 30h104v42a22 22 0 0 1-22 22h-60a22 22 0 0 1-22-22Z" fill="#5948d2" />
+                    <text y="68" text-anchor="middle" class="pt pt-on" style="font-size:21.5px;font-weight:680">{s.title}</text>
+                  </g>
+                  <circle r="7" fill="#100d2b" />
+                </g>
+              </g>
+            </g>
+          </g>
+        ))
+      }
+    </g>
+    <circle cx={C.x} cy={C.y} r="27" fill="#100d2b"></circle>
+    <image href="/logo-mark.svg" x={C.x - 15} y={C.y - 13} width="30" height="25" class="white"></image>
+
+    <!-- The sign -->
+    <rect x="42" y="392" width="436" height="50" rx="14" fill="#100d2b"></rect>
+    {
+      stages.map((s, i) => (
+        <text x="260" y="425" text-anchor="middle" class:list={["pt pt-on says", i === 0 && "first"]} style={`--at:${(i * BEAT).toFixed(1)}s;font-size:24px;font-weight:620`}>
+          {s.question}
+        </text>
+      ))
+    }
+  </svg>
+</div>
+
+<style>
+  .white {
+    filter: brightness(0) invert(1);
+  }
+  .lit,
+  .says {
+    opacity: 0;
+  }
+  .first .lit,
+  .says.first {
+    opacity: 1;
+  }
+  .first.cabin {
+    transform: scale(1.24);
+  }
+  .spin {
+    transform-origin: 260px 172px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Everything runs on one 8-second turn; -0.8s puts the first move right at the start. */
+    :global(html[data-js]) .play[data-on] .spin {
+      animation: turn 8s linear -0.8s infinite;
+    }
+    :global(html[data-js]) .play[data-on] .level {
+      animation: level 8s linear -0.8s infinite;
+    }
+    :global(html[data-js]) .play[data-on] .sway {
+      animation: sway 1.6s ease-in-out -0.8s infinite;
+    }
+    :global(html[data-js]) .play[data-on] .cabin {
+      animation: grow 8s linear calc(var(--at) - 8.8s) infinite;
+    }
+    :global(html[data-js]) .play[data-on] .lit {
+      animation: light 8s linear calc(var(--at) - 8.8s) infinite;
+    }
+    :global(html[data-js]) .play[data-on] .says {
+      animation: say 8s linear calc(var(--at) - 8.8s) infinite;
+    }
+  }
+  @keyframes turn {
+    0%,
+    13% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+    }
+    20%,
+    33% {
+      transform: rotate(72deg);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+    }
+    40%,
+    53% {
+      transform: rotate(144deg);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+    }
+    60%,
+    73% {
+      transform: rotate(216deg);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+    }
+    80%,
+    93% {
+      transform: rotate(288deg);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes level {
+    0%,
+    13% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+    }
+    20%,
+    33% {
+      transform: rotate(-72deg);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+    }
+    40%,
+    53% {
+      transform: rotate(-144deg);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+    }
+    60%,
+    73% {
+      transform: rotate(-216deg);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+    }
+    80%,
+    93% {
+      transform: rotate(-288deg);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1);
+    }
+    100% {
+      transform: rotate(-360deg);
+    }
+  }
+  /* The cabins lean as the wheel turns and settle when it stops. */
+  @keyframes sway {
+    0% {
+      transform: rotate(6deg);
+    }
+    16% {
+      transform: rotate(-4deg);
+    }
+    34% {
+      transform: rotate(2deg);
+    }
+    50%,
+    65% {
+      transform: rotate(0deg);
+    }
+    86% {
+      transform: rotate(-7deg);
+    }
+    100% {
+      transform: rotate(6deg);
+    }
+  }
+  @keyframes grow {
+    0%,
+    13% {
+      transform: scale(1.24);
+    }
+    18%,
+    95% {
+      transform: none;
+    }
+    100% {
+      transform: scale(1.24);
+    }
+  }
+  @keyframes light {
+    0%,
+    13% {
+      opacity: 1;
+    }
+    17%,
+    97% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes say {
+    0%,
+    14% {
+      opacity: 1;
+    }
+    16.5%,
+    97.5% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+</style>

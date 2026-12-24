@@ -1,7 +1,5 @@
-import {
-  ArrowRightIcon,
-  CheckCircleIcon,
-} from "@phosphor-icons/react/dist/ssr";
+import { CheckCircleIcon } from "@phosphor-icons/react/dist/ssr";
+import { btnPrimary } from "../lib/ui";
 import { useState } from "react";
 
 // One form for every page: early-access interest, service scoping and workshop booking.
@@ -49,11 +47,10 @@ function validate(field: Field, value: string): string {
   return "";
 }
 
-const label = "mb-1.5 block text-sm font-medium";
-const input =
-  "w-full rounded-sm border border-hairline bg-sink px-3.5 text-sm text-foreground transition-[border-color,box-shadow] placeholder:text-muted-foreground/60 focus:border-primary/60 focus:ring-2 focus:ring-primary/25 focus:outline-none disabled:opacity-60 aria-[invalid=true]:border-destructive/70";
+const label = "field-label";
+const input = "input aria-[invalid=true]:border-destructive";
 const optional = (
-  <span className="font-normal text-muted-foreground"> (optional)</span>
+  <span className="font-normal text-muted"> (optional)</span>
 );
 
 export default function EnquiryForm(props: Props) {
@@ -121,19 +118,19 @@ export default function EnquiryForm(props: Props) {
         className="flex min-h-[24rem] flex-col items-start justify-center gap-4"
         role="status"
       >
-        <span className="grid size-11 place-items-center rounded-sm bg-success/15 text-success">
+        <span className="grid size-11 place-items-center rounded-full text-ok">
           <CheckCircleIcon size={24} weight="fill" />
         </span>
-        <p className="font-display text-2xl font-semibold tracking-tight">
+        <p className="h3 !text-2xl">
           Thanks, we've got it.
         </p>
-        <p className="max-w-sm text-pretty text-muted-foreground">
+        <p className="body">
           {props.successBody}
         </p>
         <button
           type="button"
           onClick={() => setStatus("idle")}
-          className="mt-2 text-sm font-medium text-primary underline-offset-4 hover:underline"
+          className="mt-2 font-semibold underline underline-offset-4 decoration-2 decoration-line hover:decoration-coral"
         >
           Send another
         </button>
@@ -162,13 +159,13 @@ export default function EnquiryForm(props: Props) {
         aria-describedby={
           errors[name] ? `${props.kind}-${name}-error` : undefined
         }
-        className={`${input} h-11`}
+        className={input}
         {...attrs}
       />
       {errors[name] ? (
         <p
           id={`${props.kind}-${name}-error`}
-          className="mt-1.5 text-xs text-destructive"
+          className="mt-1.5 text-sm text-destructive"
         >
           {errors[name]}
         </p>
@@ -214,7 +211,7 @@ export default function EnquiryForm(props: Props) {
           value={values.topic}
           onChange={onChange}
           disabled={sending}
-          className={`${input} h-11 appearance-none bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2016%2016%22%20fill=%22%237a879a%22%3E%3Cpath%20d=%22M4%206l4%204%204-4z%22/%3E%3C/svg%3E')] bg-[length:16px] bg-[right_0.75rem_center] bg-no-repeat pr-9`}
+          className={`${input} appearance-none bg-[url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2016%2016%22%20fill=%22%23536176%22%3E%3Cpath%20d=%22M4%206l4%204%204-4z%22/%3E%3C/svg%3E')] bg-[length:16px] bg-[right_0.75rem_center] bg-no-repeat pr-9`}
         >
           <option value="">Not sure yet</option>
           {props.topics.map((t) => (
@@ -237,7 +234,7 @@ export default function EnquiryForm(props: Props) {
           onChange={onChange}
           disabled={sending}
           placeholder={props.messagePlaceholder}
-          className={`${input} min-h-28 py-3`}
+          className={`${input} min-h-28`}
         />
       </div>
       <div className="absolute -left-[9999px]" aria-hidden="true">
@@ -252,7 +249,7 @@ export default function EnquiryForm(props: Props) {
 
       {status === "error" ? (
         <p
-          className="rounded-sm border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive sm:col-span-2"
+          className="rounded-[10px] border border-destructive px-4 py-3 text-sm text-destructive sm:col-span-2"
           role="alert"
         >
           {errorMsg}
@@ -262,22 +259,15 @@ export default function EnquiryForm(props: Props) {
       <button
         type="submit"
         disabled={sending}
-        className="group inline-flex h-12 items-center justify-center gap-2 rounded-sm bg-[var(--signal-solid)] px-6 font-medium whitespace-nowrap text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.22)] transition-[background-color,scale] hover:bg-[color-mix(in_oklab,var(--signal-solid)_88%,black)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:col-span-2"
+        className={`${btnPrimary} sm:col-span-2`}
       >
         {sending ? (
           <>
-            <span className="size-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+            <span className="size-3.5 animate-spin rounded-full border-2 border-night border-t-transparent" />
             Sending…
           </>
         ) : (
-          <>
-            {props.submitLabel}
-            <ArrowRightIcon
-              size={16}
-              weight="bold"
-              className="transition-transform group-hover:translate-x-0.5"
-            />
-          </>
+          props.submitLabel
         )}
       </button>
     </form>

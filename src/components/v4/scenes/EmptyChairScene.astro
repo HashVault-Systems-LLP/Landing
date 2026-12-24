@@ -1,0 +1,247 @@
+---
+// "We have no security team." Every seat at the table is taken except one. The work lands
+// there anyway, until HashVault sits down and clears it.
+const people = [
+  { x: 64, skin: "#d3d3f6", top: "#ffffff", hair: "bun", role: "Sales" },
+  { x: 164, skin: "#9f94eb", top: "#d3d3f6", hair: "beard", role: "Product" },
+  { x: 396, skin: "#ecebfb", top: "#9f94eb", hair: "long", role: "Finance" },
+  { x: 496, skin: "#9f94eb", top: "#ffffff", hair: "grey", role: "Support" },
+];
+---
+
+<div class="play" data-play="10">
+  <svg viewBox="0 0 560 440" class="block h-auto w-full" role="img" aria-label="Four colleagues sit at a table beside an empty security chair where urgent work piles up, until HashVault takes the seat and clears it.">
+    <defs>
+      <linearGradient id="ec-light" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".6"></stop>
+        <stop offset="1" stop-color="#fff" stop-opacity=".04"></stop>
+      </linearGradient>
+      <linearGradient id="ec-top" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#d3d3f6"></stop>
+        <stop offset="1" stop-color="#fff"></stop>
+      </linearGradient>
+      <clipPath id="ec-seat"><rect x="190" y="60" width="180" height="246"></rect></clipPath>
+    </defs>
+
+    <!-- The lamp points at the empty chair -->
+    <g class="lamp">
+      <path d="M240 74h80l96 232H144Z" fill="url(#ec-light)"></path>
+      <path d="M280-20v58" stroke="#100d2b" stroke-width="4"></path>
+      <ellipse cx="280" cy="74" rx="28" ry="9" fill="#fff"></ellipse>
+      <path d="M264 34h32c4 0 6 2 8 6l20 34h-88l20-34c2-4 4-6 8-6Z" fill="#100d2b"></path>
+    </g>
+
+    <!-- Chairs -->
+    {people.map((p) => <rect x={p.x - 54} y="214" width="108" height="100" rx="26" fill="#100d2b" opacity=".34" />)}
+    <path d="M280 134c40 0 58 14 60 44l8 132H212l8-132c2-30 20-44 60-44Z" fill="#100d2b"></path>
+    <path d="M280 148c31 0 45 10 47 35l6 113H227l6-113c2-25 16-35 47-35Z" fill="#2a2064"></path>
+    <path d="M237 206h86M233 250h94M280 206v44" stroke="#100d2b" stroke-width="4" stroke-linecap="round"></path>
+    <path d="M214 262h-14a10 10 0 0 0-10 10v28M346 262h14a10 10 0 0 1 10 10v28" fill="none" stroke="#100d2b" stroke-width="13" stroke-linecap="round"></path>
+
+    <!-- HashVault sits down -->
+    <g clip-path="url(#ec-seat)">
+      <g class="rise-in">
+        <path d="M226 310v-42c0-24 17-36 37-38h34c20 2 37 14 37 38v42Z" fill="#fff"></path>
+        <path d="m256 231 24 30 24-30" fill="none" stroke="#d3d3f6" stroke-width="9" stroke-linejoin="round"></path>
+        <rect x="269" y="208" width="22" height="30" rx="6" fill="#d3d3f6"></rect>
+        <circle cx="280" cy="176" r="41" fill="#fff"></circle>
+        <image href="/logo-mark.svg" x="252" y="153" width="56" height="47"></image>
+      </g>
+    </g>
+
+    <!-- The team -->
+    {
+      people.map((p, i) => (
+        <g transform={`translate(${p.x} 306)`}>
+          {p.hair === "long" && <path d="M-33-52c-6-30-5-52-1-66 5-17 17-24 34-24s29 7 34 24c4 14 5 36-1 66Z" fill="#100d2b" />}
+          <path d="M-50 6v-42c0-22 15-33 34-35h32c19 2 34 13 34 35V6Z" fill={p.top} />
+          <path d="M-11-92h22v20c0 7-5 12-11 12s-11-5-11-12Z" fill={p.skin} />
+          <path d="M-11-86c6 6 16 6 22 0v8c-7 5-15 5-22 0Z" fill="#100d2b" opacity=".22" />
+          <rect x="-24" y="-142" width="48" height="58" rx="23" fill={p.skin} />
+          {p.hair === "bun" && (
+            <>
+              <circle cx="0" cy="-151" r="12" fill="#100d2b" />
+              <path d="M-26-108c-4-26 8-38 26-38s30 12 26 38c-3-9-7-14-12-17-9 3-20 3-28-1-5 4-9 10-12 18Z" fill="#100d2b" />
+            </>
+          )}
+          {p.hair === "beard" && (
+            <>
+              <path d="M-26-110c-5-26 6-38 26-38s31 12 26 38l-5-9c-3-7-7-9-21-9s-18 2-21 9Z" fill="#100d2b" />
+              <path d="M-25-112c2 11 6 13 11 11 9-4 19-4 28 0 5 2 9 0 11-11v13c0 16-11 24-25 24s-25-8-25-24Z" fill="#100d2b" />
+            </>
+          )}
+          {p.hair === "long" && <path d="M-25-110c-2-23 9-34 26-34s26 10 24 34c-14-2-26-9-33-19-3 9-9 15-17 19Z" fill="#100d2b" />}
+          {p.hair === "grey" && <path d="M-26-108c-5-26 6-40 28-40 20 0 28 14 24 40l-5-8c0-9-5-13-12-13-10 0-16-2-22-6-4 5-8 10-8 19Z" fill="#fff" />}
+          <g class="look" style={`--x:${i < 2 ? 5 : -5}px;--i:${i}`}>
+            <circle cx="-9" cy="-113" r="3.1" fill="#100d2b" />
+            <circle cx="9" cy="-113" r="3.1" fill="#100d2b" />
+          </g>
+          {p.hair === "grey" && <path d="M-18-113a8.5 8.5 0 1 0 17 0 8.5 8.5 0 1 0-17 0ZM1-113a8.5 8.5 0 1 0 17 0 8.5 8.5 0 1 0-17 0Z" fill="none" stroke="#100d2b" stroke-width="2.4" />}
+          <path class="glad" d="M-7-98c4 5 10 5 14 0" fill="none" stroke={p.hair === "beard" ? "#fff" : "#100d2b"} stroke-width="2.8" stroke-linecap="round" />
+          <path class="worry" d="M-6-95c4-4 8-4 12 0" fill="none" stroke={p.hair === "beard" ? "#fff" : "#100d2b"} stroke-width="2.8" stroke-linecap="round" />
+        </g>
+      ))
+    }
+
+    <!-- The table -->
+    <path d="M30 296h500l24 42H6Z" fill="url(#ec-top)"></path>
+    <path d="M6 338h548v66a18 18 0 0 1-18 18H24a18 18 0 0 1-18-18Z" fill="#100d2b"></path>
+    <g>
+      <path d="M126 262h72a7 7 0 0 1 7 6l5 42h-96l5-42a7 7 0 0 1 7-6Z" fill="#5948d2"></path>
+      <circle cx="162" cy="286" r="6" fill="#d3d3f6"></circle>
+      <path d="M44 284h32v26a8 8 0 0 1-8 8H52a8 8 0 0 1-8-8Z" fill="#9f94eb"></path>
+      <path d="M44 290h-6a8 8 0 0 0 0 16h6" fill="none" stroke="#9f94eb" stroke-width="5"></path>
+      <path d="m368 312 10-14h52l6 14Z" fill="#9f94eb"></path>
+      <path d="M460 262h72a7 7 0 0 1 7 6l5 42h-96l5-42a7 7 0 0 1 7-6Z" fill="#9f94eb"></path>
+      <circle cx="496" cy="286" r="6" fill="#fff"></circle>
+    </g>
+    {people.map((p) => <text x={p.x} y="388" text-anchor="middle" class="pt pt-on" style="font-size:22px">{p.role}</text>)}
+    <rect x="218" y="356" width="124" height="48" rx="12" fill="#5948d2"></rect>
+    <rect class="hot" x="218" y="356" width="124" height="48" rx="12" fill="#ff6b6c"></rect>
+    <text x="280" y="388" text-anchor="middle" class="pt pt-on" style="font-size:24px;font-weight:700">Security</text>
+    <text x="280" y="388" text-anchor="middle" class="pt hot" style="font-size:24px;font-weight:700">Security</text>
+
+    <!-- The work that lands on nobody -->
+    <g class="pile">
+      <g class="drop" style="--d:.35s"><path d="M222 298h112a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6H222Z" fill="#ff6b6c"></path><path d="M222 303h108v12H222Z" fill="#fff"></path></g>
+      <g class="drop" style="--d:.6s"><g transform="rotate(-2 280 285)"><path d="M230 276h106v22H230a8 8 0 0 1-8-8v-6a8 8 0 0 1 8-8Z" fill="#ff6b6c"></path><path d="M232 282h104v10H232Z" fill="#fff"></path></g></g>
+      <g class="drop" style="--d:.84s"><g transform="rotate(3 280 263)"><rect x="224" y="252" width="108" height="22" rx="6" fill="#d3d3f6"></rect><rect x="244" y="252" width="16" height="22" fill="#ff6b6c"></rect></g></g>
+      <g class="drop" style="--d:1.06s">
+        <g transform="translate(4 7) rotate(-8 262 222)"><rect x="212" y="190" width="100" height="64" rx="8" fill="#ff6b6c"></rect><path d="m218 197 44 32 44-32" fill="none" stroke="#100d2b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"></path></g>
+      </g>
+      <g class="drop" style="--d:1.28s">
+        <g transform="translate(0 9) rotate(9 312 200)"><rect x="280" y="158" width="66" height="84" rx="7" fill="#fff"></rect><path d="M313 176v26M313 218v.1" stroke="#ff6b6c" stroke-width="10" stroke-linecap="round"></path></g>
+      </g>
+      <g class="drop" style="--d:1.5s">
+        <g transform="translate(0 9) rotate(-10 262 154)"><path d="M255 122c4-7 12-7 16 0l28 48c4 7 0 13-8 13h-56c-8 0-12-6-8-13Z" fill="#ff6b6c"></path><path d="M263 138v18M263 169v.1" stroke="#100d2b" stroke-width="7" stroke-linecap="round"></path></g>
+      </g>
+    </g>
+
+    <!-- Cleared -->
+    <g class="pop" style="--d:3.5s">
+      <rect x="236" y="262" width="88" height="58" rx="8" fill="#5948d2"></rect>
+      <path d="m264 291 11 11 21-23" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .pile,
+  .worry,
+  .hot {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-js]) .play .lamp {
+      transform-origin: 280px -20px;
+      animation: ec-sway 4.6s ease-in-out infinite alternate;
+    }
+    :global(html[data-js]) .play .rise-in {
+      transform: translateY(170px);
+    }
+    :global(html[data-js]) .play[data-on] .rise-in {
+      animation: ec-rise 0.8s var(--ease) 2.7s both;
+    }
+    :global(html[data-js]) .play[data-on] .pile {
+      transform-origin: 280px 322px;
+      animation: ec-clear 3.5s linear both;
+    }
+    :global(html[data-js]) .play .drop {
+      transform: translateY(-340px);
+    }
+    :global(html[data-js]) .play[data-on] .drop {
+      animation: ec-drop 0.62s linear var(--d) both;
+    }
+    :global(html[data-js]) .play[data-on] .hot {
+      animation: ec-hot 3s linear 0.3s both;
+    }
+    :global(html[data-js]) .play[data-on] .worry {
+      animation: ec-hot 2.7s linear 0.5s both;
+    }
+    :global(html[data-js]) .play[data-on] .glad {
+      animation: ec-cool 2.7s linear 0.5s both;
+    }
+    :global(html[data-js]) .play[data-on] .look {
+      animation: ec-look 2.8s var(--ease) calc(0.4s + var(--i) * 0.06s) both;
+    }
+  }
+  @keyframes ec-sway {
+    from {
+      transform: rotate(-1.6deg);
+    }
+    to {
+      transform: rotate(1.6deg);
+    }
+  }
+  @keyframes ec-rise {
+    from {
+      transform: translateY(170px);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes ec-drop {
+    from {
+      transform: translateY(-340px);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+    }
+    58% {
+      transform: none;
+      animation-timing-function: ease-out;
+    }
+    76% {
+      transform: translateY(-9px);
+      animation-timing-function: ease-in;
+    }
+    to {
+      transform: none;
+    }
+  }
+  /* The pile is shown, then folds down into one finished file. */
+  @keyframes ec-clear {
+    0%,
+    86% {
+      opacity: 1;
+      transform: none;
+      animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+    }
+    99% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: scale(0.7, 0.04);
+    }
+  }
+  @keyframes ec-hot {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    6%,
+    94% {
+      opacity: 1;
+    }
+  }
+  @keyframes ec-cool {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    6%,
+    94% {
+      opacity: 0;
+    }
+  }
+  @keyframes ec-look {
+    0%,
+    100% {
+      transform: none;
+    }
+    14%,
+    86% {
+      transform: translateX(var(--x));
+    }
+  }
+</style>

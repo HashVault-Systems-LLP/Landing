@@ -6,36 +6,27 @@
     "dev": "astro dev --port 4321",
     "build": "astro build",
     "check-types": "bun check --no-script",
-    "format": "bun fmt --no-script --check src/components src/islands src/layouts src/lib src/pages src/styles src/content/site.ts src/content/home.ts src/content/industries.ts src/content/product.ts src/content/services.ts src/content/solve.ts src/content/workshops.ts src/content/about.ts src/content/evidence.ts src/content/pricing.ts src/content/trust.ts src/content.config.ts astro.config.mjs scripts",
-    "format:fix": "bun fmt --no-script src/components src/islands src/layouts src/lib src/pages src/styles src/content/site.ts src/content/home.ts src/content/industries.ts src/content/product.ts src/content/services.ts src/content/solve.ts src/content/workshops.ts src/content/about.ts src/content/evidence.ts src/content/pricing.ts src/content/trust.ts src/content.config.ts astro.config.mjs scripts"
+    "format": "bun fmt --no-script --check src astro.config.mjs",
+    "format:fix": "bun fmt --no-script src astro.config.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.4",
     "@astrojs/react": "^7.1.7",
     "@astrojs/sitemap": "^3.7.4",
     "@astrojs/vercel": "^11.0.22",
-    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/archivo": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
-    "@fontsource-variable/space-grotesk": "^5.3.0",
+    "@fontsource-variable/sora": "^5.3.1",
     "@phosphor-icons/react": "^2.1.10",
     "astro": "^7.4.10",
-    "gsap": "^3.15.1",
-    "lenis": "^1.3.30",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "three": "^0.187.0"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
-    "@types/d3-geo": "^3.1.1",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.5",
-    "@types/three": "^0.187.0",
-    "@types/topojson-client": "^3.1.5",
-    "d3-geo": "^3.1.2",
     "tailwindcss": "^4.3.5",
-    "topojson-client": "^3.1.0",
-    "typescript": "^7.0.2",
-    "world-atlas": "^2.0.2"
+    "typescript": "^7.0.2"
   }
 }

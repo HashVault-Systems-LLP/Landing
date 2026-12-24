@@ -1,0 +1,151 @@
+---
+// External network test. A night map with a sweep going round. The servers everyone knows light
+// up as it passes; then it finds one that was forgotten. Fixed, that one is locked and off the internet.
+const C = [280, 250];
+const TURN = 5; // seconds for one full turn
+const START = -100; // where the sweep points when the picture starts, in degrees
+const known = [
+  { x: 274, y: 92 }, { x: 416, y: 128 }, { x: 262, y: 402 }, { x: 112, y: 350 }, { x: 116, y: 176 }, { x: 186, y: 262 },
+].map((s) => {
+  const deg = (Math.atan2(s.y - 24 - C[1], s.x - C[0]) * 180) / Math.PI;
+  return { ...s, seen: ((((deg - START) % 360) + 360) % 360) / 360 * TURN };
+});
+// A soft, uneven coastline around a centre.
+const land = (cx: number, cy: number, rx: number, ry: number, seed: number) => {
+  const n = 9;
+  const p = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2;
+    const k = 0.84 + 0.2 * Math.sin(i * 2.4 + seed) + 0.1 * Math.cos(i * 4.1 + seed * 2);
+    return [cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k];
+  });
+  const mid = (i: number) => [(p[i % n][0] + p[(i + 1) % n][0]) / 2, (p[i % n][1] + p[(i + 1) % n][1]) / 2].map((v) => v.toFixed(1));
+  return `M${mid(0)}${p.map((_, i) => `Q${p[(i + 1) % n].map((v) => v.toFixed(1))} ${mid(i + 1)}`).join("")}Z`;
+};
+const lands = [land(150, 150, 118, 84, 1), land(232, 312, 150, 96, 4.2), land(388, 118, 92, 58, 2.6)];
+const island = land(446, 296, 62, 40, 5.1);
+// The sweep's fading tail: wider and wider slices laid over each other.
+const slices = Array.from({ length: 48 }, (_, i) => {
+  const a = (-2 * (i + 1) * Math.PI) / 180;
+  const r = 400;
+  return `M0 0H${r}A${r} ${r} 0 0 0 ${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}Z`;
+});
+const tower = (front: string, side: string) => ({ front, side });
+const looks = [tower("#d3d3f6", "#9f94eb"), tower("#ff6b6c", "#ffb0b0"), tower("#5948d2", "#9f94eb")];
+---
+
+<div class="play" data-play="10">
+  <svg
+    viewBox="0 0 560 440"
+    class="block h-auto w-full"
+    role="img"
+    aria-label="A sweep turns over a night map. The servers everyone knows light up calmly, then it finds a forgotten one that attackers could reach. After the fix, that server is locked and off the internet."
+  >
+    <defs>
+      <clipPath id="ext-panel"><rect width="560" height="440" rx="26"></rect></clipPath>
+      <radialGradient id="ext-sea" cx="280" cy="250" r="330" gradientUnits="userSpaceOnUse"><stop stop-color="#5948d2" stop-opacity="0.4"></stop><stop offset="1" stop-color="#5948d2" stop-opacity="0.05"></stop></radialGradient>
+    </defs>
+    <g clip-path="url(#ext-panel)">
+      <rect width="560" height="440" fill="#100d2b"></rect>
+      <rect width="560" height="440" fill="url(#ext-sea)"></rect>
+      {lands.map((d) => <path d={d} fill="#5948d2" opacity="0.62" />)}
+      {[318, 232, 146, 60].map((r) => <circle cx={C[0]} cy={C[1]} r={r} fill="#9f94eb" fill-opacity="0.035" stroke="#9f94eb" stroke-opacity="0.32" stroke-width="2" />)}
+
+      <g transform={`translate(${C[0]} ${C[1]})`}>
+        <g class="sweep">
+          {slices.map((d) => <path d={d} fill="#9f94eb" opacity="0.021" />)}
+          <path d="M0 0H400" stroke="#ecebfb" stroke-width="4"></path>
+        </g>
+        <circle r="10" fill="#fff"></circle>
+      </g>
+
+      <!-- Known servers -->
+      {
+        known.map((s) => (
+          <g transform={`translate(${s.x} ${s.y})`}>
+            <ellipse class="ping" style={`animation-delay:${(s.seen - TURN).toFixed(2)}s`} cx="2" cy="-3" rx="40" ry="20" fill="#d3d3f6" />
+            <path d="M12-54 22-61V-7L12 0Z" fill="#9f94eb" /><path d="M-18-54-8-61H22L12-54Z" fill="#fff" />
+            <rect x="-18" y="-54" width="30" height="54" fill="#d3d3f6" />
+            <path d="M-11-42H5M-11-30H5M-11-18H5" stroke="#5948d2" stroke-width="5" stroke-linecap="round" />
+          </g>
+        ))
+      }
+
+      <!-- The forgotten one -->
+      <path d={island} fill="#5948d2" opacity="0.3"></path>
+      <g class="out" style="--d:3.3s">
+        <g class="pop" style="--d:1.5s;--s:1">
+          <ellipse class="alarm" cx="446" cy="300" rx="112" ry="72" fill="#ff6b6c"></ellipse>
+          <ellipse class="alarm late" cx="446" cy="300" rx="112" ry="72" fill="#ff6b6c"></ellipse>
+        </g>
+      </g>
+      <g class="pop" style="--d:3.3s;--s:1"><path d={island} fill="#5948d2"></path></g>
+      <g transform="translate(444 306) scale(1.5)">
+        {
+          looks.map((l, i) => {
+            const it = (
+              <>
+                <path d="M12-54 22-61V-7L12 0Z" fill={l.side} /><path d="M-18-54-8-61H22L12-54Z" fill="#fff" />
+                <rect x="-18" y="-54" width="30" height="54" fill={i === 2 ? "#ecebfb" : l.front} />
+                <path d="M-11-42H5M-11-30H5M-11-18H5" stroke={i === 1 ? "#100d2b" : "#5948d2"} stroke-width="5" stroke-linecap="round" />
+              </>
+            );
+            if (i === 0) return null;
+            return i === 1 ? <g class="out" style="--d:3.3s"><g class="pop" style="--d:1.5s">{it}</g></g> : <g class="pop" style="--d:3.3s;--s:1">{it}</g>;
+          })
+        }
+      </g>
+      <g class="pop" style="--d:3.6s">
+        <circle cx="478" cy="292" r="25" fill="#5948d2" stroke="#fff" stroke-width="5"></circle>
+        <path d="M471 290v-5a7 7 0 0 1 14 0v5" fill="none" stroke="#fff" stroke-width="4.5"></path><rect x="466.5" y="289" width="23" height="16" rx="4" fill="#fff"></rect>
+      </g>
+
+      <!-- Names -->
+      <g class="out" style="--d:3.3s">
+        <g class="pop" style="--d:1.8s"><rect x="322" y="334" width="222" height="50" rx="25" fill="#ff6b6c"></rect><text x="433" y="367" text-anchor="middle" class="pt" style="font-size:24.5px">Forgotten server</text></g>
+      </g>
+      <g class="pop" style="--d:3.7s"><rect x="322" y="334" width="222" height="50" rx="25" fill="#5948d2"></rect><text x="433" y="367" text-anchor="middle" class="pt pt-on" style="font-size:24.5px">Off the internet</text></g>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .sweep {
+    transform: rotate(-52deg);
+  }
+  .ping {
+    opacity: 0.12;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .alarm {
+    opacity: 0.35;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-js]) .play[data-on] .sweep {
+      animation: ext-turn 5s linear infinite;
+    }
+    :global(html[data-js]) .play[data-on] .ping {
+      animation: ext-ping 5s ease-out infinite;
+    }
+    :global(html[data-js]) .play[data-on] .alarm {
+      animation: ext-alarm 1.5s ease-out 1.5s infinite both;
+    }
+    :global(html[data-js]) .play[data-on] .late {
+      animation-delay: 2.2s;
+    }
+  }
+  @keyframes ext-turn {
+    from { transform: rotate(-100deg); }
+    to { transform: rotate(260deg); }
+  }
+  @keyframes ext-ping {
+    0% { transform: scale(0.4); opacity: 0.75; }
+    30%, 100% { transform: scale(1.25); opacity: 0; }
+  }
+  @keyframes ext-alarm {
+    from { transform: scale(0.2); opacity: 0.8; }
+    to { transform: none; opacity: 0; }
+  }
+</style>

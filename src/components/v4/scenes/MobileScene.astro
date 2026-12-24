@@ -1,0 +1,178 @@
+---
+// Mobile test. The phone opens up in layers (screen, app, body) and a secret payment key is
+// lying inside the app. It comes out, is cancelled, and the phone closes without it.
+const W = 196, H = 336, R = 32;
+const U = [0.84, 0.22]; // where the phone's width points on the page; its height points straight down
+const D = [0.95, -0.17]; // and its depth
+// The visible edge of a slab: the face swept back along D by t.
+const edge = (t: number) => {
+  const pt = (nx: number, ny: number) => {
+    const m = [U[0] * nx + U[1] * ny, ny];
+    const l = Math.hypot(m[0], m[1]);
+    const u = (m[0] > 0 ? W - R : R) + (R * m[0]) / l;
+    const v = (m[1] > 0 ? H - R : R) + (R * m[1]) / l;
+    return [U[0] * u, U[1] * u + v];
+  };
+  const a = pt(-D[1], D[0]);
+  const b = pt(D[1], -D[0]);
+  const s = [D[0] * t, D[1] * t];
+  return `M${a}L${b}L${b[0] + s[0]} ${b[1] + s[1]}L${a[0] + s[0]} ${a[1] + s[1]}Z`;
+};
+const face = `matrix(${U[0]} ${U[1]} 0 1 0 0)`;
+const back = (t: number) => `matrix(${U[0]} ${U[1]} 0 1 ${D[0] * t} ${D[1] * t})`;
+const at = { x: 102, y: 48 };
+const layers = { screen: 8, app: 22, body: 16 };
+---
+
+<div class="play" data-play="10">
+  <svg
+    viewBox="0 0 560 440"
+    class="block h-auto w-full"
+    role="img"
+    aria-label="A phone opens up in layers and a secret payment key is found inside its app. The key is taken out and cancelled, and the phone closes without it."
+  >
+    <!-- Body -->
+    <g transform={`translate(${at.x + D[0] * 30} ${at.y + D[1] * 30})`}>
+      <g class="body">
+        <rect width={W} height={H} rx={R} fill="#9f94eb" transform={back(layers.body)}></rect><path d={edge(layers.body)} fill="#9f94eb"></path>
+        <g transform={face}>
+          <rect width={W} height={H} rx={R} fill="#fff"></rect>
+          <rect x="16" y="18" width="88" height="92" rx="22" fill="#d3d3f6"></rect>
+          <circle cx="45" cy="47" r="17" fill="#100d2b"></circle><circle cx="45" cy="47" r="7" fill="#9f94eb"></circle>
+          <circle cx="75" cy="81" r="17" fill="#100d2b"></circle><circle cx="75" cy="81" r="7" fill="#9f94eb"></circle>
+          <rect x="116" y="18" width="62" height="42" rx="10" fill="#ecebfb"></rect><rect x="116" y="68" width="62" height="42" rx="10" fill="#9f94eb"></rect>
+          <rect x="16" y="126" width="104" height="190" rx="16" fill="#d3d3f6"></rect>
+          <path d="M16 214h104v86a16 16 0 0 1-16 16H32a16 16 0 0 1-16-16Z" fill="#5948d2"></path>
+          <path d="m74 172-26 50h20l-8 42 30-54H70Z" fill="#fff"></path>
+          <rect x="132" y="126" width="46" height="74" rx="10" fill="#100d2b"></rect>
+          <path d="M142 144h26M142 158h26M142 172h16" stroke="#9f94eb" stroke-width="5" stroke-linecap="round"></path>
+          <rect x="132" y="212" width="46" height="46" rx="10" fill="#ecebfb"></rect><rect x="132" y="270" width="46" height="46" rx="10" fill="#d3d3f6"></rect>
+        </g>
+      </g>
+    </g>
+
+    <!-- App -->
+    <g transform={`translate(${at.x + D[0] * 8} ${at.y + D[1] * 8})`}>
+      <g class="app">
+        <rect width={W} height={H} rx={R} fill="#d3d3f6" transform={back(layers.app)}></rect><path d={edge(layers.app)} fill="#d3d3f6"></path>
+        <g transform={face}>
+          <rect width={W} height={H} rx={R} fill="#9f94eb"></rect>
+          <rect x="16" y="18" width="104" height="56" rx="14" fill="#fff"></rect><rect x="130" y="18" width="50" height="56" rx="14" fill="#5948d2"></rect>
+          <rect x="16" y="86" width="164" height="150" rx="22" fill="#100d2b"></rect>
+          <rect x="16" y="248" width="66" height="70" rx="14" fill="#5948d2"></rect><rect x="92" y="248" width="88" height="30" rx="12" fill="#fff"></rect><rect x="92" y="288" width="88" height="30" rx="12" fill="#d3d3f6"></rect>
+        </g>
+      </g>
+    </g>
+
+    <!-- The key that should not be there -->
+    <g class="pop" style="--d:.900s">
+      <g transform="translate(444 172)">
+        <g class="key">
+          <g class="float">
+            {
+              [["#d3d3f6", ""], ["#ff6b6c", "out"]].map(([c, cls]) => (
+                <g class={cls} style="--d:3.5s">
+                  <g class="head"><path transform="rotate(38)" d="M-46-31a31 31 0 1 1 0 62 31 31 0 0 1 0-62Zm0 17a14 14 0 1 0 0 28 14 14 0 0 0 0-28ZM-18-9H8l-9 7 9 4-8 7h-18Z" fill={c} fill-rule="evenodd" /></g>
+                  <g class="tail"><path transform="rotate(38)" d="M4-9h68a8 8 0 0 1 8 8v26a5 5 0 0 1-5 5h-7a5 5 0 0 1-5-5V9h-9v12a5 5 0 0 1-5 5h-7a5 5 0 0 1-5-5V9H-4l8-7-9-4Z" fill={c} /></g>
+                </g>
+              ))
+            }
+          </g>
+        </g>
+      </g>
+    </g>
+
+    <!-- Screen -->
+    <g transform={`translate(${at.x} ${at.y})`}>
+      <g class="screen">
+        <rect width={W} height={H} rx={R} fill="#9f94eb" transform={back(layers.screen)}></rect><path d={edge(layers.screen)} fill="#9f94eb"></path>
+        <g transform={face}>
+          <rect width={W} height={H} rx={R} fill="#100d2b"></rect>
+          <rect x="9" y="9" width="178" height="318" rx="24" fill="#fff"></rect>
+          <rect x="70" y="18" width="56" height="14" rx="7" fill="#100d2b"></rect>
+          <circle cx="36" cy="58" r="13" fill="#9f94eb"></circle><rect x="58" y="51" width="70" height="13" rx="6.5" fill="#100d2b"></rect>
+          <rect x="22" y="84" width="152" height="126" rx="18" fill="#d3d3f6"></rect>
+          <path d="M80 124v-6a18 18 0 0 1 36 0v6" fill="none" stroke="#100d2b" stroke-width="7"></path>
+          <path d="M66 122h64l7 66a8 8 0 0 1-8 9H67a8 8 0 0 1-8-9Z" fill="#5948d2"></path>
+          <rect x="22" y="222" width="70" height="36" rx="12" fill="#ecebfb"></rect><rect x="104" y="222" width="70" height="36" rx="12" fill="#ecebfb"></rect>
+          <rect x="22" y="270" width="152" height="42" rx="21" fill="#5948d2"></rect><rect x="68" y="285" width="60" height="12" rx="6" fill="#fff"></rect>
+          <g class="pop" style="--d:4.2s">
+            <circle cx="142" cy="98" r="34" fill="#100d2b"></circle>
+            <path d="m126 99 11 11 22-24" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"></path>
+          </g>
+        </g>
+      </g>
+    </g>
+
+    <g class="out" style="--d:2.3s">
+      <g class="pop" style="--d:1.2s">
+        <rect x="174" y="308" width="176" height="48" rx="24" fill="#ff6b6c"></rect>
+        <text x="262" y="340" text-anchor="middle" class="pt" style="font-size:24.5px">Payment key</text>
+      </g>
+    </g>
+    <text x="446" y="296" text-anchor="middle" class="pt pt-on pop" style="font-size:25px;--d:3.8s">Key cancelled</text>
+  </svg>
+</div>
+
+<style>
+  .head {
+    transform: translate(-7px, 3px) rotate(-13deg);
+  }
+  .tail {
+    transform: translate(10px, 8px) rotate(15deg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-js]) .play[data-on] :is(.screen, .app, .body, .key, .head, .tail) {
+      animation: mob-screen 5s both cubic-bezier(0.5, 0, 0.2, 1);
+    }
+    :global(html[data-js]) .play[data-on] .app {
+      animation-name: mob-app;
+    }
+    :global(html[data-js]) .play[data-on] .body {
+      animation-name: mob-body;
+    }
+    :global(html[data-js]) .play[data-on] .key {
+      animation-name: mob-key;
+    }
+    :global(html[data-js]) .play[data-on] .head {
+      animation-name: mob-head;
+    }
+    :global(html[data-js]) .play[data-on] .tail {
+      animation-name: mob-tail;
+    }
+    :global(html[data-js]) .play[data-on] .float {
+      animation: mob-float 2.4s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes mob-screen {
+    0%, 4% { transform: none; }
+    20%, 58% { transform: translate(-92px, 3px); }
+    74%, 100% { transform: none; }
+  }
+  @keyframes mob-app {
+    0%, 4% { transform: none; }
+    20%, 58% { transform: translate(64px, -12px); }
+    74%, 100% { transform: none; }
+  }
+  @keyframes mob-body {
+    0%, 4% { transform: none; }
+    20%, 58% { transform: translate(208px, -26px); }
+    74%, 100% { transform: none; }
+  }
+  @keyframes mob-key {
+    0%, 46% { transform: translate(-184px, 38px); }
+    66%, 100% { transform: none; }
+  }
+  @keyframes mob-head {
+    0%, 69% { transform: none; }
+    74%, 100% { transform: translate(-7px, 3px) rotate(-13deg); }
+  }
+  @keyframes mob-tail {
+    0%, 69% { transform: none; }
+    74%, 100% { transform: translate(10px, 8px) rotate(15deg); }
+  }
+  @keyframes mob-float {
+    from { transform: translateY(-3px); }
+    to { transform: translateY(5px); }
+  }
+</style>

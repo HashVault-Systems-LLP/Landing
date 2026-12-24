@@ -1,0 +1,73 @@
+---
+// /managed-security: our team runs a company's security testing for it, all year. Sold today.
+// The promise and its picture → side by side with a penetration test → what is included → how it
+// runs → what it is not, and the platform bridge → the problems it solves → talk to us.
+import Base from "../layouts/Base.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import Columns from "../components/v4/Columns.astro";
+import CtaPanel from "../components/v4/CtaPanel.astro";
+import Ground from "../components/v4/Ground.astro";
+import RelatedSolutions from "../components/v4/RelatedSolutions.astro";
+import Status from "../components/v4/Status.astro";
+import Timeline from "../components/v4/Timeline.astro";
+import Versus from "../components/v4/Versus.astro";
+import YearScene from "../components/v4/scenes/YearScene.astro";
+import { bridge, closing, hero, included, limits, steps, versus } from "../content/managed";
+import { btnPrimary, textLink } from "../lib/ui";
+
+const talk = "/contact?need=managed";
+---
+
+<Base
+  title="Managed security | HashVault"
+  description="Your security team, all year. We keep track of what you run, test it on an agreed schedule with AI agents and analysts, chase each fix with your people and keep the record."
+>
+  <SiteHeader />
+
+  <main id="main">
+    <section class="g-violet">
+      <div class="shell grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:py-24">
+        <div>
+          <h1 class="d-lg rise">{hero.title}</h1>
+          <p class="d-md rise mt-5 !font-[480]" style="--i:1">{hero.line}</p>
+          <p class="lead rise mt-5 !text-white" style="--i:1">{hero.body}</p>
+          <div class="rise mt-8 flex flex-wrap items-center gap-x-7 gap-y-4" style="--i:2">
+            <a href={talk} class={btnPrimary}>Talk to us</a>
+            <Status status={hero.status} />
+          </div>
+        </div>
+        <div class="rise" style="--i:2"><YearScene /></div>
+      </div>
+    </section>
+
+    <Ground ground="white" id="versus">
+      <h2 class="d-lg reveal">{versus.title}</h2>
+      <p class="lead reveal mt-4">{versus.lead}</p>
+      <Versus />
+    </Ground>
+
+    <Ground ground="paper" id="included">
+      <h2 class="d-lg reveal">{included.title}</h2>
+      <Columns items={included.items} class="mt-12" />
+    </Ground>
+
+    <Ground ground="night" id="how">
+      <h2 class="d-lg reveal">{steps.title}</h2>
+      <div class="mt-12"><Timeline items={steps.items} /></div>
+    </Ground>
+
+    <Ground ground="paper">
+      <div class="grid gap-x-20 gap-y-12 lg:grid-cols-2">
+        <div id="limits"><h2 class="d-md">{limits.title}</h2><p class="body mt-4 !text-[1.125rem]">{limits.body}</p></div>
+        <div><h2 class="d-md">{bridge.title}</h2><p class="body mt-4 !text-[1.125rem]">{bridge.body}</p><p class="mt-5"><a href={bridge.cta.href} class={textLink}>{bridge.cta.label}</a></p></div>
+      </div>
+    </Ground>
+
+    <RelatedSolutions offer="managed" ground="white" />
+
+    <CtaPanel title={closing.title} body={closing.body} href={talk} label="Talk to us" />
+  </main>
+
+  <SiteFooter />
+</Base>

@@ -1,0 +1,286 @@
+---
+// Managed security, in one picture: the year is a ring road round your company, and HashVault keeps
+// going round it. As the months pass, something new appears; each is tested and fixed before the
+// next arrives, and the lap after that begins.
+import { glyphs } from "../../../lib/glyphs";
+import Agent from "./Agent.astro";
+
+// The road: a flat ring seen from slightly above, so every circle is squashed to half its height.
+const CX = 280, CY = 296, OUT = 272, IN = 210, K = 0.5, MID = (OUT + IN) / 2;
+const at = (r: number, deg: number, dy = 0) => {
+  const t = (deg * Math.PI) / 180;
+  return `${(CX + r * Math.cos(t)).toFixed(1)} ${(CY + r * K * Math.sin(t) + dy).toFixed(1)}`;
+};
+const slab = (a: number, b: number) => `M${at(OUT, a)}A${OUT} ${OUT * K} 0 0 1 ${at(OUT, b)}L${at(IN, b)}A${IN} ${IN * K} 0 0 0 ${at(IN, a)}Z`;
+
+// The first lap takes LAP seconds and tells the story; the next, at SLOW, ends as the picture starts again.
+// January starts at the top, just right of the tower.
+const LAP = 4.7, START = 0.15, SLOW = 10.1;
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((name, i) => {
+  const mid = -75 + i * 30;
+  const [x, y] = at(MID, mid).split(" ").map(Number);
+  // The tower stands in front of the turn of the year, so December and January step aside
+  return { name, d: slab(mid - 14.1, mid + 14.1), x: x + (i === 0 ? 11 : i === 11 ? -11 : 0), y, on: START + ((i + 0.35) / 12) * LAP };
+});
+
+// What appears during the year. Each has a body that is coral while open and indigo once fixed.
+const things = [
+  { name: "New website", x: 402, y: 322, t: 0.4, badge: [402, 268], stamp: [402, 262],
+    body: "M-60-94h120a8 8 0 0 1 8 8v64a8 8 0 0 1-8 8h-120a8 8 0 0 1-8-8v-64a8 8 0 0 1 8-8Z",
+    under: `<path d="M-40-16v16M40-16v16" stroke="#100d2b" stroke-width="7" stroke-linecap="round"/>`,
+    detail: `<path d="M-61-76H61v52a3 3 0 0 1-3 3H-58a3 3 0 0 1-3-3Z" fill="#fff"/><g fill="#fff"><circle cx="-56" cy="-85" r="3"/><circle cx="-46" cy="-85" r="3"/><circle cx="-36" cy="-85" r="3"/></g><path d="M-52-68h44v38h-44Z" fill="#d3d3f6"/><path d="M2-63h48M2-50h36M2-37h42" stroke="#d3d3f6" stroke-width="6" stroke-linecap="round"/>` },
+  { name: "New server", x: 280, y: 363, t: 1.6, badge: [280, 321], stamp: [280, 321],
+    body: "M-30-86h60a8 8 0 0 1 8 8v74a4 4 0 0 1-4 4h-68a4 4 0 0 1-4-4v-74a8 8 0 0 1 8-8Z",
+    under: "",
+    detail: `<path d="M-29-77h58v18h-58ZM-29-54h58v18h-58ZM-29-31h58v18h-58Z" fill="#100d2b"/><path d="M-22-68h26M-22-45h26M-22-22h26" stroke="#9f94eb" stroke-width="4" stroke-linecap="round"/><g fill="#fff"><circle cx="21" cy="-68" r="3"/><circle cx="21" cy="-45" r="3"/><circle cx="21" cy="-22" r="3"/></g>` },
+  { name: "New app", x: 160, y: 326, t: 2.8, badge: [160, 276], stamp: [160, 272],
+    body: "M-19-104h38a10 10 0 0 1 10 10v84a10 10 0 0 1-10 10h-38a10 10 0 0 1-10-10v-84a10 10 0 0 1 10-10Z",
+    under: "",
+    detail: `<path d="M-23-92h46v78h-46Z" fill="#fff"/><path d="M-17-85h15v15h-15ZM2-85h15v15H2ZM-17-65h15v15h-15ZM2-65h15v15H2Z" fill="#d3d3f6"/><path d="M-17-38h34M-17-26h22" stroke="#d3d3f6" stroke-width="6" stroke-linecap="round"/><path d="M-5-7H5" stroke="#fff" stroke-width="3" stroke-linecap="round"/>` },
+];
+
+// Who goes round: HashVault in front, two of its agents behind. `lag` is how far behind, in degrees.
+const riders = [{ lag: 36 }, { lag: 20 }, { lag: 0 }];
+const floors = [0, 1, 2, 3, 4, 5, 6];
+---
+
+<div class="play year" data-play="15" style={`--lap:${LAP}s;--go:${START}s;--slow:${SLOW}s`}>
+  <svg viewBox="0 0 560 456" class="block h-auto w-full overflow-visible" role="img" aria-label="A year drawn as a ring road round your company, with HashVault going round it again and again. A new website, a new server and a new app appear as the months pass, and each one is tested and fixed before the next arrives.">
+    <defs>
+      <linearGradient id="yr-rim"><stop stop-color="#3a2e9a"></stop><stop offset=".5" stop-color="#1b1642"></stop><stop offset="1" stop-color="#3a2e9a"></stop></linearGradient>
+      <radialGradient id="yr-land" cy=".3"><stop stop-color="#4335a6"></stop><stop offset="1" stop-color="#2a2170"></stop></radialGradient>
+      <clipPath id="yr-hole"><path d={`M${CX - IN} ${CY - 260}H${CX + IN}V${CY}A${IN} ${IN * K} 0 0 1 ${CX - IN} ${CY}Z`}></path></clipPath>
+    </defs>
+
+    <g class="drift" fill="#7a6de0" opacity=".7">
+      <path d="M62 118a17 17 0 0 1 2-34 24 24 0 0 1 45-7 19 19 0 0 1 30 10 16 16 0 0 1 2 31Z"></path>
+      <path d="M418 78a14 14 0 0 1 2-28 20 20 0 0 1 37-6 16 16 0 0 1 25 8 13 13 0 0 1 2 26Z"></path>
+    </g>
+
+    <!-- The road and the ground inside it -->
+    <path d={`M${CX - OUT} ${CY}V${CY + 20}A${OUT} ${OUT * K} 0 0 0 ${CX + OUT} ${CY + 20}V${CY}Z`} fill="url(#yr-rim)"></path>
+    <ellipse cx={CX} cy={CY} rx={OUT} ry={OUT * K} fill="#1b1642"></ellipse>
+    <g clip-path="url(#yr-hole)"><ellipse cx={CX} cy={CY + 9} rx={IN} ry={IN * K} fill="url(#yr-land)"></ellipse></g>
+    {months.map((m) => (
+      <>
+        <path d={m.d} fill="#4d3eb8" />
+        <text x={m.x} y={m.y} dy=".35em" text-anchor="middle" class="pt lab" style="fill:#b9b0f3">{m.name}</text>
+        <g class="pop" style={`--d:${m.on.toFixed(2)}s;--s:1`}>
+          <path d={m.d} fill="#fff" />
+          <text x={m.x} y={m.y} dy=".35em" text-anchor="middle" class="pt lab">{m.name}</text>
+        </g>
+      </>
+    ))}
+
+    {
+      ["back", "front"].map((side) => (
+        <>
+          {side === "front" && (
+            <>
+              {/* Your company */}
+              <path d="M176 306v-74h66v74ZM318 306v-92h52v92Z" fill="#9f94eb" />
+              <path d="M170 226h72v9h-72ZM318 208h58v9h-58Z" fill="#d3d3f6" />
+              {[0, 1, 2].map((c) => [0, 1].map((r) => <rect x={184 + c * 18} y={246 + r * 24} width="11" height="14" rx="1.500" fill="#fff" />))}
+              {[0, 1].map((c) => [0, 1, 2].map((r) => <rect x={336 + c * 18} y={238 + r * 21} width="11" height="14" rx="1.500" fill="#fff" />))}
+              <path d="M280 60V34" stroke="#100d2b" stroke-width="5" stroke-linecap="round" /><circle class="lamp" cx="280" cy="31" r="6" fill="#d3d3f6" />
+              <path d="M254 72V60h52v12Z" fill="#9f94eb" />
+              <path d="M236 306V72h88v234Z" fill="#fff" />
+              <path d="M294 306V72h30v234Z" fill="#d3d3f6" />
+              <path d="M230 66h100v12H230Z" fill="#ecebfb" />
+              {floors.map((r) => [0, 1, 2, 3].map((c) => <rect x={245 + c * 20} y={92 + r * 26} width="12" height="16" rx="1.500" fill={(r * 4 + c) % 5 === 2 ? "#9f94eb" : c === 3 ? "#5948d2" : "#4d3eb8"} />))}
+              {[[94, 306, 9], [210, 391, 10], [193, 384, 7], [388, 384, 9]].map(([x, y, r]) => (
+                <>
+                  <path d={`M${x} ${y}v${-r * 1.7}`} stroke="#100d2b" stroke-width="3" stroke-linecap="round" />
+                  <circle cx={x} cy={y - r * 2.1} r={r} fill="#9f94eb" />
+                  <path d={`M${x} ${y - r * 3.1}a${r} ${r} 0 0 1 0 ${r * 2}Z`} fill="#7a6de0" />
+                </>
+              ))}
+
+              {/* Something new: open, tested, fixed */}
+              {things.map((g) => (
+                <>
+                  <g class="out" style={`--d:${g.t + 1.3}s`}><g class="pop" style={`--d:${g.t + 0.2}s`}><ellipse cx={g.x} cy={g.y} rx="74" ry="20" fill="#ff6b6c" opacity=".45" /></g></g>
+                  <g class="land" style={`--d:${g.t}s`}>
+                    <g transform={`translate(${g.x} ${g.y})`}>
+                      <g set:html={g.under} />
+                      <path d={g.body} fill="#7a6de0" />
+                      <path d={g.body} fill="#ff6b6c" class="out" style={`--d:${g.t + 1.3}s`} />
+                      <g set:html={g.detail} />
+                    </g>
+                    <text x={g.x} y={g.y + 5} dy=".95em" text-anchor="middle" class="pt pt-on lab">{g.name}</text>
+                  </g>
+                </>
+              ))}
+              {things.map((g) => (
+                <>
+                  <g class="out" style={`--d:${g.t + 1.25}s`}>
+                    <g class="pop slam" style={`--d:${g.t + 0.8}s`}>
+                      <g transform={`rotate(-6 ${g.stamp[0]} ${g.stamp[1]})`}><rect x={g.stamp[0] - 50} y={g.stamp[1] - 19} width="100" height="38" rx="8" fill="#fff" stroke="#ff6b6c" stroke-width="4" /><text x={g.stamp[0]} y={g.stamp[1]} dy=".35em" text-anchor="middle" class="pt lab" style="font-weight:720">Tested</text></g>
+                    </g>
+                  </g>
+                  <g class="out" style={`--d:${g.t + 1.95}s`}>
+                    <g class="pop slam" style={`--d:${g.t + 1.35}s`}>
+                      <g transform={`rotate(-6 ${g.stamp[0]} ${g.stamp[1]})`}><rect x={g.stamp[0] - 42} y={g.stamp[1] - 19} width="84" height="38" rx="8" fill="#5948d2" stroke="#fff" stroke-width="4" /><text x={g.stamp[0]} y={g.stamp[1]} dy=".35em" text-anchor="middle" class="pt pt-on lab" style="font-weight:720">Fixed</text></g>
+                    </g>
+                  </g>
+                  <g class="pop" style={`--d:${g.t + 2.05}s`}>
+                    <circle cx={g.badge[0]} cy={g.badge[1]} r="18" fill="#5948d2" stroke="#fff" stroke-width="4" />
+                    <path transform={`translate(${g.badge[0] - 10.8} ${g.badge[1] - 11.6}) scale(.9)`} d={glyphs.lock} fill="none" stroke="#fff" stroke-width="2.700" stroke-linecap="round" stroke-linejoin="round" />
+                  </g>
+                </>
+              ))}
+            </>
+          )}
+
+          {/* Going round. Drawn twice: behind the company for the far half of the road, in front for the near half */}
+          <g transform={`translate(${CX} ${CY}) scale(1 ${K})`} class="team">
+            <g class="orbit">
+              {riders.map(({ lag }, i) => (
+                <g class={side} style={`--lag:${((lag / 360) * LAP).toFixed(3)}s;--late:${((lag / 360) * SLOW).toFixed(3)}s`}>
+                  <g transform={`rotate(${-90 - lag}) translate(${MID} 0)`}>
+                    <g class="upright">
+                      <g transform={`rotate(${90 + lag}) scale(1 ${1 / K})`}>
+                        <ellipse rx={lag ? 13 : 17} ry={lag ? 5 : 6.5} fill="#100d2b" opacity=".35" />
+                        {lag ? (
+                          <Agent x={0} y={-34} scale={0.84} shell={i ? "white" : "lilac"} beat={i * 0.9} />
+                        ) : (
+                          <>
+                            <path d="M0 0C-5-15-31-25-31-50a31 31 0 0 1 62 0C31-25 5-15 0 0Z" fill="#100d2b" />
+                            <image href="/logo-mark.svg" class="mark" x="-19.500" y="-66.500" width="39" height="32.700" />
+                          </>
+                        )}
+                      </g>
+                    </g>
+                  </g>
+                </g>
+              ))}
+            </g>
+          </g>
+        </>
+      ))
+    }
+  </svg>
+</div>
+
+<style>
+  .lab {
+    font-size: 20px;
+  }
+  @media (max-width: 640px) {
+    .lab {
+      font-size: 23px;
+    }
+  }
+  .mark {
+    filter: brightness(0) invert(1);
+  }
+  /* At rest the team stands on the right of the road, clear of the labels. */
+  .orbit {
+    transform: rotate(98deg);
+  }
+  .upright {
+    transform: rotate(-98deg);
+  }
+  .back {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-js]) .year .team {
+      opacity: 0;
+    }
+    :global(html[data-js]) .year[data-on] .team {
+      opacity: 1;
+      transition: opacity 250ms linear;
+    }
+    :global(html[data-js]) .year[data-on] .orbit {
+      animation:
+        year-round var(--lap) linear var(--go) both,
+        year-round var(--slow) linear calc(var(--go) + var(--lap)) infinite;
+    }
+    :global(html[data-js]) .year[data-on] .upright {
+      animation:
+        year-unround var(--lap) linear var(--go) both,
+        year-unround var(--slow) linear calc(var(--go) + var(--lap)) infinite;
+    }
+    :global(html[data-js]) .year[data-on] .front {
+      animation:
+        year-near var(--lap) step-end calc(var(--go) + var(--lag)) both,
+        year-near var(--slow) step-end calc(var(--go) + var(--lap) + var(--late)) infinite;
+    }
+    :global(html[data-js]) .year[data-on] .back {
+      animation:
+        year-far var(--lap) step-end calc(var(--go) + var(--lag)) both,
+        year-far var(--slow) step-end calc(var(--go) + var(--lap) + var(--late)) infinite;
+    }
+    :global(html[data-js]) .year .land {
+      opacity: 0;
+      transform: translateY(-70px);
+      transition: opacity 260ms linear;
+    }
+    :global(html[data-js]) .year[data-on] .land {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 200ms linear var(--d),
+        transform 560ms cubic-bezier(0.3, 1.35, 0.5, 1) var(--d);
+    }
+    .slam {
+      --s: 1.6;
+    }
+    .drift {
+      animation: year-drift 9s ease-in-out infinite alternate;
+    }
+    .lamp {
+      animation: year-lamp 2.4s ease-in-out infinite;
+    }
+  }
+  @keyframes year-round {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes year-unround {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(-360deg);
+    }
+  }
+  @keyframes year-near {
+    0%,
+    75%,
+    100% {
+      opacity: 0;
+    }
+    25% {
+      opacity: 1;
+    }
+  }
+  @keyframes year-far {
+    0%,
+    75%,
+    100% {
+      opacity: 1;
+    }
+    25% {
+      opacity: 0;
+    }
+  }
+  @keyframes year-drift {
+    from {
+      transform: translateX(-10px);
+    }
+    to {
+      transform: translateX(14px);
+    }
+  }
+  @keyframes year-lamp {
+    50% {
+      opacity: 0.3;
+    }
+  }
+</style>

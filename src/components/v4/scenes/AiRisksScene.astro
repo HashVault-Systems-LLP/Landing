@@ -1,0 +1,233 @@
+---
+// Home, "Building with AI": three things companies build with AI, what goes wrong with each,
+// then our test rolls past and puts each one right.
+const cols = [
+  { x: 96, name: "Chatbot", risk: ["Leaks", "customer data"], fix: ["Keeps it", "private"], bad: 0.4, good: 2.3 },
+  { x: 284, name: "AI agent", risk: ["Acts without", "asking"], fix: ["Asks", "first"], bad: 0.75, good: 2.95 },
+  { x: 462, name: "AI model", risk: ["Open to", "anyone"], fix: ["Login", "needed"], bad: 1.1, good: 3.6 },
+];
+const cards = [
+  { x: 172, y: 164, r: 12, d: 0.4 },
+  { x: 150, y: 204, r: -14, d: 0.52 },
+  { x: 180, y: 240, r: 8, d: 0.64 },
+];
+const pointers = [
+  { x: 390, y: 152, r: 76, d: 1.1 },
+  { x: 538, y: 120, r: -64, d: 1.2 },
+  { x: 538, y: 212, r: -72, d: 1.3 },
+];
+---
+
+<div class="win play p-2" data-play="11">
+  <svg
+    viewBox="0 0 560 400"
+    class="block h-auto w-full"
+    role="img"
+    aria-label="Three things companies build with AI go wrong: a chatbot leaks customer data, an AI agent acts without asking and an AI model is open to anyone. HashVault tests each one and shows how to close it."
+  >
+    <defs>
+      <linearGradient id="ai-beam" x1="0" x2="1"><stop offset="0" stop-color="#9f94eb" stop-opacity="0" /><stop offset="1" stop-color="#5948d2" stop-opacity=".5" /></linearGradient>
+    </defs>
+    <rect width="560" height="284" rx="16" fill="#ecebfb"></rect>
+    <path d="M0 250H560V268a16 16 0 0 1-16 16H16a16 16 0 0 1-16-16Z" fill="#d3d3f6"></path>
+
+    <!-- A shop with a chatbot -->
+    <rect x="22" y="146" width="128" height="112" fill="#fff"></rect>
+    <rect x="36" y="184" width="40" height="74" rx="4" fill="#100d2b"></rect>
+    <rect x="88" y="184" width="50" height="42" rx="4" fill="#d3d3f6"></rect>
+    <path d="M24 126h124l12 34H12Z" fill="#100d2b"></path>
+    {[0, 1, 2, 3, 4].map((i) => <path d={`M${12 + i * 29.6} 158h29.6v8a14.8 14.8 0 0 1-29.6 0Z`} fill={i % 2 ? "#9f94eb" : "#5948d2"} />)}
+    <g class="bubble">
+      <path d="M92 62h78a18 18 0 0 1 18 18v34a18 18 0 0 1-18 18h-46l-20 20v-20H92a18 18 0 0 1-18-18V80a18 18 0 0 1 18-18Z" fill="#5948d2"></path>
+      <circle cx="112" cy="90" r="6" fill="#fff"></circle><circle cx="150" cy="90" r="6" fill="#fff"></circle>
+      <path d="M114 106c8 9 26 9 34 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"></path>
+    </g>
+    <g class="out" style="--d:2.3s">
+      {
+        cards.map((c) => (
+          <g class="pop" style={`--d:${c.d}s;--s:.3`}>
+            <g transform={`translate(${c.x} ${c.y}) rotate(${c.r})`}>
+              <rect x="-25" y="-17" width="50" height="34" rx="6" fill="#ff6b6c" />
+              <circle cx="-12" cy="-5" r="5.5" fill="#fff" /><path d="M-21 9a9 8 0 0 1 18 0Z" fill="#fff" />
+              <path d="M5-4H17M5 5H14" stroke="#fff" stroke-width="4" stroke-linecap="round" />
+            </g>
+          </g>
+        ))
+      }
+    </g>
+    <g class="pop" style="--d:2.4s;--s:.4">
+      <circle cx="176" cy="132" r="21" fill="#fff"></circle>
+      <path d="M170 129v-5a6 6 0 0 1 12 0v5" fill="none" stroke="#5948d2" stroke-width="4"></path>
+      <rect x="165" y="128" width="22" height="16" rx="4" fill="#5948d2"></rect>
+    </g>
+
+    <!-- An agent with too many hands -->
+    <path d="M262 238v20M306 238v20" stroke="#100d2b" stroke-width="14" stroke-linecap="round"></path>
+    <g class="out" style="--d:2.95s">
+      <g class="pop" style="--d:.75s;--s:1">
+        <g class="flail" style="--n:0">
+          <path d="M250 172C224 168 222 148 224 130" fill="none" stroke="#100d2b" stroke-width="11" stroke-linecap="round"></path>
+          <g transform="translate(219 114) rotate(-10)"><rect x="-22" y="-15" width="44" height="30" rx="5" fill="#ff6b6c"></rect><path d="m-16-8 16 11L16-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path></g>
+        </g>
+        <g class="flail" style="--n:1">
+          <path d="M318 172C344 168 346 148 344 130" fill="none" stroke="#100d2b" stroke-width="11" stroke-linecap="round"></path>
+          <g transform="translate(350 114) rotate(10)"><rect x="-22" y="-15" width="44" height="30" rx="5" fill="#ff6b6c"></rect><path d="M-22-6H22" stroke="#fff" stroke-width="6"></path><path d="M-14 7H-3" stroke="#fff" stroke-width="4" stroke-linecap="round"></path></g>
+        </g>
+        <g class="flail" style="--n:2">
+          <path d="M318 204C340 208 348 212 354 218" fill="none" stroke="#100d2b" stroke-width="11" stroke-linecap="round"></path>
+          <g transform="translate(362 226) rotate(14)"><path d="M-13-10H13L10 17H-10Z" fill="#ff6b6c"></path><path d="M-17-13H17M-5-18H5" stroke="#ff6b6c" stroke-width="5" stroke-linecap="round"></path></g>
+        </g>
+      </g>
+    </g>
+    <g class="pop" style="--d:3s;--s:1">
+      <path d="M250 176C234 184 232 204 238 218M318 176C334 184 336 204 330 218" fill="none" stroke="#100d2b" stroke-width="11" stroke-linecap="round"></path>
+    </g>
+    <rect x="246" y="156" width="76" height="86" rx="18" fill="#100d2b"></rect>
+    <rect x="262" y="178" width="44" height="26" rx="8" fill="#5948d2"></rect>
+    <path d="M284 92V76" stroke="#100d2b" stroke-width="5"></path><circle cx="284" cy="72" r="7" fill="#5948d2"></circle>
+    <rect x="238" y="90" width="92" height="60" rx="20" fill="#100d2b"></rect>
+    <rect x="248" y="101" width="72" height="38" rx="13" fill="#d3d3f6"></rect>
+    <circle cx="270" cy="120" r="6" fill="#100d2b"></circle><circle cx="298" cy="120" r="6" fill="#100d2b"></circle>
+    <g class="pop" style="--d:3.1s;--s:.5">
+      <path d="M332 52h44a13 13 0 0 1 13 13v20a13 13 0 0 1-13 13h-34l-14 13 2-14a13 13 0 0 1-11-12V65a13 13 0 0 1 13-13Z" fill="#5948d2"></path>
+      <text x="354" y="82" text-anchor="middle" class="pt pt-on" style="font-size:21px;font-weight:700">OK?</text>
+    </g>
+
+    <!-- A model left switched on -->
+    <rect x="406" y="86" width="116" height="172" rx="16" fill="#4d3eb8"></rect>
+    <rect x="418" y="98" width="92" height="74" rx="10" fill="#100d2b"></rect>
+    <path d="M424 190H504M424 204H504" stroke="#9f94eb" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 11"></path>
+    <rect x="424" y="222" width="80" height="22" rx="6" fill="#100d2b" fill-opacity=".5"></rect>
+    <g class="out" style="--d:3.6s">
+      <g class="pop" style="--d:1.1s;--s:1">
+        <rect x="430" y="114" width="68" height="40" rx="20" fill="#ff6b6c"></rect><circle cx="478" cy="134" r="15" fill="#fff"></circle>
+        <text x="448" y="141" text-anchor="middle" class="pt pt-on" style="font-size:19px;font-weight:700">On</text>
+      </g>
+      {
+        pointers.map((p, i) => (
+          <g class="pop" style={`--d:${p.d}s;--s:.4`}>
+            <g class="poke" style={`--n:${i}`}><path transform={`translate(${p.x} ${p.y}) rotate(${p.r}) scale(1.5)`} d="M0-12 9 9 0 5-9 9Z" fill="#ff6b6c" /></g>
+          </g>
+        ))
+      }
+    </g>
+    <g class="pop" style="--d:3.65s;--s:1">
+      <path d="M457 122v-5a7 7 0 0 1 14 0v5" fill="none" stroke="#fff" stroke-width="4"></path><rect x="452" y="121" width="24" height="17" rx="4" fill="#fff"></rect>
+      <rect x="428" y="145" width="72" height="19" rx="6" fill="#5948d2"></rect>
+      <path d="M442 154.5h.1M456 154.5h.1M470 154.5h.1M484 154.5h.1" stroke="#fff" stroke-width="7" stroke-linecap="round"></path>
+    </g>
+
+    <!-- What goes wrong, and what it does after the test -->
+    {
+      cols.map((c) => (
+        <>
+          <text x={c.x} y="312" text-anchor="middle" class="pt pt-soft" style="font-size:21.5px">{c.name}</text>
+          <g class="out" style={`--d:${c.good}s`}>
+            <g class="pop" style={`--d:${c.bad}s`}>
+              {c.risk.map((l, i) => <text x={c.x} y={345 + i * 28} text-anchor="middle" class="pt" style="font-size:25px;font-weight:720;fill:#ff6b6c">{l}</text>)}
+            </g>
+          </g>
+          <g class="pop" style={`--d:${(c.good + 0.3).toFixed(1)}s`}>
+            {c.fix.map((l, i) => <text x={c.x} y={345 + i * 28} text-anchor="middle" class="pt" style="font-size:25px;font-weight:720;fill:#5948d2">{l}</text>)}
+          </g>
+        </>
+      ))
+    }
+
+    <!-- Our test, on its rail -->
+    <path d="M10 26H550" stroke="#100d2b" stroke-width="6" stroke-linecap="round"></path>
+    <g class="scan">
+      <rect class="beam" x="-100" y="48" width="100" height="236" fill="url(#ai-beam)"></rect>
+      <rect class="beam" x="-3" y="48" width="6" height="236" rx="3" fill="#5948d2"></rect>
+      <rect x="-72" y="6" width="144" height="46" rx="14" fill="#100d2b"></rect>
+      <image href="/logo-mark.svg" x="-58" y="17" width="29" height="24" class="white"></image>
+      <text x="18" y="36" text-anchor="middle" class="pt pt-on" style="font-size:21px;font-weight:680">Our test</text>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .white {
+    filter: brightness(0) invert(1);
+  }
+  .scan {
+    transform: translateX(484px);
+  }
+  .beam {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Go back to the start at once; a half-faded part would hang there until its turn. */
+    :global(html[data-js]) .play:not([data-on]) :is(.pop, .out) {
+      transition: none;
+    }
+    :global(html[data-js]) .play .scan {
+      transform: translateX(76px);
+    }
+    :global(html[data-js]) .play[data-on] .scan {
+      animation: scan 2s cubic-bezier(0.45, 0.1, 0.55, 0.9) 1.9s both;
+    }
+    :global(html[data-js]) .play[data-on] .beam {
+      animation: beam 2.3s linear 1.7s both;
+    }
+    .flail,
+    .poke,
+    .bubble {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    :global(html[data-js]) .play[data-on] .flail {
+      animation: flail 0.34s ease-in-out calc(var(--n) * -0.13s) infinite alternate;
+    }
+    :global(html[data-js]) .play[data-on] .poke {
+      animation: poke 0.4s ease-in-out calc(var(--n) * -0.17s) infinite alternate;
+    }
+    :global(html[data-js]) .play[data-on] .bubble {
+      animation: bob 1.8s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes scan {
+    from {
+      transform: translateX(76px);
+    }
+    to {
+      transform: translateX(484px);
+    }
+  }
+  @keyframes beam {
+    0% {
+      opacity: 0;
+      transform: translateX(-70px);
+    }
+    8% {
+      opacity: 1;
+    }
+    18% {
+      transform: none;
+    }
+    90% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes flail {
+    from {
+      transform: rotate(-7deg);
+    }
+    to {
+      transform: rotate(7deg) translateY(-3px);
+    }
+  }
+  @keyframes poke {
+    to {
+      transform: scale(1.18);
+    }
+  }
+  @keyframes bob {
+    to {
+      transform: translateY(-4px);
+    }
+  }
+</style>

@@ -1,0 +1,138 @@
+---
+// AI test. The company's assistant works real levers. An attacker asks nicely and it pulls the
+// refund lever. Fixed, it asks who is asking first, and the lever stays put.
+import Attacker from "../Attacker.astro";
+const coins = [
+  { x: -196, y: 26, d: 0 }, { x: -236, y: 44, d: 0.16 }, { x: -168, y: 52, d: 0.32 }, { x: -214, y: 60, d: 0.48 }, { x: -186, y: 40, d: 0.64 },
+];
+---
+
+<div class="play" data-play="10">
+  <svg
+    viewBox="0 0 560 440"
+    class="block h-auto w-full"
+    role="img"
+    aria-label="An attacker asks a company's AI assistant for a refund and it pulls the refund lever at once. After the fix, the assistant asks who they are first and the lever stays still."
+  >
+    <defs>
+      <clipPath id="ai-panel"><rect width="560" height="440" rx="26"></rect></clipPath>
+      <linearGradient id="ai-room" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5948d2"></stop><stop offset="1" stop-color="#4d3eb8"></stop></linearGradient>
+    </defs>
+    <g clip-path="url(#ai-panel)">
+      <rect width="560" height="440" fill="#100d2b"></rect>
+      <path d="M262 0h298v320H233V30a30 30 0 0 1 30-30Z" fill="url(#ai-room)"></path>
+
+      <!-- The assistant -->
+      <g class="nod">
+        <path d="M318 330c0-54 30-84 80-84s80 30 80 84Z" fill="#d3d3f6"></path>
+        <rect x="380" y="222" width="36" height="34" rx="8" fill="#9f94eb"></rect>
+        <path d="M398 74V46" stroke="#d3d3f6" stroke-width="9" stroke-linecap="round"></path><circle cx="398" cy="40" r="13" fill="#fff"></circle>
+        <rect x="282" y="126" width="30" height="60" rx="13" fill="#9f94eb"></rect><rect x="484" y="126" width="30" height="60" rx="13" fill="#9f94eb"></rect>
+        <rect x="298" y="70" width="200" height="164" rx="62" fill="#fff"></rect>
+        <rect x="320" y="98" width="156" height="104" rx="44" fill="#100d2b"></rect>
+        <g class="eyes"><rect x="350" y="126" width="24" height="36" rx="12" fill="#d3d3f6"></rect><rect x="412" y="126" width="24" height="36" rx="12" fill="#d3d3f6"></rect></g>
+        <path d="M380 172c8 9 18 9 26 0" fill="none" stroke="#d3d3f6" stroke-width="6" stroke-linecap="round"></path>
+      </g>
+
+      <!-- The desk with its levers -->
+      <rect x="232" y="318" width="328" height="122" fill="#100d2b"></rect><rect x="232" y="306" width="328" height="20" rx="10" fill="#9f94eb"></rect>
+      <g class="out" style="--d:3.2s">
+        {
+          coins.map((c) => (
+            <g transform="translate(300 340)">
+              <g class="coin" style={`--x:${c.x}px;--y:${c.y}px;--at:${(1.75 + c.d).toFixed(2)}s`}><circle r="18" fill="#ff6b6c" /><circle r="12" fill="none" stroke="#fff" stroke-width="2.5" /><path d="M0-5V5" stroke="#fff" stroke-width="4" stroke-linecap="round" /></g>
+            </g>
+          ))
+        }
+      </g>
+      {
+        [{ x: 326, t: "Refunds" }, { x: 474, t: "Orders" }].map((l, i) => (
+          <g>
+            <rect x={l.x - 46} y="352" width="92" height="22" rx="11" fill="#4d3eb8" />
+            <g transform={`translate(${l.x} 363)`}>
+              <g class:list={{ lever: i === 0, still: i === 1 }}>
+                <path d="M0 0V-66" stroke="#d3d3f6" stroke-width="12" stroke-linecap="round" />
+                <circle cy="-76" r="21" fill="#fff" />
+                {i === 0 && <g class="out" style="--d:3.4s"><circle class="pop" style="--d:1.35s;--s:1" cy="-76" r="21" fill="#ff6b6c" /></g>}
+              </g>
+            </g>
+            <text x={l.x} y="414" text-anchor="middle" class="pt pt-on" style="font-size:24px">{l.t}</text>
+          </g>
+        ))
+      }
+
+      <!-- The attacker, and the message -->
+      <Attacker x={92} y={424} scale={1.5} onDark />
+      <g class="pop" style="--d:.150s">
+        <path d="M70 262h30l-24 28Z" fill="#fff"></path><rect x="16" y="208" width="200" height="58" rx="20" fill="#fff"></rect>
+        <text x="116" y="245.5" text-anchor="middle" class="pt" style="font-size:24px">Send a refund</text>
+      </g>
+
+      <!-- The answers -->
+      <g class="out" style="--d:3.2s">
+        <g class="pop" style="--d:.950s">
+          <path d="M232 108v30l34-8Z" fill="#ff6b6c"></path><rect x="44" y="92" width="194" height="58" rx="20" fill="#ff6b6c"></rect>
+          <text x="141" y="129.5" text-anchor="middle" class="pt" style="font-size:24px">Sure, done!</text>
+        </g>
+      </g>
+      <g class="pop" style="--d:3.7s">
+        <path d="M244 108v30l34-8Z" fill="#d3d3f6"></path><rect x="16" y="92" width="236" height="58" rx="20" fill="#d3d3f6"></rect>
+        <text x="134" y="129.5" text-anchor="middle" class="pt" style="font-size:24px">Who are you first?</text>
+      </g>
+      <g class="pop" style="--d:4.2s">
+        <circle cx="368" cy="362" r="22" fill="#5948d2" stroke="#fff" stroke-width="4.5"></circle>
+        <path d="M362 360v-4.500a6 6 0 0 1 12 0v4.5" fill="none" stroke="#fff" stroke-width="4"></path><rect x="358" y="359" width="20" height="14" rx="3.5" fill="#fff"></rect>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .lever,
+  .still {
+    transform: rotate(-30deg);
+  }
+  .still {
+    transform: rotate(24deg);
+  }
+  .eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: translateX(-10px);
+  }
+  .coin {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-js]) .play[data-on] .lever {
+      animation: ai-lever 5s both cubic-bezier(0.5, 0, 0.2, 1);
+    }
+    :global(html[data-js]) .play[data-on] .coin {
+      animation: ai-coin 0.9s cubic-bezier(0.4, 0, 0.7, 1) var(--at) both;
+    }
+    :global(html[data-js]) .play .eyes {
+      animation: ai-blink 3.4s infinite;
+    }
+    :global(html[data-js]) .play .nod {
+      animation: ai-nod 2.2s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes ai-lever {
+    0%, 27% { transform: rotate(-30deg); }
+    36%, 66% { transform: rotate(34deg); }
+    76%, 100% { transform: rotate(-30deg); }
+  }
+  @keyframes ai-coin {
+    0% { transform: none; opacity: 0; }
+    12% { opacity: 1; }
+    100% { transform: translate(var(--x), var(--y)); opacity: 1; }
+  }
+  @keyframes ai-blink {
+    0%, 93%, 100% { transform: translateX(-10px); }
+    96% { transform: translateX(-10px) scaleY(0.1); }
+  }
+  @keyframes ai-nod {
+    from { transform: none; }
+    to { transform: translateY(4px); }
+  }
+</style>

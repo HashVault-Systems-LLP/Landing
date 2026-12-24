@@ -1,9 +1,6 @@
-import {
-  CheckIcon,
-  CopyIcon,
-  MagnifyingGlassIcon,
-} from "@phosphor-icons/react/dist/ssr";
+import { CheckIcon, CopyIcon } from "@phosphor-icons/react/dist/ssr";
 import { useMemo, useState } from "react";
+import { btnPrimary } from "../lib/ui";
 
 // Subdomain finder on /resources. Asks /api/subdomains (which queries crt.name) and lists
 // what comes back, with a filter and a copy button. React escapes every name it renders.
@@ -13,9 +10,8 @@ type Result = { apex: string; total: number; subdomains: Subdomain[] };
 type Status = "idle" | "loading" | "done" | "error";
 
 const input =
-  "h-12 w-full rounded-sm border border-hairline bg-sink px-4 font-mono text-sm text-foreground transition-[border-color,box-shadow] placeholder:text-muted-foreground/60 focus:border-primary/60 focus:ring-2 focus:ring-primary/25 focus:outline-none disabled:opacity-60";
-const button =
-  "group inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-sm bg-primary px-6 font-medium whitespace-nowrap text-primary-foreground transition-[background-color,scale] hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60";
+  "input !h-12 placeholder:text-muted disabled:opacity-60";
+const button = `${btnPrimary} shrink-0`;
 
 const year = (iso: string) => (iso ? iso.slice(0, 4) : "");
 
@@ -97,12 +93,11 @@ export default function SubdomainFinder() {
         <button type="submit" disabled={loading} className={button}>
           {loading ? (
             <>
-              <span className="size-3.5 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
+              <span className="size-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />
               Searching…
             </>
           ) : (
             <>
-              <MagnifyingGlassIcon size={18} weight="bold" />
               Find subdomains
             </>
           )}
@@ -111,7 +106,7 @@ export default function SubdomainFinder() {
 
       {status === "error" ? (
         <p
-          className="rounded-sm border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          className="rounded-[10px] border border-coral/60 px-4 py-3 text-sm text-fg"
           role="alert"
         >
           {error}
@@ -119,20 +114,19 @@ export default function SubdomainFinder() {
       ) : null}
 
       {status === "done" && result ? (
-        <div className="panel overflow-hidden" role="status">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline px-5 py-4">
+        <div className="rise" role="status">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
             <p className="text-sm">
-              <span className="font-display text-2xl font-semibold tracking-tight">
+              <span className="font-display text-3xl font-semibold tracking-tight">
                 {result.total.toLocaleString("en-IN")}
               </span>{" "}
-              <span className="text-muted-foreground">
+              <span className="text-muted">
                 {result.total === 1 ? "name" : "names"} on record for{" "}
               </span>
-              <span className="font-mono">{result.apex}</span>
+              <b className="font-semibold">{result.apex}</b>
               {result.subdomains.length < result.total ? (
-                <span className="text-muted-foreground">
-                  {" "}
-                  · first {result.subdomains.length.toLocaleString("en-IN")} shown
+                <span className="text-muted">
+                  , first {result.subdomains.length.toLocaleString("en-IN")} shown
                 </span>
               ) : null}
             </p>
@@ -143,12 +137,12 @@ export default function SubdomainFinder() {
                   placeholder="Filter…"
                   value={filter}
                   onChange={(e) => setFilter(e.target.value)}
-                  className="h-9 w-full rounded-sm border border-hairline bg-sink px-3 font-mono text-xs focus:border-primary/60 focus:outline-none sm:w-44"
+                  className="input !h-9 !w-full !px-3 !py-0 !text-sm sm:!w-40"
                 />
                 <button
                   type="button"
                   onClick={copy}
-                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-sm border border-hairline px-3 text-xs font-medium hover:bg-foreground/[0.05]"
+                  className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[8px] border border-line px-3.5 text-sm font-semibold hover:border-fg"
                 >
                   {copied ? <CheckIcon size={14} weight="bold" /> : <CopyIcon size={14} />}
                   {copied ? "Copied" : "Copy"}
@@ -158,21 +152,21 @@ export default function SubdomainFinder() {
           </div>
 
           {result.total === 0 ? (
-            <p className="px-5 py-6 text-sm text-muted-foreground">
+            <p className="pt-5 text-sm text-muted">
               No names on record. Either no public certificate has ever been issued
               for this domain, or the index hasn't picked it up yet.
             </p>
           ) : (
-            <ul className="max-h-[28rem] divide-y divide-hairline overflow-y-auto font-mono text-sm">
+            <ul className="max-h-[28rem] divide-y divide-line overflow-y-auto text-[0.9375rem]">
               {shown.map((s) => (
                 <li
                   key={s.name}
-                  className="flex items-center justify-between gap-4 px-5 py-2"
+                  className="flex items-center justify-between gap-4 py-2.5 pr-3"
                 >
                   <span className="break-all">{s.name}</span>
                   {s.firstSeen ? (
                     <span
-                      className="shrink-0 text-xs text-muted-foreground"
+                      className="shrink-0 text-xs text-muted"
                       title={`First seen ${s.firstSeen.slice(0, 10)}`}
                     >
                       since {year(s.firstSeen)}
@@ -181,7 +175,7 @@ export default function SubdomainFinder() {
                 </li>
               ))}
               {shown.length === 0 ? (
-                <li className="px-5 py-4 text-muted-foreground">
+                <li className="py-4 text-muted">
                   Nothing matches "{filter}".
                 </li>
               ) : null}

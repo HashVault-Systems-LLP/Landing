@@ -1,0 +1,23 @@
+---
+// The picture at the top of each /solutions page: one scene per problem, no caption.
+import EmptyChairScene from "./EmptyChairScene.astro";
+import DealScene from "./DealScene.astro";
+import IcebergScene from "./IcebergScene.astro";
+import SieveScene from "./SieveScene.astro";
+import PuppetScene from "./PuppetScene.astro";
+import ClimbScene from "./ClimbScene.astro";
+interface Props {
+  slug: string;
+}
+const scenes: Record<string, typeof DealScene> = {
+  "no-security-team": EmptyChairScene,
+  "proof-for-customers": DealScene,
+  "unknown-exposure": IcebergScene,
+  "alerts-to-fixes": SieveScene,
+  "ai-security": PuppetScene,
+  "team-skills": ClimbScene,
+};
+const Scene = scenes[Astro.props.slug];
+---
+
+{Scene && <Scene />}

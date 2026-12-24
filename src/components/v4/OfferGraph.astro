@@ -1,0 +1,150 @@
+---
+// The four offers as branches from one point: solid lines are available today, the dashed
+// one is still being built. On phones the branches become a rail down the left side.
+import { offerList } from "../../content/offers";
+const n = offerList.length;
+---
+
+<div class="play og mt-14" data-play="600">
+  <div class="hub pop" style="--d:0s">
+    <img src="/logo-mark.svg" alt="" width="763" height="639" class="w-12 brightness-0 invert" />
+    <p class="font-display mt-3 text-[1.25rem] leading-tight font-semibold tracking-[-0.03em]">One team</p>
+  </div>
+  <svg class="wires" viewBox="0 0 100 400" preserveAspectRatio="none" aria-hidden="true">
+    {
+      offerList.map((o, i) => {
+        const y = (400 / n) * (i + 0.5);
+        const d = `M0 200C60 200 40 ${y} 100 ${y}`;
+        return o.status === "In development" ? (
+          <path d={d} class="pop" fill="none" stroke="#9f94eb" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round" vector-effect="non-scaling-stroke" style={`--d:${0.4 + i * 0.3}s`} />
+        ) : (
+          <path d={d} class="wire" fill="none" stroke-linecap="round" stroke="#5948d2" stroke-width="3" vector-effect="non-scaling-stroke" style={`--d:${0.4 + i * 0.3}s`} />
+        );
+      })
+    }
+  </svg>
+  <ul class="rows">
+    {
+      offerList.map((o, i) => (
+        <li class="pop" style={`--d:${0.9 + i * 0.3}s`}>
+          <a href={o.href} class="row group">
+            <span class="dot" data-soon={o.status === "In development" ? "" : undefined} />
+            <span class="min-w-0">
+              <span class="d-md block transition-colors duration-200 group-hover:text-[var(--accent)]">{o.name}</span>
+              <span class="h3 mt-2.5 block !text-[1.1875rem] text-violet">{o.when}</span>
+              <span class="body mt-1.5 block">{o.line}</span>
+            </span>
+            <span class="small shrink-0 font-semibold whitespace-nowrap max-lg:mt-1">
+              {o.status} <span class="inline-block transition-[translate] duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .hub {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    align-self: center;
+    width: 11rem;
+    aspect-ratio: 1;
+    border-radius: 999px;
+    background: linear-gradient(150deg, #5948d2, #3a2c97);
+    color: #fff;
+  }
+  /* The drawing is stretched to fit, so these lines are measured in screen pixels. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-js]) .wire {
+      stroke-dasharray: 900;
+      stroke-dashoffset: 900;
+    }
+    :global(html[data-js]) .og[data-on] .wire {
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1.6s cubic-bezier(0.3, 0, 0.3, 1) var(--d);
+    }
+  }
+  .rows li {
+    position: relative;
+  }
+  .rows li + li {
+    border-top: 1px solid var(--line);
+  }
+  .row {
+    position: relative;
+    display: grid;
+    align-items: center;
+    height: 100%;
+    padding-block: 1.75rem;
+  }
+  .dot {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background: var(--violet);
+    top: 50%;
+    left: -7px;
+    translate: 0 -50%;
+  }
+  .dot[data-soon] {
+    background: var(--bg);
+    box-shadow: inset 0 0 0 3px var(--violet-hi);
+  }
+  @media (min-width: 64rem) {
+    .og {
+      display: grid;
+      grid-template-columns: 11rem clamp(6rem, 12vw, 11rem) minmax(0, 1fr);
+    }
+    .rows {
+      display: grid;
+      grid-auto-rows: 1fr;
+    }
+    .wires {
+      width: 100%;
+      height: 100%;
+    }
+    .row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 3rem;
+      padding-left: 2.5rem;
+    }
+  }
+  @media (max-width: 63.99rem) {
+    .wires {
+      display: none;
+    }
+    .hub {
+      width: 8.5rem;
+      margin-left: -0.25rem;
+    }
+    .rows {
+      margin-left: 4rem;
+    }
+    /* The rail: solid down to the last offer, dotted into the one still being built. */
+    .rows li::before {
+      content: "";
+      position: absolute;
+      left: -1.5px;
+      top: 0;
+      bottom: -1px;
+      width: 3px;
+      background: var(--violet);
+    }
+    .rows li:last-child::before {
+      bottom: auto;
+      height: 2.65rem;
+      background: radial-gradient(circle, var(--violet-hi) 1.4px, transparent 1.7px) 0 0 / 3px 9px;
+    }
+    .row {
+      padding-left: 1.75rem;
+    }
+    .dot {
+      left: -7px;
+      top: 2.65rem;
+    }
+  }
+</style>

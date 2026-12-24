@@ -1,0 +1,78 @@
+---
+// The hero graph: one point, a line to each thing we test. One line turns coral (a way in is
+// found), then that thing is closed. Every label opens its service page.
+import { tests } from "../../content/home";
+import Badge from "./TestBadge.astro";
+import PicNode from "./PicNode.astro";
+
+// Three on each side, one below. Positions are the node's top-left corner.
+const wide = [
+  { x: 196, y: 8, w: 142 }, { x: 40, y: 96, w: 160 }, { x: 178, y: 184, w: 178 },
+  { x: 974, y: 8, w: 122 }, { x: 1100, y: 96, w: 172 }, { x: 974, y: 184, w: 112 },
+  { x: 568, y: 214, w: 176 },
+];
+const tall = [
+  { x: 4, y: 106, w: 134 }, { x: 4, y: 164, w: 134 }, { x: 4, y: 222, w: 146 },
+  { x: 222, y: 106, w: 134 }, { x: 216, y: 164, w: 140 }, { x: 222, y: 222, w: 134 },
+  { x: 106, y: 280, w: 148 },
+];
+const FOUND = 4;
+const views = [
+  { cls: "hidden lg:block", box: "0 0 1312 268", size: 17, h: 50, at: wide, hub: { x: 473, y: 66, w: 366, h: 100, name: 27, note: 15 }, phone: false },
+  { cls: "mx-auto w-full max-w-[27rem] overflow-visible lg:hidden", box: "0 0 360 330", size: 14, h: 44, at: tall, hub: { x: 29, y: 6, w: 302, h: 78, name: 21, note: 13 }, phone: true },
+];
+const line = (v: (typeof views)[number], i: number) => {
+  const n = v.at[i];
+  const cy = n.y + v.h / 2;
+  const cx = v.hub.x + v.hub.w / 2;
+  if (i === 6) return `M${cx} ${v.hub.y + v.hub.h}V${n.y}`;
+  const left = i < 3;
+  const nx = left ? n.x + n.w : n.x;
+  if (v.phone) return `M${cx} ${v.hub.y + v.hub.h}C${cx} ${cy - 6} ${cx} ${cy} ${nx} ${cy}`;
+  const hx = left ? v.hub.x : v.hub.x + v.hub.w;
+  const hy = v.hub.y + v.hub.h / 2;
+  const c = (nx - hx) * 0.5;
+  return `M${hx} ${hy}C${hx + c} ${hy} ${nx - c} ${cy} ${nx} ${cy}`;
+};
+---
+
+<nav class="play mt-9 text-left lg:mt-11" data-play="8" style="--pace:.5" aria-label="What we test">
+  {
+    views.map((v) => {
+      const f = v.at[FOUND];
+      return (
+        <svg viewBox={v.box} class:list={["h-auto w-full", v.cls]}>
+          {tests.map((_, i) => <path d={line(v, i)} pathLength="1" class="ln" stroke="#fff" stroke-width="2.5" style={`--d:${0.5 + i * 0.12}s`} />)}
+          <g class="out" style="--d:6.8s">
+            <path d={line(v, FOUND)} pathLength="1" class="ln" stroke="#ff6b6c" stroke-width="5" style="--d:3s;--t:1.1s" />
+          </g>
+          {tests.map((t, i) => (
+            <a href={`/services/${t.slug}`} class="node" aria-label={t.label}>
+              <g class="pop" style={`--d:${1 + i * 0.12}s`}>
+                <PicNode {...v.at[i]} h={v.h} size={v.size} label={t.label} icon={t.icon} />
+              </g>
+              {i === FOUND && (
+                <>
+                  <g class="out" style="--d:7.3s">
+                    <g class="pop" style="--d:4s;--s:1"><PicNode {...f} h={v.h} size={v.size} label="A way in" icon="open" tone="risk" /></g>
+                  </g>
+                  <g class="pop" style="--d:6.9s;--s:1"><PicNode {...f} h={v.h} size={v.size} label={`${t.label}: fixed`} icon="lock" tone="solid" /></g>
+                </>
+              )}
+            </a>
+          ))}
+          <Badge {...v.hub} id={v.phone ? "p" : "w"} />
+        </svg>
+      );
+    })
+  }
+</nav>
+
+<style>
+  .node {
+    transition: opacity 200ms;
+  }
+  .node:hover {
+    opacity: 0.82;
+  }
+</style>

@@ -4,11 +4,9 @@
 // public/reports (fictitious organisation, data and evidence).
 
 export const hero = {
-  badge: "AI-assisted · analyst-verified",
-  title: "Penetration testing with proof behind every finding",
-  body: "We test web apps, APIs, mobile apps, networks, Active Directory, cloud and AI systems. AI agents cover the ground at machine speed; our analysts reproduce every finding by hand, show how issues chain together and walk your team through the fix. You get a fixed quote before we start, and the retest is free.",
-  primaryCta: "Request a quote",
-  secondaryCta: "Browse services",
+  title: "Penetration testing, powered by AI",
+  lead: "AI agents try thousands of ways into your system. Our analysts prove which ones are real, show you how to close them, and test again.",
+  note: "One project, one report and one free retest.",
 } as const;
 
 type Point = { title: string; body: string };
@@ -18,10 +16,17 @@ export type Service = {
   slug: string;
   name: string;
   short: string;
+  /** The heading of its own page. */
+  title: string;
+  /** Its row on /services: what it is in everyday words, and the question the test answers. */
+  label: string;
+  line: string;
   summary: string;
+  /** Who does what in this test: the AI agents, then our analysts. */
+  ai: string;
+  people: string;
   /** Why an organisation needs this test. */
   why: readonly Point[];
-  tests: readonly string[];
   standards: readonly string[];
   faq: readonly QA[];
   /** The sample report: a PDF in public/reports, and findings taken from its contents. */
@@ -41,8 +46,13 @@ export const services: readonly Service[] = [
     slug: "web-application",
     name: "Web application VAPT",
     short: "Web apps",
+    title: "Web application penetration testing",
+    label: "Websites and web apps",
+    line: "Can someone get in without a password, or read another customer's orders?",
     summary:
-      "Authenticated and unauthenticated testing of your web applications, from the login page to the business logic only a person would think to abuse.",
+      "We test your website or web app as an outsider, then as each kind of customer who can log in, from the login page to the rules only a person would think to break.",
+    ai: "Map every page and form, then try thousands of inputs in each, as every kind of user.",
+    people: "Look for what breaks the rules of your business: prices, refunds, other people's orders.",
     why: [
       {
         title: "Your app is the front door",
@@ -50,19 +60,12 @@ export const services: readonly Service[] = [
       },
       {
         title: "Scanners miss the logic",
-        body: "A scanner flags a missing header. It won't notice that changing an order number shows someone else's invoice.",
+        body: "A scanner spots a missing setting. It won't notice that changing an order number shows someone else's invoice.",
       },
       {
         title: "Audits and customers ask for it",
-        body: "ISO 27001, SOC 2, PCI DSS and enterprise security questionnaires all expect an independent application test.",
+        body: "ISO 27001, SOC 2, PCI DSS and the security questionnaires big customers send all expect an independent test.",
       },
-    ],
-    tests: [
-      "Authentication, sessions and access control, including IDOR",
-      "Injection: SQL, command, template and XSS",
-      "Business logic flaws and workflow bypasses",
-      "File upload, SSRF and deserialisation",
-      "Security headers, CORS and client-side storage",
     ],
     standards: ["OWASP Top 10", "OWASP WSTG", "OWASP ASVS", "CVSS"],
     faq: [
@@ -96,28 +99,26 @@ export const services: readonly Service[] = [
     slug: "api",
     name: "API VAPT",
     short: "APIs",
+    title: "API penetration testing",
+    label: "APIs",
+    line: "The links your apps and partners use to swap data. Who does each one let in?",
     summary:
-      "REST and GraphQL APIs tested the way attackers use them: object by object, role by role, with the documentation and without it.",
+      "An API is how your apps and partners swap data. We test yours, REST or GraphQL, the way an attacker would use it: record by record, user by user, with the documentation and without it.",
+    ai: "List every request the API answers, documented or not, and ask each one for records it should refuse.",
+    people: "Work out which answers are a real leak, and how far the first one leads.",
     why: [
       {
         title: "APIs carry the data",
-        body: "Your web app, mobile app and partners all talk to the same APIs. Every endpoint is a way into your data.",
+        body: "Your website, mobile app and partners all talk to the same APIs. Each one is a way into your data.",
       },
       {
-        title: "Authorisation breaks one endpoint at a time",
-        body: "Every endpoint has to check who's asking for which object. One that doesn't is enough.",
+        title: "One missing check is enough",
+        body: "Every request has to check who is asking, and for what. One that doesn't is enough, and scanners miss it because the answer looks normal.",
       },
       {
         title: "Old versions stay online",
-        body: "v1 routes, debug endpoints and undocumented methods outlive the frontends that used them.",
+        body: "Old versions, test routes and undocumented features outlive the apps that used them.",
       },
-    ],
-    tests: [
-      "Broken object and function-level authorisation",
-      "Authentication, token handling and JWT flaws",
-      "Mass assignment and excessive data exposure",
-      "Rate limiting and resource consumption",
-      "GraphQL introspection, batching and depth abuse",
     ],
     standards: ["OWASP API Security Top 10", "OWASP ASVS", "CVSS"],
     faq: [
@@ -151,28 +152,26 @@ export const services: readonly Service[] = [
     slug: "mobile-application",
     name: "Mobile application VAPT",
     short: "Mobile apps",
+    title: "Mobile app penetration testing",
+    label: "Mobile apps",
+    line: "What does your Android or iOS app give away once it is on an attacker's phone?",
     summary:
-      "Android and iOS apps tested on device: what the app stores, what it sends, and what its backend trusts it to do.",
+      "Android and iOS apps, tested on the device: what the app keeps, what it sends, and what your servers trust it to do.",
+    ai: "Take the app apart and search it for keys, addresses and stored data.",
+    people: "Run it on a real device, change what it tells your servers, and see what they accept.",
     why: [
       {
         title: "Your app ships to attackers",
-        body: "Anyone can download your app and take it apart. Keys, endpoints and logic inside it are effectively public.",
+        body: "Anyone can download your app and take it apart. Keys, addresses and logic inside it are effectively public.",
       },
       {
         title: "The phone can't be trusted",
-        body: "On a rooted or jailbroken phone, any check the app makes locally can be switched off.",
+        body: "On an unlocked (rooted or jailbroken) phone, any check the app makes by itself can be switched off.",
       },
       {
-        title: "Backends trust apps too much",
-        body: "Prices, limits and flags sent from the device are a common source of serious bugs.",
+        title: "Servers trust apps too much",
+        body: "Prices and limits sent from the phone are a common source of serious bugs.",
       },
-    ],
-    tests: [
-      "Insecure local storage and hard-coded secrets",
-      "Certificate pinning and transport security",
-      "Root and jailbreak detection bypass",
-      "Reverse engineering and tampering resistance",
-      "The backend APIs the app depends on",
     ],
     standards: ["OWASP MASVS", "OWASP MASTG", "CVSS"],
     faq: [
@@ -206,29 +205,26 @@ export const services: readonly Service[] = [
     slug: "external-network",
     name: "External network VAPT",
     short: "External network",
+    title: "External network penetration testing",
+    label: "Servers on the internet",
+    line: "What can an attacker reach from outside, forgotten servers included?",
     summary:
-      "Everything you expose to the internet, tested from an attacker's position: VPNs, firewalls, mail, remote access, and forgotten hosts and subdomains.",
+      "Everything of yours that the internet can reach, tested from the attacker's side: VPNs, firewalls, mail, remote logins, and the servers and web addresses nobody remembers.",
+    ai: "Find the servers, web addresses and logins of yours that the internet can reach, and sort them by what looks weak.",
+    people: "Prove which of them really open, without breaking anything.",
     why: [
       {
-        title: "Edge devices are hit first",
-        body: "VPN gateways and firewalls with known exploited vulnerabilities are one of the most common ways into an organisation.",
+        title: "The outer gate is hit first",
+        body: "VPNs and firewalls with weak spots attackers already use are one of the most common ways into a company.",
       },
       {
-        title: "Your inventory is out of date",
-        body: "Old subdomains, test servers and admin panels stay online long after anyone remembers them.",
+        title: "Your list is out of date",
+        body: "Old web addresses, test servers and admin pages stay online long after anyone remembers them. Finding them is part of the job.",
       },
       {
         title: "One exposed service is enough",
-        body: "An open RDP port, an unauthenticated build server or a dangling DNS record each give an attacker a starting point.",
+        body: "An open remote desktop, a server with no login or a web address left pointing nowhere each give an attacker a start.",
       },
-    ],
-    tests: [
-      "Exposed services across all TCP ports and key UDP services",
-      "VPN, firewall and edge devices, including known-exploited CVEs",
-      "Remote access: RDP, SSH and admin panels",
-      "Subdomain takeover and DNS misconfiguration",
-      "Email security: SPF, DKIM and DMARC",
-      "TLS configuration and certificates",
     ],
     standards: ["PTES", "NIST SP 800-115", "CIS Controls", "CVSS"],
     faq: [
@@ -241,8 +237,8 @@ export const services: readonly Service[] = [
         a: "For a true attacker's view, no. We share our source IPs in advance so your team can recognise the traffic. If you'd rather maximise coverage behind a WAF or IPS, we can test from an allow-listed position.",
       },
       {
-        q: "How is this different from HashVault CTEM?",
-        a: "This is a point-in-time test by a practitioner. HashVault CTEM, which we're building, will watch the same surface continuously between tests, prove what changes and route each fix to its owner.",
+        q: "How is this different from the HashVault platform?",
+        a: "This is a point-in-time test by a practitioner. The HashVault platform, which we are building, will watch the same surface continuously between tests, prove what changes and route each fix to its owner.",
       },
     ],
     report: {
@@ -262,8 +258,13 @@ export const services: readonly Service[] = [
     slug: "internal-network-ad",
     name: "Internal network & Active Directory VAPT",
     short: "Internal network & AD",
+    title: "Internal network penetration testing",
+    label: "Office network",
+    line: "If one laptop is stolen, how far can the thief get? Covers Active Directory.",
     summary:
-      "An assumed-breach test from inside your network: how far an attacker gets from one compromised laptop, and how quickly they reach domain admin.",
+      "We start with one compromised laptop and find out how far an attacker gets, and how quickly they reach the master keys in Active Directory, the system that holds your staff logins.",
+    ai: "Map the machines, accounts and permissions, and search for paths to the master keys.",
+    people: "Walk the likeliest path the way an intruder would, one careful step at a time.",
     why: [
       {
         title: "Assume someone gets in",
@@ -271,20 +272,12 @@ export const services: readonly Service[] = [
       },
       {
         title: "Active Directory holds the keys",
-        body: "Control of the domain means control of every machine and account in it.",
+        body: "It decides who can log in to what. Whoever controls it controls every computer and account you have.",
       },
       {
-        title: "Flat networks spread breaches",
-        body: "Without segmentation, one compromised workstation can reach the servers and databases that matter.",
+        title: "Open networks spread trouble",
+        body: "With no walls inside the network, one infected computer can reach the servers and databases that matter.",
       },
-    ],
-    tests: [
-      "Kerberoasting, AS-REP roasting, delegation and ACL abuse",
-      "AD Certificate Services misconfigurations (ESC1 and up)",
-      "LLMNR and NBT-NS poisoning, and SMB relay",
-      "Credential reuse and shared local administrator passwords",
-      "Network segmentation and access to critical systems",
-      "Missing patches and vulnerable internal services",
     ],
     standards: ["PTES", "NIST SP 800-115", "MITRE ATT&CK", "CVSS"],
     faq: [
@@ -318,28 +311,26 @@ export const services: readonly Service[] = [
     slug: "cloud",
     name: "Cloud security assessment",
     short: "Cloud",
+    title: "Cloud security assessment",
+    label: "Cloud accounts",
+    line: "What is open to the public in AWS, Azure or GCP, and who can change it?",
     summary:
-      "Your AWS, Azure or GCP accounts reviewed against established benchmarks, plus the attack paths those misconfigurations open up.",
+      "We check how your AWS, Azure or GCP accounts are set up against established benchmarks, then show you which settings add up to a real way in.",
+    ai: "Read the settings and permissions across your accounts, and look for combinations that open a door.",
+    people: "Show which combinations lead to your data, and which are noise.",
     why: [
       {
-        title: "Misconfiguration causes most cloud breaches",
-        body: "Public buckets, over-privileged roles and open management ports cause far more incidents than exotic exploits.",
+        title: "Wrong settings cause most cloud breaches",
+        body: "Public folders, accounts with too much access and open admin ports cause far more incidents than clever attacks.",
       },
       {
-        title: "IAM is hard to reason about",
-        body: "Permissions combine in ways nobody intended, and a harmless-looking role can lead to administrator.",
+        title: "Permissions are hard to follow",
+        body: "They combine in ways nobody intended, and a harmless-looking account can lead to full control.",
       },
       {
-        title: "A benchmark report isn't a priority list",
+        title: "A long list isn't a priority list",
         body: "Automated checks return hundreds of results. We tell you which ones actually lead to a breach.",
       },
-    ],
-    tests: [
-      "IAM: over-privileged roles, unused keys and missing MFA",
-      "Public storage, snapshots and databases",
-      "Network exposure: security groups and open management ports",
-      "Logging, monitoring and encryption coverage",
-      "Privilege escalation paths between services",
     ],
     standards: ["CIS Benchmarks", "AWS Well-Architected", "CSA CCM"],
     faq: [
@@ -373,30 +364,26 @@ export const services: readonly Service[] = [
     slug: "ai-llm-mcp",
     name: "AI, LLM & MCP VAPT",
     short: "AI, LLM & MCP",
+    title: "AI, LLM and MCP penetration testing",
+    label: "AI assistants",
+    line: "Can someone talk your chatbot or AI agent into leaking data or giving refunds?",
     summary:
-      "Chatbots, copilots, RAG pipelines, agents and the MCP servers they connect to, tested for the failure modes that matter: injected instructions, leaked data and tools that do more than they should.",
+      "Chatbots, AI agents and the tools they are plugged into, tested for the failures that matter: hidden instructions, leaked data, and tools that do more than they should.",
+    ai: "Send thousands of trick messages, worded in every way, to see what your AI gives away or does.",
+    people: "Build the attacks that take more than one step, and prove what they reach.",
     why: [
       {
-        title: "Models follow instructions from anywhere",
-        body: "A review, an email or a web page your model reads can carry instructions it will act on.",
+        title: "AI follows instructions from anywhere",
+        body: "A review, an email or a web page your AI reads can carry instructions it will act on.",
       },
       {
         title: "Agents can act",
-        body: "Once a model can refund orders or query databases, a prompt injection becomes a real transaction.",
+        body: "Once an AI can refund orders or read your databases, a trick message becomes a real transaction.",
       },
       {
         title: "MCP servers are new and exposed",
-        body: "MCP servers often ship without authentication and offer their tools to anyone who can reach them.",
+        body: "They hand tools to your AI, often ship without a login, and offer those tools to anyone who can reach them.",
       },
-    ],
-    tests: [
-      "Direct and indirect prompt injection",
-      "System prompt and training data leakage",
-      "Sensitive data exposure through RAG",
-      "Excessive agency: tool and plugin abuse",
-      "MCP servers: authentication, authorisation and exposed endpoints",
-      "MCP tool poisoning, malicious tool descriptions and silent tool changes",
-      "Token passthrough and confused-deputy flaws between MCP clients and servers",
     ],
     standards: [
       "OWASP Top 10 for LLM Applications",
@@ -433,127 +420,46 @@ export const services: readonly Service[] = [
   },
 ];
 
-export const serviceBySlug = (slug: string) =>
-  services.find((s) => s.slug === slug);
-
-// How AI fits into an engagement. The funnel numbers on the page are illustrative.
-export const aiTesting = {
-  kicker: "AI-powered testing",
-  title: "Machine-speed coverage, human-verified findings",
-  body: "We pair AI agents with experienced practitioners. The agents do the exhaustive work no person has time for. People do the thinking no tool can, and sign off on everything you receive.",
-  points: [
-    {
-      title: "Broader coverage",
-      body: "Agents map every endpoint, parameter and role, and try thousands of payload variations, so nothing is skipped for lack of time.",
-    },
-    {
-      title: "More time for depth",
-      body: "The repetitive work runs in hours, which leaves more of the engagement for business logic and attack chains.",
-    },
-    {
-      title: "No unverified noise",
-      body: "Every lead an agent raises is reproduced by a practitioner before it can reach your report.",
-    },
-    {
-      title: "Scoped and supervised",
-      body: "Agents only touch agreed targets, within rate limits and test windows, with a person in charge throughout.",
-    },
-  ],
-  funnel: [
-    {
-      by: "ai",
-      stage: "Map",
-      detail: "endpoints, parameters and roles",
-      value: 1284,
-    },
-    {
-      by: "ai",
-      stage: "Probe",
-      detail: "requests with mutated payloads",
-      value: 38410,
-    },
-    { by: "ai", stage: "Triage", detail: "anomalies worth a look", value: 212 },
-    { by: "human", stage: "Verify", detail: "reproduced by hand", value: 27 },
-    {
-      by: "human",
-      stage: "Chain",
-      detail: "issues combined into attack paths",
-      value: 4,
-    },
-    {
-      by: "human",
-      stage: "Report",
-      detail: "findings, with proof and fixes",
-      value: 11,
-    },
-  ],
+// How AI agents and analysts split the work.
+export const how = {
+  title: "AI agents search. People decide.",
+  lead: "This is why a test with us goes further than a scan, and wider than a person working alone.",
+  ai: { title: "The AI agents", points: ["Map everything you have online", "Try thousands of variations, so nothing is skipped for lack of time", "Sort the answers and pass on what looks wrong"] },
+  people: { title: "Our analysts", points: ["Check every lead and drop what is not real", "Join small weak spots into one real way in", "Watch every run, and can stop it at any time"] },
+  note: "The agents work only on what you signed for, inside agreed speeds and hours, and are set not to cause damage.",
 } as const;
 
 export const method = [
   {
-    title: "Scope and authorise",
-    body: "We agree targets, test windows, accounts and rules of engagement, and get written authorisation before anything runs.",
+    title: "Agree the rules",
+    body: "A scoping call to settle what we test, when, and with which accounts. Nothing runs until you have authorised it in writing.",
   },
   {
-    title: "Recon and threat model",
-    body: "We map the attack surface and work out where a real attacker would focus.",
+    title: "Look around",
+    body: "AI agents map everything in scope. Our analysts work out where a real attacker would start.",
   },
   {
-    title: "Test",
-    body: "AI agents cover the breadth at machine speed; practitioners go deep on what they surface. Every finding is reproduced by hand.",
+    title: "Try to get in",
+    body: "AI agents try thousands of variations at a time. Our analysts follow the promising ones all the way in, and prove each finding.",
   },
   {
-    title: "Report",
-    body: "An executive summary, CVSS-scored findings, proof of concept and fix guidance for each issue.",
+    title: "Show you",
+    body: "A report with each finding's proof, severity score (CVSS v4.0), steps to repeat it and fix, a tracker, and a call to walk your team through it.",
   },
   {
-    title: "Retest",
-    body: "Once you've fixed the issues, we verify each one and update the report with its closure.",
-  },
-] as const;
-
-export const deliverables = [
-  {
-    title: "Executive summary",
-    body: "Risk in plain language for leadership, with the few things that matter most.",
-  },
-  {
-    title: "Technical findings",
-    body: "Each issue with a CVSS score, affected assets, reproduction steps and evidence.",
-  },
-  {
-    title: "Fix guidance",
-    body: "Specific remediation advice your developers can act on, not generic best practice.",
-  },
-  {
-    title: "Retest report",
-    body: "Closure status for every finding after you fix it.",
-  },
-] as const;
-
-export const principles = [
-  {
-    title: "AI for breadth, people for depth",
-    body: "Agents cover far more ground than a person or a scanner can. The serious findings still come from practitioners who understand how your system is meant to work.",
-  },
-  {
-    title: "No noise",
-    body: "Every finding is reproduced and verified before it reaches your report. False positives don't make the cut.",
-  },
-  {
-    title: "Safe by default",
-    body: "Non-destructive testing, agreed windows and denial-of-service out of scope unless you ask for it.",
+    title: "Check the fixes",
+    body: "One free retest within 90 days, with its own report. Then we securely delete the test data and send you a certificate.",
   },
 ] as const;
 
 export const faq = [
   {
     q: "What does AI-powered testing mean in practice?",
-    a: "AI agents handle the high-volume work: mapping the attack surface, crawling, generating and mutating payloads, and triaging responses. A practitioner reviews every lead, reproduces it by hand and decides what goes in the report. Nothing reaches you that a person hasn't verified.",
+    a: "AI agents do the high-volume work: mapping what you have online, trying thousands of variations and sorting the responses. An analyst reviews every lead, proves it, works out how small weak spots join into a real way in and decides what goes in the report. Nothing reaches you that a person hasn't verified.",
   },
   {
     q: "Is it safe to let AI agents test our systems?",
-    a: "Agents work only against the targets in your signed scope, within agreed rate limits and test windows, and non-destructively by default. A practitioner supervises every run and can stop it at any time.",
+    a: "Agents work only against the targets in your signed scope, within agreed speed limits and test times, and non-destructively by default. An analyst supervises every run and can stop it at any time.",
   },
   {
     q: "How long does an assessment take?",
@@ -565,15 +471,11 @@ export const faq = [
   },
   {
     q: "Will testing disrupt our systems?",
-    a: "Testing is non-destructive by default. Denial-of-service and data-modifying tests stay out of scope unless you explicitly ask for them.",
+    a: "Testing is non-destructive by default. Tests that could take a system offline (denial of service) or change your data stay out of scope unless you explicitly ask for them.",
   },
   {
     q: "Do you retest after we fix things?",
     a: "Yes. We verify each fix and update the report so you have closure evidence for every finding.",
-  },
-  {
-    q: "Can you test AI features built on third-party models?",
-    a: "Yes. We test your application, prompts, retrieval, tools and MCP servers, which is where most risk lives, whichever model sits underneath.",
   },
   {
     q: "Are you CERT-In empanelled?",
@@ -582,17 +484,13 @@ export const faq = [
 ] as const;
 
 // Shared questions added under each service's own FAQ.
-export const sharedFaq = [faq[2], faq[4], faq[5], faq[7]] as const;
+export const sharedFaq = [faq[2], faq[4], faq[5], faq[6]] as const;
 
-export const scope = {
-  title: "Tell us what you'd like tested",
-  body: "Share the targets, environment and any deadline. We'll come back with a fixed quote and a timeline.",
-} as const;
-
-// The sample report gate on each service page.
+// The sample reports: the section on /services, and the request form on each service page.
 export const sampleReport = {
-  kicker: "Sample report",
-  title: "See what you'll get before you book",
-  body: "A full report from a fictitious engagement: executive summary, scope and method, attack narrative, and every finding with evidence, CVSS score and fix guidance.",
-  note: "Fictitious organisation, data and evidence.",
+  title: "Read one before you book",
+  body: "A full report on a made-up company: a summary for leadership, the story of the attack, and every finding with its proof, severity score (CVSS) and fix.",
+  note: "The company, its data and the evidence are made up.",
+  /** What is inside, for the drawing on /services. */
+  inside: ["A summary in plain words", "Each weak spot, proven", "How to fix each one", "Closed after the retest"],
 } as const;

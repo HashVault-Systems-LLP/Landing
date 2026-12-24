@@ -1,0 +1,63 @@
+---
+// Three small bar charts from one published report: last year against this year.
+// Every bar carries its own number, so no axis or legend is needed.
+import { trends } from "../../content/home";
+const H = 190;
+---
+
+<div class="play" data-play="600">
+  <ul class="trends grid gap-y-11 md:grid-cols-3">
+    {
+      trends.charts.map((c, n) => {
+        const top = Math.max(c.was, c.now);
+        return (
+          <li class="flex flex-col">
+            <h3 class="h3 max-w-[19rem]">{c.claim}</h3>
+            <div class="mt-auto flex items-end gap-4 pt-8" role="img" aria-label={`${c.claim} Last year ${c.was}${c.unit}, this year ${c.now}${c.unit}.`}>
+              {[c.was, c.now].map((v, i) => (
+                <div class="w-[clamp(5rem,8vw,7.5rem)]" title={`${i ? "This year" : "Last year"}: ${v}${c.unit}`}>
+                  <p class:list={["font-display leading-none font-semibold tracking-[-0.04em] whitespace-nowrap", i ? "text-[2.75rem]" : "text-[1.625rem] text-muted"]}>
+                    {i ? <span data-count={v}>{v}</span> : v}
+                    <span class:list={["tracking-[-0.02em]", c.unit !== "%" && "ml-0.5 text-[0.5em]"]}>{c.unit}</span>
+                  </p>
+                  <div class="bar mt-3 rounded-t-[8px]" style={`--h:${Math.round((v / top) * H)}px;background:${i ? "#ff6b6c" : "#b9b2f1"};--d:${0.2 + n * 0.25 + i * 0.45}s`} />
+                </div>
+              ))}
+            </div>
+            <div class="flex gap-4 border-t-2 border-ink pt-2.5">
+              {["Last year", "This year"].map((t) => <span class="small w-[clamp(5rem,8vw,7.5rem)] font-semibold">{t}</span>)}
+            </div>
+          </li>
+        );
+      })
+    }
+  </ul>
+</div>
+
+<style>
+  .bar {
+    height: calc(var(--h) * 0.6);
+    transform-origin: bottom;
+  }
+  @media (min-width: 48rem) {
+    .bar {
+      height: var(--h);
+    }
+    li + li {
+      padding-left: clamp(1.5rem, 3.5vw, 3.5rem);
+      background: radial-gradient(circle, #b9b2f1 1.2px, transparent 1.5px) 0 0 / 4px 10px repeat-y;
+    }
+    li:not(:last-child) {
+      padding-right: 1.5rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-js]) .bar {
+      transform: scaleY(0);
+    }
+    :global(html[data-js]) .play[data-on] .bar {
+      transform: none;
+      transition: transform 1s var(--ease) var(--d);
+    }
+  }
+</style>

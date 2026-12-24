@@ -1,0 +1,104 @@
+---
+// Steps in order, joined by a line that draws itself. The words are always there; only the
+// line and its dots arrive (.play in global.css runs the clock). Dots take the ground's accent.
+// "row" runs across on wide screens and down on narrow ones; "column" always runs down.
+interface Props {
+  items: readonly { title: string; body: string; out?: string }[];
+  layout?: "row" | "column";
+}
+const { items, layout = "row" } = Astro.props;
+---
+
+<ol class:list={["tl play", layout === "row" && "tl-row"]} data-play="600">
+  {
+    items.map((it, i) => (
+      <li style={`--d:${0.2 + i * 0.4}s`}>
+        <h3 class="h3">{it.title}</h3>
+        <p class="mt-2 leading-normal text-pretty text-muted">{it.body}</p>
+        {it.out && (
+          <p class="mt-3 leading-normal text-pretty">
+            <b class="font-semibold">You get:</b> {it.out}
+          </p>
+        )}
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .tl {
+    display: grid;
+  }
+  li {
+    position: relative;
+    min-width: 0;
+    max-width: 44rem;
+    padding: 0 0 1.875rem 2.25rem;
+    font-size: 1rem;
+  }
+  li:last-child {
+    padding-bottom: 0;
+  }
+  /* The dot, then the line that runs from it to the next one. */
+  li::before,
+  li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    background: var(--accent);
+  }
+  li::before {
+    top: 0.45rem;
+    left: 0;
+    width: 15px;
+    height: 15px;
+    border-radius: 999px;
+  }
+  li:not(:last-child)::after {
+    top: 0.9rem;
+    bottom: -0.9rem;
+    left: 6px;
+    width: 3px;
+    transform-origin: top left;
+  }
+  @media (min-width: 64rem) {
+    .tl-row {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      column-gap: 2.25rem;
+    }
+    .tl-row li {
+      padding: 2.75rem 0 0;
+    }
+    .tl-row li::before {
+      top: 0;
+    }
+    .tl-row li:not(:last-child)::after {
+      top: 6px;
+      bottom: auto;
+      left: 7px;
+      width: calc(100% + 2.25rem);
+      height: 3px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-js]) .tl li::before {
+      scale: 0;
+    }
+    :global(html[data-js]) .tl li::after {
+      scale: 1 0;
+    }
+    @media (min-width: 64rem) {
+      :global(html[data-js]) .tl-row li::after {
+        scale: 0 1;
+      }
+    }
+    :global(html[data-js]) .tl[data-on] li::before {
+      scale: 1;
+      transition: scale 300ms var(--ease) var(--d);
+    }
+    :global(html[data-js]) .tl[data-on] li::after {
+      scale: 1;
+      transition: scale 400ms linear calc(var(--d) + 0.05s);
+    }
+  }
+</style>

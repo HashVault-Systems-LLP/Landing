@@ -1,0 +1,24 @@
+---
+// The closing section of a page: one line and one button, under the clouds, melting into the footer.
+import { btnPrimary } from "../../lib/ui";
+import Sky from "./Sky.astro";
+interface Props {
+  title: string;
+  body: string;
+  href: string;
+  label: string;
+  note?: string;
+  id?: string;
+}
+const { title, body, href, label, note, id } = Astro.props;
+---
+
+<Sky night into="#100d2b" id={id}>
+  <div class="shell pt-24 pb-[21rem] text-center lg:pt-28 lg:pb-[29rem]">
+    <h2 class="d-lg reveal mx-auto max-w-[16.7em]">{title}</h2>
+    <p class="lead reveal mx-auto mt-5 !text-white">{body}</p>
+    <a href={href} class:list={[btnPrimary, "mt-8"]}>{label}</a>
+    {note && <p class="small mt-5 text-white">{note}</p>}
+    <slot />
+  </div>
+</Sky>

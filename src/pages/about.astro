@@ -1,234 +1,185 @@
 ---
-import { ArrowRightIcon, ArrowUpRightIcon, CheckIcon, DiscordLogoIcon, EnvelopeSimpleIcon, LinkedinLogoIcon, NewspaperIcon } from "@phosphor-icons/react/dist/ssr";
+// About: the company story, the four offers as plain links, commitments, community, and the one
+// place founders appear: a formal Leadership block.
 import Base from "../layouts/Base.astro";
-import Logo from "../components/Logo.astro";
-import SectionHead from "../components/SectionHead.astro";
-import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
-import DetailHero from "../components/detail/DetailHero.astro";
-import SubNav from "../components/detail/SubNav.astro";
-import AttackField from "../components/hero/AttackField.astro";
-import { commitments, contact, hero, leadership, pillars, principle, problem } from "../content/about";
-import { community, company, contactEmail, discordUrl, pages } from "../content/site";
-import { btnSecondary } from "../lib/ui";
+import SiteFooter from "../components/SiteFooter.astro";
+import CtaPanel from "../components/v4/CtaPanel.astro";
+import HashScene from "../components/v4/scenes/HashScene.astro";
+import { commitments, contact, hero, leadership, principle, problem, story } from "../content/about";
+import { offerList } from "../content/offers";
+import { company, community, contactEmail, discordUrl } from "../content/site";
+import { btnPrimary, textLink } from "../lib/ui";
 
-// Company facts beside the hero.
 const facts = [
-  ["Company", company.legalName],
-  ["Based in", "Bengaluru, Karnataka, India"],
-  ["Services", "Penetration testing, cloud and AI security"],
-  ["Platform", "HashVault CTEM, in development"],
-  ["Training", "Workshops for colleges and teams"],
-  ["Contact", contactEmail],
-] as const;
+  { term: "Company", value: company.legalName },
+  { term: "Based in", value: company.location },
+  { term: "Building", value: "The HashVault platform, in development" },
+  { term: "Available today", value: "Managed security, penetration testing and workshops" },
+  { term: "Contact", value: contactEmail, href: `mailto:${contactEmail}` },
+];
 
-const sections = [
-  { id: "what-we-do", label: "What we do" },
-  { id: "why", label: "Why we exist" },
-  { id: "team", label: "Leadership" },
-  { id: "community", label: "Community" },
-  { id: "contact", label: "Contact" },
+const communityLinks = [
+  { label: "Join the Discord", href: discordUrl, external: true, body: "Ask questions, share writeups and find people to practise with." },
+  { label: "Read the blog", href: "/community", external: false, body: "Research and field notes from our engagements and labs." },
 ];
 ---
 
 <Base
   title="About us | HashVault"
-  description="HashVault Systems LLP is a Bengaluru security company: penetration testing and AI security with every finding verified by hand, hands-on training, and HashVault CTEM (continuous threat exposure management), in development."
+  description="HashVault Systems LLP is a Bengaluru security company: managed security, penetration testing and hands-on workshops today, and an AI-first exposure management platform in development."
+  hero="violet"
 >
   <SiteHeader />
-  <AttackField path={false} />
 
-  <main>
-    <DetailHero
-      kind={hero.badge}
-      title={hero.title}
-      summary={hero.body}
-      primary={{ label: "Get in touch", href: "#contact" }}
-      secondary={{ label: "Leadership", href: "#team" }}
-    >
-      <dl slot="aside" class="panel divide-y divide-hairline overflow-hidden text-sm">
+  <main id="main">
+    <section class="g-violet">
+      <div class="shell grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
+        <div>
+          <h1 class="d-lg rise">{hero.title}</h1>
+          <p class="lead rise mt-6" style="--i:1">{hero.body}</p>
+          <div class="rise mt-8 flex flex-wrap items-center gap-6" style="--i:2">
+            <a href="/contact" class={btnPrimary}>Get in touch</a>
+            <a href="#leadership" class={textLink}>Leadership</a>
+          </div>
+        </div>
+        <div class="rise" style="--i:3">
+          <HashScene />
+        </div>
+      </div>
+    </section>
+
+    <section class="g-white">
+      <dl class="shell grid grid-cols-2 gap-x-5 py-8 sm:block sm:py-14">
         {
-          facts.map(([k, v]) => (
-            <div class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-4 px-5 py-3.5 sm:px-6">
-              <dt class="text-muted-foreground">{k}</dt>
-              <dd class="break-words">{v}</dd>
+          facts.map((f) => (
+            <div class="border-b border-line py-3 last:col-span-2 last:border-0 sm:grid sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-x-8">
+              <dt class="text-muted">{f.term}</dt>
+              <dd class="font-semibold break-words">{f.href ? <a href={f.href} class={textLink}>{f.value}</a> : f.value}</dd>
             </div>
           ))
         }
       </dl>
-    </DetailHero>
+    </section>
 
-    <SubNav items={sections} />
-
-    <!-- What we do -->
-    <section id="what-we-do" class="reveal mx-auto max-w-7xl scroll-mt-32 px-5 py-24 sm:px-6 sm:py-28">
-      <SectionHead kicker="What we do" title="One team, three ways to work with us" />
-      <div data-stagger class="grid gap-3 md:grid-cols-3">
-        {
-          pillars.map((p) => (
-            <a href={p.href} class="panel spotlight group flex flex-col p-6 transition-colors hover:border-primary/35 sm:p-7">
-              <span class="font-mono text-xs text-primary">{p.label}</span>
-              <span class="mt-8 font-display text-2xl font-semibold tracking-tight">{p.title}</span>
-              <span class="mt-2 flex-1 text-pretty text-muted-foreground">{p.body}</span>
-              <span class="mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
-                {p.cta}
-                <ArrowRightIcon size={14} weight="bold" className="transition-transform group-hover:translate-x-0.5" />
-              </span>
-            </a>
-          ))
-        }
+    <section class="g-paper scroll-mt-20" id="story">
+      <div class="shell pad grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-20">
+        <h2 class="d-lg reveal self-start lg:sticky lg:top-32">{story.title}</h2>
+        <div>
+          {story.paragraphs.map((p) => <p class="body border-b border-line py-5 first:pt-0 last:border-0 sm:text-[1.1875rem]">{p}</p>)}
+        </div>
       </div>
     </section>
 
-    <!-- Why -->
-    <section id="why" class="reveal scroll-mt-32 tone-ink section-grid relative isolate border-y border-hairline">
-      <div class="mx-auto grid max-w-7xl gap-12 px-5 py-24 sm:px-6 sm:py-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-16">
-        <div class="lg:sticky lg:top-36 lg:self-start">
-          <SectionHead kicker={problem.kicker} title={problem.title} />
-        </div>
-        <ol data-stagger class="divide-y divide-hairline border-y border-hairline">
+    <section class="g-white scroll-mt-20" id="what-we-do">
+      <div class="shell pad">
+        <h2 class="d-lg reveal">Four ways to work with us</h2>
+        <ul class="mt-10 border-t border-line">
           {
-            problem.gaps.map((g) => (
-              <li class="py-8">
-                <span class="block font-display text-2xl font-semibold tracking-tight">{g.title}</span>
-                <span class="mt-2 block text-pretty text-muted-foreground">{g.body}</span>
+            offerList.map((o) => (
+              <li class="group relative grid gap-x-10 gap-y-1 border-b border-line py-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_auto] md:items-center">
+                <h3 class="h3">
+                  <a href={o.href} class="transition-colors group-hover:text-[var(--accent)] after:absolute after:inset-0">{o.name}</a>
+                </h3>
+                <p class="body max-md:hidden">{o.line}</p>
+                <p class="small font-semibold whitespace-nowrap">{o.status} <span aria-hidden="true">→</span></p>
               </li>
             ))
           }
-        </ol>
+        </ul>
       </div>
     </section>
 
-    <!-- Principle, as a statement: its words brighten as it scrolls past. -->
-    <section class="tone-brand section-grid relative isolate overflow-hidden">
-      <div class="orbit" aria-hidden="true"></div>
-      <div class="mx-auto max-w-5xl px-5 py-32 text-center sm:px-6 sm:py-44">
-        <Logo class="mx-auto size-14" />
-        <p class="eyebrow mt-8">Operating principle</p>
-        <blockquote data-scrub-words class="t-h1 mt-6">
-          {principle}
-        </blockquote>
+    <section class="g-violet scroll-mt-20" id="why">
+      <div class="shell pad">
+        <h2 class="d-lg reveal max-w-[18.2em]">{problem.title}</h2>
+        <ul class="cols mt-12 grid gap-y-10 md:grid-cols-3">
+          {
+            problem.gaps.map((g, i) => (
+              <li class="reveal" style={`--i:${i}`}>
+                <h3 class="h3">{g.title}</h3>
+                <p class="body mt-3">{g.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="h3 mt-12 max-w-3xl border-t border-line pt-8">{principle}</p>
       </div>
     </section>
 
-    <!-- Team -->
-    <section id="team" class="reveal mx-auto max-w-7xl scroll-mt-32 px-5 py-24 sm:px-6 sm:py-32">
-      <SectionHead kicker={leadership.kicker} title={leadership.title} />
-      <ul class="grid gap-px overflow-hidden rounded-md border border-hairline bg-hairline md:grid-cols-2">
-        {
-          leadership.people.map((person) => (
-            <li class="group/card flex flex-col bg-background">
-              <div class="relative aspect-[4/5] overflow-hidden sm:aspect-square">
-                <img
-                  src={person.photo}
-                  alt={person.name}
-                  width="1000"
-                  height="1250"
-                  loading="lazy"
-                  decoding="async"
-                  class="absolute inset-0 size-full object-cover object-top grayscale-[35%] transition-[filter,scale] duration-700 group-hover/card:scale-[1.02] group-hover/card:grayscale-0"
-                />
-              </div>
-              <div class="flex items-center justify-between gap-6 border-t border-hairline p-6 sm:p-7">
-                <span>
-                  <span class="block font-display text-2xl font-semibold tracking-tight">{person.name}</span>
-                  <span class="mt-1 block text-sm text-muted-foreground">{person.role}</span>
-                </span>
-                {person.linkedin ? (
-                  <a
-                    href={person.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="grid size-10 shrink-0 place-items-center rounded-sm border border-hairline text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
-                    aria-label={`${person.name} on LinkedIn`}
-                  >
-                    <LinkedinLogoIcon size={20} weight="fill" />
+    <section class="g-paper scroll-mt-20" id="leadership">
+      <div class="shell pad">
+        <h2 class="d-lg reveal">{leadership.title}</h2>
+        <ul class="mt-12 grid max-w-3xl grid-cols-2 gap-4 sm:gap-12">
+          {
+            leadership.people.map((person, i) => (
+              <li class="reveal" style={`--i:${i}`}>
+                <div class="aspect-[4/5] overflow-hidden rounded-[20px] bg-night">
+                  <img src={person.photo} alt={person.name} width="1000" height="1250" loading="lazy" decoding="async" class="size-full object-cover object-top" />
+                </div>
+                <h3 class="h3 mt-4 !text-[1.0625rem] sm:!text-[1.375rem]">{person.name}</h3>
+                <p class="small mt-1 text-muted">{person.role}</p>
+                {person.linkedin && (
+                  <a href={person.linkedin} target="_blank" rel="noopener noreferrer" class:list={[textLink, "small mt-3 inline-block"]}>
+                    {person.name} on LinkedIn
                   </a>
-                ) : null}
-              </div>
-            </li>
-          ))
-        }
-      </ul>
-      <ul data-stagger class="mt-3 grid gap-px overflow-hidden rounded-md border border-hairline bg-hairline md:grid-cols-3">
-        {
-          commitments.map((c) => (
-            <li class="spotlight flex gap-4 bg-background p-6">
-              <CheckIcon size={18} weight="bold" className="mt-1 shrink-0 text-primary" />
-              <span>
-                <span class="block font-display text-lg font-semibold tracking-tight">{c.title}</span>
-                <span class="mt-1 block text-sm text-pretty text-muted-foreground">{c.body}</span>
-              </span>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
+                )}
+              </li>
+            ))
+          }
+        </ul>
 
-    <!-- Community -->
-    <section id="community" class="reveal mx-auto max-w-7xl scroll-mt-32 px-5 pb-24 sm:px-6 sm:pb-32">
-      <SectionHead kicker="Community" title={community.title} body={community.body} />
-      <div data-stagger class="grid gap-3 md:grid-cols-2">
-        <a href={discordUrl} target="_blank" rel="noopener noreferrer" class="panel spotlight group flex items-center gap-5 p-6 transition-colors hover:border-primary/35 sm:p-7">
-          <span class="grid size-12 shrink-0 place-items-center rounded-sm border border-primary/25 bg-primary/10 text-primary">
-            <DiscordLogoIcon size={24} weight="fill" />
-          </span>
-          <span class="flex-1">
-            <span class="block font-display text-xl font-semibold tracking-tight">Join the Discord</span>
-            <span class="mt-1 block text-sm text-muted-foreground">Ask questions, share writeups and find people to practise with.</span>
-          </span>
-          <ArrowUpRightIcon size={18} className="shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-        </a>
-        <a href="/community" class="panel spotlight group flex items-center gap-5 p-6 transition-colors hover:border-primary/35 sm:p-7">
-          <span class="grid size-12 shrink-0 place-items-center rounded-sm border border-primary/25 bg-primary/10 text-primary">
-            <NewspaperIcon size={24} weight="duotone" />
-          </span>
-          <span class="flex-1">
-            <span class="block font-display text-xl font-semibold tracking-tight">Read the blog</span>
-            <span class="mt-1 block text-sm text-muted-foreground">Research and field notes from our engagements and labs.</span>
-          </span>
-          <ArrowRightIcon size={18} className="shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-        </a>
+        <ul class="cols mt-20 grid gap-y-10 border-t border-line pt-12 md:grid-cols-3">
+          {
+            commitments.map((c, i) => (
+              <li class="reveal" style={`--i:${i}`}>
+                <h3 class="h3">{c.title}</h3>
+                <p class="body mt-3">{c.body}</p>
+              </li>
+            ))
+          }
+        </ul>
       </div>
     </section>
 
-    <!-- Contact: route people to the right form -->
-    <section id="contact" class="reveal mx-auto max-w-7xl scroll-mt-32 px-3 pb-24 sm:px-6">
-      <div class="panel px-5 py-10 sm:px-10 sm:py-14 lg:px-14">
-        <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-16">
-          <div>
-            <p class="eyebrow">Get in touch</p>
-            <h2 data-split class="mt-4 t-h2">{contact.title}</h2>
-            <p class="mt-5 text-lg text-pretty text-muted-foreground">{contact.body}</p>
-            <a href={`mailto:${contactEmail}`} class:list={[btnSecondary, "mt-8 h-11 px-5"]}>
-              <EnvelopeSimpleIcon size={16} />
-              {contactEmail}
-            </a>
-          </div>
-          <ul class="divide-y divide-hairline self-center border-y border-hairline">
-            {
-              pages
-                .filter((p) => p.href !== "/about" && p.href !== "/resources")
-                .map((p) => (
-                  <li>
-                    <a href={p.cta.href} class="group flex items-center gap-5 py-5">
-                      <span class="flex-1">
-                        <span class="block font-display text-xl font-semibold tracking-tight">{p.cta.label}</span>
-                        <span class="block text-sm text-muted-foreground">{p.label}</span>
-                      </span>
-                      <span class="grid size-10 place-items-center rounded-full border border-hairline text-primary transition-colors group-hover:border-primary/40 group-hover:bg-primary/10">
-                        <ArrowRightIcon size={16} weight="bold" />
-                      </span>
-                    </a>
-                  </li>
-                ))
-            }
-          </ul>
+    <section class="g-white scroll-mt-20" id="community">
+      <div class="shell pad grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-20">
+        <div>
+          <h2 class="d-md reveal">{community.title}</h2>
+          <p class="lead mt-5">{community.body}</p>
         </div>
+        <ul class="self-center">
+          {
+            communityLinks.map((l) => (
+              <li class="group relative border-b border-line py-6 first:border-t">
+                <h3 class="h3">
+                  <a href={l.href} {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})} class="transition-colors group-hover:text-[var(--accent)] after:absolute after:inset-0">
+                    {l.label} <span aria-hidden="true">→</span>
+                  </a>
+                </h3>
+                <p class="body mt-2">{l.body}</p>
+              </li>
+            ))
+          }
+        </ul>
       </div>
     </section>
+
+    <div id="contact" class="scroll-mt-20"></div>
+    <CtaPanel title={contact.title} body={contact.body} href="/contact" label="Get in touch" note={`Or write to ${contactEmail}`} />
   </main>
 
   <SiteFooter />
 </Base>
 
+<style>
+  @media (min-width: 48rem) {
+    .cols li + li {
+      padding-left: clamp(1.5rem, 3.5vw, 3.5rem);
+      background: radial-gradient(circle, #b9b2f1 1.2px, transparent 1.5px) 0 0 / 4px 10px repeat-y;
+    }
+    .cols li:not(:last-child) {
+      padding-right: 1.5rem;
+    }
+  }
+</style>

@@ -1,0 +1,269 @@
+---
+// /contact: one place to reach us. "What do you need" picks a form. Managed security and
+// penetration testing both use the services form, so the contact endpoint routes as before.
+// ?need=managed | pentest | ctem | workshop preselects it; without JavaScript all show.
+import Base from "../layouts/Base.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import Sky from "../components/v4/Sky.astro";
+import EnquiryForm from "../islands/EnquiryForm";
+import { partners } from "../content/partners";
+import { services } from "../content/services";
+import { contactEmail, productName } from "../content/site";
+import { workshops } from "../content/workshops";
+import { textLink } from "../lib/ui";
+
+// `next` is what happens after the form is sent, as plain sentences beside the form.
+const needs = [
+  {
+    id: "managed",
+    label: "Managed security",
+    status: "Available now",
+    next: "We reply within one business day and set up a short call to agree what to cover. Then our team runs your security testing.",
+  },
+  {
+    id: "pentest",
+    label: "A penetration test",
+    status: "Available now",
+    next: "We reply within one business day and set up a short call to agree what to test. You get a fixed quote before any work starts.",
+  },
+  {
+    id: "ctem",
+    label: "Platform design partner",
+    status: "In development",
+    next: "We'll be in touch as design-partner slots open.",
+  },
+  {
+    id: "workshop",
+    label: "Training or a workshop",
+    status: "For colleges and teams",
+    next: "Expect a written proposal for your group within 24 hours.",
+  },
+];
+---
+
+<Base
+  title="Contact | HashVault Systems"
+  description="Talk to HashVault about managed security, a penetration test, security training, or becoming a design partner for the platform we are building."
+>
+  <SiteHeader />
+
+  <main id="main">
+    <Sky night eager into="#100d2b">
+      <div class="shell grid items-start gap-x-16 gap-y-12 pt-14 pb-[14rem] sm:pt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:pb-[20rem]">
+        <div>
+          <h1 class="d-xl rise">Talk to us</h1>
+          <p class="lead rise mt-6 !text-white" style="--i:1">Tell us what you need and the people who'd do the work will reply. No sales sequence.</p>
+
+          <!-- What happens next, for the chosen need: switched by the same script as the forms. -->
+          <div class="rise mt-10" style="--i:2" aria-live="polite">
+            <h2 class="h3">What happens next</h2>
+            {
+              needs.map((n) => (
+                <p class="next lead mt-3 !text-white" data-need={n.id}>
+                  <span class="no-js font-semibold">{n.label}: </span>{n.next}
+                </p>
+              ))
+            }
+          </div>
+
+          <p class="rise mt-10" style="--i:3">
+            Or write to{" "}
+            <a href={`mailto:${contactEmail}`} class={textLink}>{contactEmail}</a>
+          </p>
+        </div>
+
+        <div class="g-white rise rounded-[20px] p-5 sm:p-8 lg:p-10" style="--i:1">
+          <fieldset data-need-picker>
+            <legend class="d-md">What do you need?</legend>
+            <div class="mt-4 grid gap-x-8 sm:grid-cols-2">
+              {
+                needs.map((n, i) => (
+                  <label class="need-option">
+                    <input type="radio" name="need" value={n.id} checked={i === 1} class="sr-only" />
+                    <span class="need-tick" aria-hidden="true">
+                      <svg width="12" height="12" viewBox="0 0 14 14"><path d="m2 7.5 3.2 3.2L12 3.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pathLength="1" /></svg>
+                    </span>
+                    <span>
+                      <span class="block font-semibold">{n.label}</span>
+                      <span class="fine mt-0.5 block">{n.status}</span>
+                    </span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <div class="mt-10 grid gap-10">
+            <div class="need-panel" data-need="managed">
+              <h2 class="h3 mb-6">Ask about managed security</h2>
+              <EnquiryForm
+                client:visible
+                kind="services"
+                email={contactEmail}
+                orgLabel="Company"
+                orgPlaceholder="Company name"
+                topicLabel="You need"
+                topics={["Managed security"]}
+                defaultTopic="Managed security"
+                messageLabel="What do you run, and who looks after security today?"
+                messagePlaceholder="Your main systems, team size, any customer or audit deadline."
+                submitLabel="Talk to us"
+                successBody="Thanks. Our team will reply within one business day to set up a short scoping call."
+              />
+            </div>
+            <div class="need-panel" data-need="pentest">
+              <h2 class="h3 mb-6">Request a penetration test quote</h2>
+              <EnquiryForm
+                client:visible
+                kind="services"
+                email={contactEmail}
+                orgLabel="Company"
+                orgPlaceholder="Company name"
+                topicLabel="Service"
+                topics={services.map((s) => s.name)}
+                messageLabel="What should we test?"
+                messagePlaceholder="Targets, environment (staging or production), number of roles, any deadline or audit."
+                submitLabel="Request a quote"
+                successBody="Thanks. Our team will reply within one business day to set up a short scoping call, then send a fixed quote and timeline."
+              />
+            </div>
+            <div class="need-panel" data-need="ctem">
+              <h2 class="h3 mb-6">Show interest in {productName}</h2>
+              <EnquiryForm
+                client:visible
+                kind="asm"
+                email={contactEmail}
+                orgLabel="Company"
+                orgPlaceholder="Company or firm name"
+                topicLabel="You are"
+                topics={partners.roles}
+                messageLabel="What would you want it to find first?"
+                messagePlaceholder="Your stack, how many domains, an upcoming audit, anything that helps."
+                submitLabel="Show interest"
+                successBody={`We'll be in touch as design-partner pilot slots open. Thank you for helping shape ${productName}.`}
+              />
+            </div>
+            <div class="need-panel" data-need="workshop">
+              <h2 class="h3 mb-6">Plan a workshop</h2>
+              <EnquiryForm
+                client:visible
+                kind="workshops"
+                email={contactEmail}
+                orgLabel="Institution or team"
+                orgPlaceholder="College, department or team"
+                topicLabel="Workshop track"
+                topics={workshops.map((w) => w.name)}
+                messageLabel="Tell us about your batch"
+                messagePlaceholder="Batch size, department, preferred dates, and one day or multi-day."
+                submitLabel="Request a free consultation"
+                successBody="Expect a scoped proposal within 24 hours. We've sent a confirmation to the email you gave us."
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </Sky>
+  </main>
+
+  <SiteFooter />
+</Base>
+
+<style>
+  /* The four needs as open rows: the real radio is visually hidden, the tick and the rule show its state. */
+  .need-option {
+    position: relative;
+    display: flex;
+    gap: 0.875rem;
+    padding-block: 1.125rem;
+    border-bottom: 3px solid var(--line);
+    cursor: pointer;
+    transition: border-color 200ms;
+  }
+  .need-option:hover {
+    border-color: var(--violet-hi);
+  }
+  .need-option:has(input:checked) {
+    border-color: var(--violet);
+  }
+  .need-option:has(input:focus-visible) {
+    outline: 2px solid var(--coral);
+    outline-offset: 3px;
+  }
+  .need-tick {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1.5px solid rgb(16 13 43 / 0.45);
+    border-radius: 999px;
+    color: #fff;
+    transition:
+      background-color 200ms,
+      border-color 200ms;
+  }
+  .need-tick path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  .need-option:has(input:checked) .need-tick {
+    border-color: var(--violet);
+    background: var(--violet);
+  }
+  .need-option:has(input:checked) .need-tick path {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  /* The shared .input background hides the select's own chevron, so draw it here. */
+  .need-panel :global(select) {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23536176'%3E%3Cpath d='M4 6l4 4 4-4z'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+    background-size: 16px;
+    background-repeat: no-repeat;
+  }
+
+  /* The label only helps when every need shows at once, without script. */
+  :global(html[data-js]) .no-js {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .need-tick path {
+      transition: stroke-dashoffset 350ms var(--ease) 80ms;
+    }
+    :is(.next, .need-panel):not([hidden]) {
+      animation: step-in 450ms var(--ease) both;
+    }
+  }
+  @keyframes step-in {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+  }
+</style>
+
+<script>
+  // Show only the form and next steps for the chosen need. ?need= preselects; "design-partner" maps to ctem.
+  function setupContact() {
+    const picker = document.querySelector<HTMLElement>("[data-need-picker]");
+    if (!picker || picker.dataset.ready) return;
+    picker.dataset.ready = "1";
+    const panels = document.querySelectorAll<HTMLElement>("[data-need]");
+    const show = (id: string) => panels.forEach((p) => (p.hidden = p.dataset.need !== id));
+    const asked = new URLSearchParams(location.search).get("need");
+    const want = asked === "design-partner" ? "ctem" : asked;
+    const radios = picker.querySelectorAll<HTMLInputElement>('input[name="need"]');
+    const initial = [...radios].find((r) => r.value === want) ?? [...radios].find((r) => r.checked) ?? radios[0];
+    if (initial) {
+      initial.checked = true;
+      show(initial.value);
+    }
+    radios.forEach((r) => r.addEventListener("change", () => r.checked && show(r.value)));
+  }
+  setupContact();
+  document.addEventListener("astro:page-load", setupContact);
+</script>

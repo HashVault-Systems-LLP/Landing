@@ -25,7 +25,7 @@ interface ResendPayload {
 }
 
 export const KIND_LABEL: Record<ContactPayload["kind"], string> = {
-  asm: "HashVault CTEM early access",
+  asm: "Platform design partner",
   services: "Security testing enquiry",
   workshops: "Workshop enquiry",
   report: "Sample report download",
@@ -33,7 +33,7 @@ export const KIND_LABEL: Record<ContactPayload["kind"], string> = {
 
 // Body of the confirmation email, per form.
 const THANKS_BODY: Record<ContactPayload["kind"], string> = {
-  asm: "Thank you for your interest in HashVault CTEM. We&apos;ll be in touch as design-partner pilot slots open, with what a pilot involves and what we&apos;d need from you.",
+  asm: "Thank you for your interest in the HashVault platform. We&apos;ll be in touch as design-partner pilot slots open, with what a pilot involves and what we&apos;d need from you.",
   services:
     'Thank you for reaching out. We&apos;ll get back to you within&nbsp;<span style="color:#ede8f8;">24 hours</span>&nbsp;to talk through scope, and follow up with a proposal and timeline.',
   workshops:

@@ -1,0 +1,33 @@
+---
+// Links to the problems we solve, one open row each: the ones an offer answers, or, on a
+// problem's own page, all the others.
+import Ground from "./Ground.astro";
+import { solutions } from "../../content/solutions";
+import type { OfferId } from "../../content/offers";
+interface Props {
+  /** Show the problems this offer helps with. */
+  offer?: OfferId;
+  /** Show every problem but this one (a slug). */
+  except?: string;
+  ground?: "paper" | "white";
+  title?: string;
+}
+const { offer, except, ground = "paper", title = except ? "Other problems we solve" : "Problems this solves" } = Astro.props;
+const list = solutions.filter((s) => s.slug !== except && (!offer || s.help.some((h) => h.offer === offer)));
+---
+
+<Ground ground={ground} id={except ? "more" : "solves"} class="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
+  <h2 class="d-lg reveal max-w-[9.1em]">{title}</h2>
+  <ul>
+    {
+      list.map((s) => (
+        <li class="border-line not-first:border-t">
+          <a href={`/solutions/${s.slug}`} class="group flex items-center justify-between gap-6 py-5 lg:first:pt-2">
+            <span class="h3 transition-colors duration-200 group-hover:text-accent">{s.pain}</span>
+            <span class="transition-[translate] duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Ground>

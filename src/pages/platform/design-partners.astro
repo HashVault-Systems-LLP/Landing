@@ -1,0 +1,102 @@
+---
+// /platform/design-partners: the design-partner programme. Pilots from mid-2027. The form
+// posts as kind "asm", which the contact endpoint already routes to the exposure inbox.
+import Base from "../../layouts/Base.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import Timeline from "../../components/v4/Timeline.astro";
+import Sky from "../../components/v4/Sky.astro";
+import EnquiryForm from "../../islands/EnquiryForm";
+import { partners } from "../../content/partners";
+import { contactEmail, productName } from "../../content/site";
+import { btnPrimary } from "../../lib/ui";
+---
+
+<Base
+  title={`Design partners | ${productName}`}
+  description="Help shape the HashVault platform. We are looking for a few design partners among software and SaaS, hosting and cloud, and payments and fintech companies. Pilots from mid-2027."
+  hero="violet"
+>
+  <SiteHeader />
+
+  <main id="main">
+    <Sky night eager into="#fff">
+      <div class="shell pt-16 pb-[18rem] text-center sm:pt-20 lg:pb-[22rem]">
+        <h1 class="d-lg rise mx-auto max-w-[15.2em]">{partners.title}</h1>
+        <p class="lead rise mx-auto mt-6 !text-white" style="--i:1">{partners.body}</p>
+        <p class="rise mt-4 font-semibold" style="--i:2">{partners.badge}</p>
+        <a href="#apply" class:list={[btnPrimary, "rise mt-8"]} style="--i:3">{partners.formTitle}</a>
+      </div>
+    </Sky>
+
+    <section class="g-white">
+      <div class="shell pad">
+        <h2 class="d-lg reveal">{partners.whoTitle}</h2>
+        <ul class="cols mt-12 grid gap-y-10 md:grid-cols-3">
+          {
+            partners.who.map((a, i) => (
+              <li class="reveal" style={`--i:${i}`}>
+                <h3 class="d-md">{a.name}</h3>
+                <p class="body mt-3">{a.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="g-night">
+      <div class="shell pad grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-20">
+        <h2 class="d-lg reveal self-start">{partners.getTitle}</h2>
+        <ul>
+          {partners.perks.map((p) => <li class="h3 border-b border-line py-6 first:pt-0 last:border-0">{p.replace("mid-2027", "mid\u20112027")}</li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="g-white scroll-mt-20" id="apply">
+      <div class="shell pad grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-20">
+        <div class="lg:sticky lg:top-28 lg:self-start">
+          <h2 class="d-lg reveal mb-10">{partners.stepsTitle}</h2>
+          <Timeline items={partners.steps} layout="column" />
+        </div>
+
+        <div class="form self-start p-6 sm:p-9">
+          <h2 class="d-md">{partners.formTitle}</h2>
+          <p class="body mt-2 mb-7">{partners.formLead}</p>
+          <EnquiryForm
+            client:visible
+            kind="asm"
+            email={contactEmail}
+            orgLabel="Company"
+            orgPlaceholder="Company or firm name"
+            topicLabel="You are"
+            topics={partners.roles}
+            messageLabel="What would you want it to find first?"
+            messagePlaceholder="Your stack, how many domains, an upcoming audit, anything that helps."
+            submitLabel="Show interest"
+            successBody={`We'll be in touch as design-partner pilot slots open. Thank you for helping shape ${productName}.`}
+          />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</Base>
+
+<style>
+  .form {
+    border: 1px solid var(--lilac);
+    border-radius: var(--r-card);
+  }
+  @media (min-width: 48rem) {
+    .cols li + li {
+      padding-left: clamp(1.5rem, 3.5vw, 3.5rem);
+      background: radial-gradient(circle, #b9b2f1 1.2px, transparent 1.5px) 0 0 / 4px 10px repeat-y;
+    }
+    .cols li:not(:last-child) {
+      padding-right: 1.5rem;
+    }
+  }
+</style>
