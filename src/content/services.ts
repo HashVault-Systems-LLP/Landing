@@ -466,6 +466,10 @@ export const faq = [
     a: "It depends on scope. A focused web app or API test usually takes days, not weeks. We give you a timeline with the proposal, after a short scoping call.",
   },
   {
+    q: "How will we know what is happening during the test?",
+    a: "You hear from us every working day: what we're on, and what we got done. Our clients will follow that in ArxCentral, which is in private trial. Until yours is open, the same update comes by email.",
+  },
+  {
     q: "What do you need from us?",
     a: "A defined scope, written authorisation, test accounts for each role, and a contact during testing. A staging environment is ideal; production works with agreed windows.",
   },
@@ -484,7 +488,7 @@ export const faq = [
 ] as const;
 
 // Shared questions added under each service's own FAQ.
-export const sharedFaq = [faq[2], faq[4], faq[5], faq[6]] as const;
+export const sharedFaq = [faq[2], faq[3], faq[5], faq[6], faq[7]] as const;
 
 // The sample reports: the section on /services, and the request form on each service page.
 export const sampleReport = {

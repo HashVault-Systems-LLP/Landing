@@ -1,0 +1,66 @@
+---
+// "This comes with ArxCentral", on the pages of the work it comes with: a picture of the product beside
+// a few words, or under them when the picture is a wide one. Copy: `comesWith` in content/arxcentral.ts.
+import { comesWith } from "../../content/arxcentral";
+import { centralStatus } from "../../content/site";
+import { textLink } from "../../lib/ui";
+import Ground from "./Ground.astro";
+import Shot from "./Shot.astro";
+interface Props {
+  place: keyof typeof comesWith;
+  ground: "white" | "paper";
+  /** Where the picture goes on wide screens. */
+  picture: "left" | "right" | "below";
+}
+const { place, ground, picture } = Astro.props;
+const c = comesWith[place];
+---
+
+<Ground ground={ground} id="arxcentral">
+  <div class:list={["in", picture]}>
+    <div class="words reveal">
+      <h2 class="d-lg">{c.title}</h2>
+      <div>
+        <p class="lead">{c.body}</p>
+        <p class="mt-6 flex flex-wrap items-baseline gap-x-6 gap-y-2">
+          <a href={c.href} class={textLink}>See inside ArxCentral</a>
+          <span class="small text-muted">{centralStatus}</span>
+        </p>
+      </div>
+    </div>
+    <div class="reveal min-w-0">
+      <Shot name={c.picture} alt={c.alt} />
+      <p class="fine mt-4">The company in this picture is made up.</p>
+    </div>
+  </div>
+</Ground>
+
+<style>
+  .in {
+    display: grid;
+    gap: 2.5rem clamp(3rem, 6vw, 5.5rem);
+  }
+  .words {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 64rem) {
+    .left,
+    .right {
+      align-items: center;
+    }
+    .left {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    }
+    .left .words {
+      order: 1;
+    }
+    .right {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    }
+    .below .words {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: clamp(3rem, 6vw, 5.5rem);
+    }
+  }
+</style>

@@ -1,7 +1,7 @@
 ---
 // One page per test: the promise beside a real finding as a picture → why you need it →
-// what we check → what the AI agents and the analysts each do, how it runs and what we need → the
-// gated sample report → questions and the other tests → quote. Copy: content/services.ts and
+// what we check → what the AI agents and the analysts each do, how it runs and what we need →
+// fixing it in ArxCentral → the gated sample report → questions and the other tests → quote. Copy: content/services.ts and
 // content/service-detail.ts.
 import type { GetStaticPaths } from "astro";
 import Base from "../../layouts/Base.astro";
@@ -11,6 +11,7 @@ import CheckList from "../../components/v4/CheckList.astro";
 import CtaPanel from "../../components/v4/CtaPanel.astro";
 import Faq from "../../components/v4/Faq.astro";
 import Ground from "../../components/v4/Ground.astro";
+import InCentral from "../../components/v4/InCentral.astro";
 import Timeline from "../../components/v4/Timeline.astro";
 import ServiceScene from "../../components/v4/scenes/ServiceScene.astro";
 import ReportRequest from "../../islands/ReportRequest";
@@ -113,6 +114,8 @@ const quote = "/contact?need=pentest";
         <CheckList items={detail.needs} class="content-center" />
       </div>
     </Ground>
+
+    <InCentral place="test" ground="paper" picture="right" />
 
     <!-- The sample report -->
     <Ground ground="night" id="sample-report">

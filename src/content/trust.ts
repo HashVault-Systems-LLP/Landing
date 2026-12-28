@@ -28,6 +28,25 @@ export const engagementTrust = [
   },
 ] as const;
 
+// ArxCentral, working today and covered by the portal's own tests.
+export const centralTrust = [
+  { title: "Two steps to sign in", body: "A password and a code from a phone, for your people and for ours." },
+  { title: "Every company kept apart", body: "The database itself keeps each client's data separate, not only the pages." },
+  { title: "Only what each person needs", body: "Someone who only follows progress is never sent technical details. They aren't just hidden." },
+  { title: "The same rule for us", body: "Our office staff can't read your problems. A consultant sees only the clients they work with." },
+  { title: "Emails that give nothing away", body: "They say something is waiting. Never what we found, or where." },
+  { title: "No quiet closing", body: "A problem closes only when we attack the fix and it holds. Nobody can skip that." },
+] as const;
+
+// ArxCentral, not built yet: the portal's own list of what must be true before a client's data goes in
+// (HashVault-Portal, docs/plan/04-before-go-live.md). Move a line up only once it is done.
+export const centralBefore = [
+  { title: "Someone else tries to break in", body: "A person who didn't build it will test it, and nothing critical or high may be left open." },
+  { title: "Evidence locked, one key per test", body: "Evidence and reports will be encrypted, with the main key kept outside the database." },
+  { title: "Evidence gone after 90 days", body: "Its key will be destroyed, so even an old backup can't be read. Your reports and the history of your fixes stay." },
+  { title: "Kept in India", body: "The server and its backups will stay in India." },
+] as const;
+
 // ArxContinuum is in development: these are design commitments, not running controls.
 export const productTrust = [
   {

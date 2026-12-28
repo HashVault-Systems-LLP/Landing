@@ -1,7 +1,7 @@
 ---
 // /services: penetration testing, available today, led by AI agents. The promise beside agents at
-// work → the seven tests, as the seven ways in → who does what, and how a test runs → the sample
-// reports → one test or all year, questions, and the problems a test solves → quote.
+// work → the seven tests, as the seven ways in → who does what, and how a test runs → following it in
+// ArxCentral → the sample reports → one test or all year, questions, and the problems a test solves → quote.
 import Base from "../layouts/Base.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
@@ -10,6 +10,7 @@ import CtaPanel from "../components/v4/CtaPanel.astro";
 import Faq from "../components/v4/Faq.astro";
 import Attacker from "../components/v4/Attacker.astro";
 import Ground from "../components/v4/Ground.astro";
+import InCentral from "../components/v4/InCentral.astro";
 import PicNode from "../components/v4/PicNode.astro";
 import ServiceIcon from "../components/v4/ServiceIcon.astro";
 import Timeline from "../components/v4/Timeline.astro";
@@ -111,6 +112,8 @@ const insideIcons = ["people", "search", "wrench", "lock"] as const;
         <Timeline items={method} />
       </div>
     </Ground>
+
+    <InCentral place="tests" ground="white" picture="left" />
 
     <!-- The sample reports -->
     <Ground ground="night" id="reports">

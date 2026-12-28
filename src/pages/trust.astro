@@ -4,17 +4,19 @@
 import Base from "../layouts/Base.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
+import Columns from "../components/v4/Columns.astro";
+import Ground from "../components/v4/Ground.astro";
 import Timeline from "../components/v4/Timeline.astro";
 import Sky from "../components/v4/Sky.astro";
 import { contactEmail } from "../content/site";
-import { credentials, engagementTrust, productTrust, registrations } from "../content/trust";
+import { centralBefore, centralTrust, credentials, engagementTrust, productTrust, registrations } from "../content/trust";
 import { btnPrimary, btnQuiet, textLink } from "../lib/ui";
 
 ---
 
 <Base
   title="Trust and security | HashVault"
-  description="How HashVault handles access and data: written authorisation before testing, redacted evidence, test data destroyed with a certificate, and the safety model ArxContinuum is being built on."
+  description="How HashVault handles access and data: written authorisation before testing, redacted evidence, test data destroyed with a certificate, how ArxCentral protects your results, and the safety model ArxContinuum is being built on."
   hero="violet"
 >
   <SiteHeader />
@@ -23,7 +25,7 @@ import { btnPrimary, btnQuiet, textLink } from "../lib/ui";
     <Sky night eager into="#fff">
       <div class="shell pt-16 pb-[18rem] text-center sm:pt-20 lg:pb-[22rem]">
         <h1 class="d-lg rise mx-auto max-w-[16.7em]">You are trusting us with access. Here is how we treat it.</h1>
-        <p class="lead rise mx-auto mt-6 !text-white" style="--i:1">What we promise in every job today, and how ArxContinuum is being designed to stay safe. If something you need is not here, ask and we will answer in writing.</p>
+        <p class="lead rise mx-auto mt-6 !text-white" style="--i:1">What we promise in every job today, how ArxCentral protects your results, and how ArxContinuum is being designed to stay safe. If something you need is not here, ask and we will answer in writing.</p>
         <div class="rise mt-8 flex flex-wrap justify-center gap-3" style="--i:2">
           <a href={`mailto:${contactEmail}`} class={btnPrimary}>Ask a security question</a>
           <a href="/privacy" class={btnQuiet}>Privacy policy</a>
@@ -37,6 +39,22 @@ import { btnPrimary, btnQuiet, textLink } from "../lib/ui";
         <Timeline items={engagementTrust} />
       </div>
     </section>
+
+    <Ground ground="paper" id="arxcentral">
+      <h2 class="d-lg reveal max-w-[14em]">How ArxCentral protects your results</h2>
+      <p class="lead reveal mt-5">Test results are a map of your weak spots. ArxCentral keeps them with the people who need them.</p>
+      <Columns items={centralTrust} class="mt-12" />
+      <div class="panel reveal mt-14 grid gap-x-16 gap-y-8 p-7 sm:p-10 lg:mt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)] lg:p-12">
+        <div>
+          <h3 class="d-md">Before any client's data goes in</h3>
+          <p class="body mt-4">ArxCentral is in private trial, with made-up companies only. These four come first.</p>
+          <p class="mt-6"><a href="/arxcentral" class={textLink}>See inside ArxCentral</a></p>
+        </div>
+        <ul class="grid gap-x-10 gap-y-7 sm:grid-cols-2">
+          {centralBefore.map((t) => <li><h4 class="h3">{t.title}</h4><p class="body mt-2">{t.body}</p></li>)}
+        </ul>
+      </div>
+    </Ground>
 
     <section class="g-violet scroll-mt-20" id="arxcontinuum">
       <div class="shell pad grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-20">

@@ -106,3 +106,31 @@ export const closing = {
   title: "Ask us for a look inside",
   body: "Tell us what you'd like tested. We'll show you ArxCentral on the call.",
 } as const;
+
+// ArxCentral on the pages of the work it comes with (InCentral.astro).
+export const comesWith = {
+  /** /services */
+  tests: {
+    title: "Follow your test while it runs",
+    body: "Penetration tests come with ArxCentral. Every working day you see what we're on, what we got done and which parts are still to come. Nobody has to ask how it's going.",
+    picture: "testing",
+    alt: steps.items[0].alt,
+    href: "/arxcentral#steps",
+  },
+  /** /services/<slug> */
+  test: {
+    title: "Fix it with the person who found it",
+    body: "Your results open in ArxCentral, worst first, each with the steps to fix it. Ask about any of them in a ticket, or book a call. When you say it's fixed, we try to get in again.",
+    picture: "report",
+    alt: steps.items[1].alt,
+    href: "/arxcentral#steps",
+  },
+  /** /managed-security */
+  managed: {
+    title: "Your whole year, in one place",
+    body: "Managed security comes with ArxCentral. It holds everything you run, who looks after it, what we test next and what is still open. Every quarter ends with a summary you can hand to a customer or an auditor.",
+    picture: "year",
+    alt: year.picture,
+    href: "/arxcentral#year",
+  },
+} as const;

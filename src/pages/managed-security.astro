@@ -1,13 +1,14 @@
 ---
 // /managed-security: our team runs a company's security testing for it, all year. Sold today.
-// The promise and its picture → side by side with a penetration test → what is included → how it
-// runs → what it is not, and the bridge to ArxContinuum → the problems it solves → talk to us.
+// The promise and its picture → side by side with a penetration test → what is included → the year in
+// ArxCentral → how it runs → what it is not, and the bridge to ArxContinuum → the problems it solves → talk to us.
 import Base from "../layouts/Base.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import Columns from "../components/v4/Columns.astro";
 import CtaPanel from "../components/v4/CtaPanel.astro";
 import Ground from "../components/v4/Ground.astro";
+import InCentral from "../components/v4/InCentral.astro";
 import RelatedSolutions from "../components/v4/RelatedSolutions.astro";
 import Status from "../components/v4/Status.astro";
 import Timeline from "../components/v4/Timeline.astro";
@@ -51,6 +52,8 @@ const talk = "/contact?need=managed";
       <h2 class="d-lg reveal">{included.title}</h2>
       <Columns items={included.items} class="mt-12" />
     </Ground>
+
+    <InCentral place="managed" ground="white" picture="below" />
 
     <Ground ground="night" id="how">
       <h2 class="d-lg reveal">{steps.title}</h2>
