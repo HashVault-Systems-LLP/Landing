@@ -67,7 +67,7 @@ const isDevelopment = import.meta.env.DEV;
     window.posthog.init(apiKey, {
       api_host: apiHost,
       defaults: "2026-01-30",
-      // The privacy policy promises this opt-out.
+      // The privacy policy says we run no analytics: change it before setting the key.
       respect_dnt: true,
       capture_exceptions: {
         capture_unhandled_errors: true,

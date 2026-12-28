@@ -4,107 +4,150 @@ import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import { company, contactEmail } from "../content/site";
 
-const effectiveDate = "11 November 2026";
+const effectiveDate = "28 December 2026";
 const mail = `<a href="mailto:${contactEmail}">${contactEmail}</a>`;
 
-// Each section is a heading plus paragraphs and/or a list. HTML is limited to links.
+// Each section is a heading plus paragraphs and/or a list. HTML is limited to links and <b>.
+// Say only what the website and ArxCentral really do: check both before changing a line.
 const sections: { title: string; body: string[]; list?: string[]; after?: string[] }[] = [
   {
     title: "Who we are",
     body: [
-      `${company.legalName} (“HashVault”, “we”, “our”) is a practitioner-led cybersecurity training provider based in Bangalore, Karnataka, India. We deliver hands-on workshops and lab programmes for engineering colleges and corporate teams. You can contact us at ${mail}.`,
+      `${company.legalName} (“HashVault”, “we”) is a security company in ${company.location}. We test companies' systems, look after their security through the year, and run workshops.`,
+      "This policy covers three things: this website, ArxCentral (where our clients follow our work), and what we come across while testing.",
     ],
   },
   {
-    title: "What information we collect",
-    body: [
-      "We collect information only when you voluntarily provide it, specifically when you fill out the contact form on our website. This may include:",
-    ],
+    title: "When you write to us",
+    body: ["When you fill in a form on this website, we get:"],
     list: [
-      "Your name",
-      "Your email address",
-      "Your institution or team name",
-      "Your phone or WhatsApp number, if you choose to give it",
-      "The workshop track you're interested in, if you choose one",
-      "The content of any message you send us",
+      "Your name, email address, and company or college",
+      "Your phone or WhatsApp number, if you give it",
+      "What you need, and your message",
     ],
     after: [
-      "We do not collect payment information, government-issued IDs or any sensitive personal data through this website.",
+      "We use it to reply, to send you a quote or the sample report you asked for, and to follow up on that. You also get an email saying that yours arrived. We don't use it for advertising, and we don't sell it.",
+      "Please don't send passwords, payment details or government ID numbers through a form.",
     ],
   },
   {
-    title: "How we use your information",
-    body: ["We use the information you submit to:"],
+    title: "When you visit this website",
+    body: [
+      "This website sets no cookies of its own and runs no analytics. If that changes, we will change this page first.",
+    ],
     list: [
-      "Respond to your inquiry and send you a scoped proposal",
-      "Send you a confirmation email acknowledging receipt of your message",
-      "Follow up on our correspondence regarding your training programme",
-    ],
-    after: ["We do not use your information for advertising, automated profiling or unsolicited marketing."],
-  },
-  {
-    title: "How we store and protect your data",
-    body: [
-      "Form submissions are transmitted via Resend, an email delivery service, and stored in our team inbox. We do not maintain a separate database of contact submissions. Email communications are stored according to standard email provider security practices.",
-      "We take reasonable precautions to protect information you send us, but no method of transmission over the internet is completely secure. If you have concerns, you may contact us directly by email.",
+      "<b>Hosting.</b> Vercel serves the website. Like any web host, it sees your internet address, your browser and the pages you open.",
+      "<b>Blog pictures.</b> Some come from Medium, so your browser asks Medium for them. Medium then sees your internet address and may set its own cookie.",
+      "<b>The free subdomain finder.</b> The domain you type is sent from our server to an outside public index, to look up its subdomains. We keep the result in memory for up to an hour. We don't link it to you.",
+      "<b>Stopping misuse.</b> When you send a form or use the finder, we remember your internet address for up to an hour, in memory only.",
     ],
   },
   {
-    title: "Sharing your information",
-    body: [
-      "We do not sell, trade or rent your personal information to third parties. We may share information with service providers who help us operate our website and deliver our services (for example, our email delivery provider), under confidentiality obligations. We will disclose information if required to do so by law.",
+    title: "If you have an ArxCentral account",
+    body: ["ArxCentral is in private trial. When your company becomes a client there, we keep:"],
+    list: [
+      "<b>Who you are:</b> your name, work email, company and role, and your phone number if we have it, so we can ring you back",
+      "<b>How you sign in:</b> your password, stored so that nobody can read it back, and the key behind the codes on your phone",
+      "<b>Each sign-in:</b> the time, your internet address and your browser. A sign-in ends after 12 hours without use",
+      "<b>What you do there:</b> your tickets, the calls you book and the fixes you report. They become part of your company's history, which can't be edited in ArxCentral",
+    ],
+    after: [
+      "We use it to run the service, keep it safe, and email you when something needs you. You can switch some of those emails off.",
+      "Your colleagues in ArxCentral can see your name and what you did there. On our side, the people working with your company can. Our office staff can't read what the problems are.",
+      "ArxCentral uses cookies to sign you in and keep you signed in, and one that remembers for a year how the sky on your first page looked. None are for advertising or tracking.",
     ],
   },
   {
-    title: "The subdomain finder",
+    title: "What we come across while testing",
     body: [
-      "When you use the free subdomain finder, the domain you enter is sent from our server to crt.name, a public index of Certificate Transparency logs, to look up its subdomains. We keep the result in memory for up to an hour so repeat lookups are faster. We don't store the domains you search or link them to you, though like any web request the lookup may appear for a short time in our hosting provider's logs.",
+      "A test can lead us to personal information that belongs to our client's customers or staff. The client decides what we may test, and we act on their written instructions.",
+      "We look at only as much as it takes to prove the problem, hide personal details in what we record, and destroy the test data afterwards. The client gets a certificate saying so.",
+      "If you are a customer of a company we tested, please ask that company about your information. We will help them answer you.",
     ],
   },
   {
-    title: "Cookies and analytics",
+    title: "How long we keep it",
+    body: ["We keep information only as long as we need it for the reasons above."],
+    list: [
+      "<b>Messages from our forms:</b> 2 years after we last spoke, or sooner if you ask",
+      "<b>Your ArxCentral account:</b> while your company is a client, then 90 days",
+      "<b>Test evidence:</b> until the free retest window ends, 90 days after the test",
+      "<b>Reports and the history of fixes:</b> 3 years after your company stops being a client, so you can still prove what was fixed",
+      "<b>ArxCentral's server logs:</b> 180 days",
+    ],
+  },
+  {
+    title: "Who else handles it",
+    body: ["We don't sell or rent your information. These companies handle some of it for us:"],
+    list: [
+      "<b>Vercel</b> hosts this website",
+      "<b>Resend</b> delivers the emails from our forms",
+      "<b>Titan</b> runs our mailboxes",
+      "<b>Amazon Web Services</b> runs ArxCentral's server, backups and emails, in Mumbai",
+      "<b>Google Meet</b> carries our video calls",
+    ],
+    after: [
+      "ArxCentral is kept in India. The website's hosting and form emails are run by American companies, so what you send through a form may be kept outside India.",
+      "We may also have to share information when the law requires it.",
+    ],
+  },
+  {
+    title: "How we protect it",
     body: [
-      'Our website may use PostHog, a product analytics tool, to understand how visitors use the site. It may set cookies or use similar technologies. You can opt out by enabling your browser\'s "Do Not Track" setting or by blocking cookies for this site.',
-      "We do not use cookies for advertising or cross-site tracking.",
+      'Only the people who need your information can open it. ArxCentral has its own protections, and <a href="/trust#arxcentral">the trust page</a> says which work today and which come before any client\'s data goes in.',
+      "No system is perfectly safe. If something happens to your information, we will tell you, and tell the authorities the law names.",
     ],
   },
   {
     title: "Your rights",
-    body: [
-      `You may request access to, correction of or deletion of the personal information you have provided to us by emailing ${mail}. We will respond within a reasonable timeframe.`,
+    body: ["You can ask us to:"],
+    list: [
+      "Show you what we have about you",
+      "Correct it",
+      "Delete it, or stop using it",
+      "Deal with someone you name, if you die or can't act for yourself",
+    ],
+    after: [
+      `Write to ${mail}. We answer within 30 days. We may first check that it is really you, and if you use ArxCentral through your work, we may need to involve your company.`,
+      "Some things have to stay, such as the record of a problem and its fix, or what the law tells us to keep. If so, we will tell you which and why.",
     ],
   },
   {
-    title: "Children's privacy",
+    title: "Complaints",
     body: [
-      "Our services are directed at educational institutions and professional teams. We do not knowingly collect personal information from individuals under the age of 18 without the involvement of a faculty member or institutional contact.",
+      `If you are unhappy with how we handle your information, write to our grievance officer at ${mail}. You will have an answer within one month.`,
+      "India's Digital Personal Data Protection Act also lets you complain to the Data Protection Board of India, once that part of it is in force.",
+    ],
+  },
+  {
+    title: "People under 18",
+    body: [
+      "Our services are for companies and colleges. We don't knowingly collect information from anyone under 18, except through their college for a workshop. ArxCentral accounts are for adults at work.",
     ],
   },
   {
     title: "Changes to this policy",
     body: [
-      "We may update this privacy policy from time to time. The effective date at the top of this page reflects the most recent update. Continued use of our website after changes constitutes acceptance of the updated policy.",
+      "The date at the top says when this page last changed. If a change matters to people with an ArxCentral account, we will email them before it applies.",
     ],
   },
   {
     title: "Contact",
-    body: [
-      `For any questions, requests or concerns about this privacy policy or how we handle your information, contact us at:<br />${company.legalName}<br />${company.location}<br />${mail}`,
-    ],
+    body: [`${company.legalName}<br />${company.location}<br />${mail}`],
   },
 ];
 ---
 
 <Base
-  title="Privacy Policy | HashVault Systems LLP"
-  description="How HashVault Systems LLP collects, uses and protects information submitted through our website."
+  title="Privacy policy | HashVault"
+  description="What HashVault keeps about you when you write to us, visit this website or use ArxCentral, why, for how long, and what you can ask us to do."
 >
   <SiteHeader />
   <main id="main">
     <section class="g-white">
       <div class="shell pt-14 sm:pt-20">
         <h1 class="d-lg rise">Privacy policy</h1>
-        <p class="lead rise mt-5" style="--i:1">{`How ${company.legalName} collects, uses and protects the information you share with us. Effective ${effectiveDate}.`}</p>
+        <p class="lead rise mt-5" style="--i:1" set:html={`What we keep about you, why, and what you can ask us to do. In effect from ${effectiveDate}.`} />
       </div>
       <div class="shell grid gap-10 py-12 sm:py-16 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-16">
         <nav aria-label="On this page" class="hidden self-start lg:sticky lg:top-28 lg:block">
@@ -133,7 +176,7 @@ const sections: { title: string; body: string[]; list?: string[]; after?: string
                 {s.list ? (
                   <ul>
                     {s.list.map((item) => (
-                      <li>{item}</li>
+                      <li set:html={item} />
                     ))}
                   </ul>
                 ) : null}

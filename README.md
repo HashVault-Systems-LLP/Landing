@@ -68,7 +68,7 @@ originalUrl: "https://medium.com/…" # optional; becomes the canonical URL
 | Variable | Needed for |
 |---|---|
 | `RESEND_API_KEY` | Contact form emails. Without it the form reports an error and asks people to email directly |
-| `PUBLIC_POSTHOG_PROJECT_TOKEN`, `PUBLIC_POSTHOG_HOST` | Analytics. Off when unset |
+| `PUBLIC_POSTHOG_PROJECT_TOKEN`, `PUBLIC_POSTHOG_HOST` | Analytics. Off when unset. The privacy page says we run none, so change that page before setting them |
 
 ## Hosting
 
