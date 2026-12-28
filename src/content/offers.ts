@@ -1,5 +1,5 @@
 // The four things HashVault offers, defined once (one-stop redesign, 2026-12-24).
-// Three are sold today. The platform is in development and every page says so.
+// Three are sold today. ArxContinuum is in development and every page says so.
 
 export type OfferId = "platform" | "managed" | "pentest" | "training";
 export type OfferStatus = "Available today" | "In development";
@@ -46,12 +46,12 @@ export const offers: Record<OfferId, Offer> = {
   },
   platform: {
     id: "platform",
-    name: "The HashVault platform",
+    name: "ArxContinuum",
     status: "In development",
-    href: "/platform",
+    href: "/arxcontinuum",
     when: "You want it running by itself, later",
     line: "Software that is being built to find what you run, prove what is real, name who owns it and re-check every fix, all the time.",
-    cta: "See the platform",
+    cta: "See ArxContinuum",
   },
 };
 

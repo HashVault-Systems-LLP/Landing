@@ -1,6 +1,6 @@
 // The six pain points we solve, in the buyer's words (one-stop redesign, 2026-12-24).
 // Each is a tab on the home page and a page at /solutions/<slug>. Same rule as everywhere:
-// only claims we can back up. Anything about the platform is "being built to".
+// only claims we can back up. Anything about ArxContinuum is "being built to".
 import type { OfferId } from "./offers";
 import { sources } from "./platform";
 
@@ -58,7 +58,7 @@ export const solutions: readonly Solution[] = [
       },
       {
         offer: "platform",
-        body: "The platform is being built to do the same work all the time, so a small team can keep it going.",
+        body: "ArxContinuum is being built to do the same work all the time, so a small team can keep it going.",
       },
     ],
     get: [
@@ -101,7 +101,7 @@ export const solutions: readonly Solution[] = [
       },
       {
         offer: "platform",
-        body: "The platform is being built to keep the evidence behind every closed fix, so proof builds up as the work is done.",
+        body: "ArxContinuum is being built to keep the evidence behind every closed fix, so proof builds up as the work is done.",
       },
     ],
     get: [
@@ -147,7 +147,7 @@ export const solutions: readonly Solution[] = [
       },
       {
         offer: "platform",
-        body: "The platform is being built to read your cloud, code and domain records (DNS) from the inside, then check from the internet which of it can be reached.",
+        body: "ArxContinuum is being built to read your cloud, code and domain records (DNS) from the inside, then check from the internet which of it can be reached.",
       },
     ],
     get: [
@@ -189,7 +189,7 @@ export const solutions: readonly Solution[] = [
       },
       {
         offer: "platform",
-        body: "The platform is being built to prove each exposure safely, name the team that owns it and say why, send the fix written for their system, and re-check before anything closes.",
+        body: "ArxContinuum is being built to prove each exposure safely, name the team that owns it and say why, send the fix written for their system, and re-check before anything closes.",
       },
     ],
     get: [
@@ -229,7 +229,7 @@ export const solutions: readonly Solution[] = [
       },
       {
         offer: "platform",
-        body: "The platform is being built to find the AI services in your cloud and code, and check which of them are open to the internet.",
+        body: "ArxContinuum is being built to find the AI services in your cloud and code, and check which of them are open to the internet.",
       },
     ],
     get: [

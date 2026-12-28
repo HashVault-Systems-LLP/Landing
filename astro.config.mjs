@@ -11,21 +11,23 @@ export default defineConfig({
   output: "static",
   // Hosted on Vercel: the contact endpoint deploys as a serverless function.
   adapter: vercel(),
-  // Old URLs. The pitch v4 redesign (2026-12-17) folded the Platform sub-pages into anchors on
-  // /platform. The one-stop redesign (2026-12-24) points the old /solve and /use-cases pages at
+  // Old URLs. The platform became ArxContinuum on 2026-12-28, so /platform moved to /arxcontinuum. The
+  // pitch v4 redesign (2026-12-17) had folded its sub-pages into anchors. The one-stop redesign (2026-12-24) points the old /solve and /use-cases pages at
   // the matching /solutions page.
   redirects: {
-    "/products": "/platform",
-    "/products/asm": "/platform",
-    "/products/ctem": "/platform",
+    "/platform": "/arxcontinuum",
+    "/platform/design-partners": "/arxcontinuum/design-partners",
+    "/products": "/#products",
+    "/products/asm": "/arxcontinuum",
+    "/products/ctem": "/arxcontinuum",
     "/pricing": "/services",
-    "/platform/tour": "/platform#example",
-    "/platform/discover": "/platform#find",
-    "/platform/validate": "/platform#prove",
-    "/platform/mobilise": "/platform#mobilise",
-    "/platform/safety": "/platform#safety",
-    "/platform/integrations": "/platform#integrations",
-    "/platform/roadmap": "/platform#status",
+    "/platform/tour": "/arxcontinuum#example",
+    "/platform/discover": "/arxcontinuum#find",
+    "/platform/validate": "/arxcontinuum#prove",
+    "/platform/mobilise": "/arxcontinuum#mobilise",
+    "/platform/safety": "/arxcontinuum#safety",
+    "/platform/integrations": "/arxcontinuum#integrations",
+    "/platform/roadmap": "/arxcontinuum#status",
     "/solve/ai-exposure": "/solutions/ai-security",
     "/solve/exploitability": "/solutions/alerts-to-fixes",
     "/solve/remediation": "/solutions/alerts-to-fixes",

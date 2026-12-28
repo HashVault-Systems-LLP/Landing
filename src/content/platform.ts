@@ -1,4 +1,4 @@
-// The platform, as the pitch of 2026-12-16 (v4) tells it. The platform is in development: every capability is
+// ArxContinuum, as the pitch of 2026-12-16 (v4) tells it. It is in development: every capability is
 // "is being built to" or "will", never "does". The worked example is illustrative and says so.
 
 export const sources = {
@@ -15,7 +15,7 @@ export const sources = {
 } as const;
 
 export const hero = {
-  category: "The HashVault platform is AI-first exposure management, in development now.",
+  category: "ArxContinuum is AI-first exposure management, in development now.",
   body: "It is being built to find everything you run, prove which exposures an attacker could really use, name the team that owns each one, and keep checking until the fix holds.",
   field: {
     total: 213,
@@ -40,14 +40,14 @@ export const bounce = {
 export const example = {
   title: "One open door,",
   soft: "from found to locked",
-  lead: "Here is how the platform is being designed to handle a single problem, step by step.",
+  lead: "Here is how ArxContinuum is being designed to handle a single problem, step by step.",
   disclaimer: "An example of how the product will work. Not a real company or a customer result.",
   steps: [
     {
       id: "found",
       name: "Found",
       title: "An old test site nobody listed",
-      body: "The platform looks through everything the company runs. It finds a forgotten test site that is still online, with customer details inside.",
+      body: "ArxContinuum looks through everything the company runs. It finds a forgotten test site that is still online, with customer details inside.",
     },
     {
       id: "proven",
@@ -71,7 +71,7 @@ export const example = {
       id: "closed",
       name: "Re-checked",
       title: "Closed only when the door is locked",
-      body: "The platform tries the door again. The first time it still opens, so it goes back to the team. The second time it's locked. Now it closes.",
+      body: "ArxContinuum tries the door again. The first time it still opens, so it goes back to the team. The second time it's locked. Now it closes.",
     },
   ],
 } as const;
@@ -87,9 +87,9 @@ export const audience = {
 } as const;
 
 export const status = {
-  title: "The platform is in development",
+  title: "ArxContinuum is in development",
   body: "We are choosing a small number of design partners to shape the first version: software, cloud and fintech companies with real exposures to close.",
-  cta: { label: "Become a design partner", href: "/platform/design-partners" },
+  cta: { label: "Become a design partner", href: "/arxcontinuum/design-partners" },
 } as const;
 
 export const pentest = {
@@ -99,12 +99,12 @@ export const pentest = {
 } as const;
 
 // ---------------------------------------------------------------------------
-// /platform: the same story, in depth.
+// /arxcontinuum: the same story, in depth.
 
 export const platformHero = {
-  title: "The HashVault platform",
-  line: "Find the doors you left open, and get them locked.",
-  body: "An AI-first platform, being built to find everything your company runs, prove what an attacker could get into, name the team that owns it, and keep checking until it's fixed.",
+  title: "ArxContinuum",
+  line: "Know every wall. Close the cracks that matter.",
+  body: "Software that is being built to find everything your company runs, prove what an attacker could get into, name the team that owns it, and keep checking until it's fixed.",
   status: "In development. Design partners wanted.",
 } as const;
 
@@ -116,9 +116,9 @@ export const integrations = [
 ] as const;
 
 export const comparison = {
-  title: "Where the platform fits",
-  lead: "Each of these does part of the job. The platform is being built to run the whole loop, continuously. The last column is planned, not available yet.",
-  columns: ["Vulnerability scanner", "Attack surface management", "Annual pentest", "HashVault platform (planned)"],
+  title: "Where ArxContinuum fits",
+  lead: "Each of these does part of the job. ArxContinuum is being built to run the whole loop, continuously. The last column is planned, not available yet.",
+  columns: ["Vulnerability scanner", "Attack surface management", "Annual pentest", "ArxContinuum (planned)"],
   rows: [
     { label: "Starts from what you run inside", cells: ["Scans what you list", "No, outside only", "Within the agreed scope", "Yes: cloud, code and DNS"] },
     { label: "Proves what is exploitable", cells: ["Flags versions", "Flags versions", "Yes, at one point in time", "Yes, safely and continuously"] },

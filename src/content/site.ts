@@ -12,13 +12,16 @@ export const company = {
   url: "https://hashvaultsystems.com",
 } as const;
 
-// The product has no name of its own yet (founder decision, 2026-12-24).
-/** Inside a sentence: "shape the HashVault platform". */
-export const productName = "the HashVault platform";
-/** At the start of a sentence, and in page titles. */
-export const productFull = "The HashVault platform";
-export const productHref = "/platform";
-export const partnersHref = "/platform/design-partners";
+// Two products, named by the founders on 2026-12-28.
+/** Software that is being built to find and check by itself, all the time. In development. */
+export const productName = "ArxContinuum";
+export const productHref = "/arxcontinuum";
+export const partnersHref = "/arxcontinuum/design-partners";
+/** Where clients follow the work our people do. Comes with managed security and penetration testing. */
+export const centralName = "ArxCentral";
+export const centralHref = "/arxcentral";
+/** Change this one line when clients can sign in. */
+export const centralStatus = "In private trial";
 /** Where every "talk to us" action lands: one form that routes by what the visitor needs. */
 export const contactHref = "/contact";
 
@@ -41,20 +44,24 @@ export type NavGroup = {
 // The header: five groups and one button.
 export const nav: readonly NavGroup[] = [
   {
-    label: "Platform",
-    match: ["/platform", "/learn"],
+    label: "Products",
+    match: [centralHref, productHref, "/learn"],
     sections: [
       {
-        title: "In development",
+        title: `${centralName}, for our clients`,
         items: [
-          { label: "How the platform works", href: productHref, note: "Find, prove, own, fix, close" },
-          { label: "One exposure, start to finish", href: `${productHref}#example`, note: "A worked example" },
-          { label: "Safety", href: `${productHref}#safety`, note: "Proof without damage" },
+          { label: "What ArxCentral does", href: centralHref, note: "Follow our testing, fix what we find" },
+          { label: "ArxCentral, step by step", href: `${centralHref}#steps`, note: "From the first day to the letter" },
+          { label: "ArxCentral, all year", href: `${centralHref}#year`, note: "With managed security" },
         ],
       },
       {
-        title: "Get involved",
+        title: `${productName}, in development`,
         items: [
+          { label: "How ArxContinuum works", href: productHref, note: "Find, prove, own, fix, close" },
+          { label: "Watch the film", href: `${productHref}#film`, note: "Fifty seconds" },
+          { label: "One exposure, start to finish", href: `${productHref}#example`, note: "A worked example" },
+          { label: "Safety", href: `${productHref}#safety`, note: "Proof without damage" },
           { label: "Design partners", href: partnersHref, note: "Help shape the first version" },
           { label: "What is CTEM?", href: "/learn/ctem", note: "The idea behind it, in plain words" },
         ],
@@ -117,12 +124,13 @@ export const nav: readonly NavGroup[] = [
 ];
 
 export const footer = {
-  blurb: "HashVault is one security partner for your whole company: managed security, penetration testing and training today, and a platform in development. From Bengaluru.",
+  blurb: "HashVault is one security partner for your whole company: managed security, penetration testing and training today, and ArxContinuum in development. From Bengaluru.",
   columns: [
     {
-      title: "Platform",
+      title: "Products",
       links: [
-        { label: "How the platform works", href: productHref },
+        { label: centralName, href: centralHref },
+        { label: productName, href: productHref },
         { label: "One exposure, start to finish", href: `${productHref}#example` },
         { label: "Safety", href: `${productHref}#safety` },
         { label: "Design partners", href: partnersHref },

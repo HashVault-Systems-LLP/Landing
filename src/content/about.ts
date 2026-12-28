@@ -3,15 +3,15 @@
 
 export const hero = {
   title: "Practitioners building security that holds up",
-  body: "We are a security company run by people who break systems for a living. We are one security partner for the whole job: managed security, penetration testing and hands-on workshops today, and an AI-first exposure management platform in development.",
+  body: "We are a security company run by people who break systems for a living. We are one security partner for the whole job: managed security, penetration testing and hands-on workshops today, and ArxContinuum, which is in development.",
 } as const;
 
-// The story, from the pitch: why the platform, and why the services are not a side business.
+// The story, from the pitch: why ArxContinuum, and why the services are not a side business.
 export const story = {
   title: "Finding more is the easy part",
   paragraphs: [
     "Scanners and attack surface tools find plenty. What stays open is the rest of the job: knowing which findings are real, who should fix them, and whether the fix held. We call these the four gaps: assets, exploitability, ownership and closure.",
-    "The platform is being built to close them. It will find what you run, prove what is exploitable safely and with evidence, name the team that should fix it, write the fix for your stack, and re-check before anything is marked closed.",
+    "ArxContinuum is being built to close them. It will find what you run, prove what is exploitable safely and with evidence, name the team that should fix it, write the fix for your stack, and re-check before anything is marked closed.",
     "The same people who test production systems for clients are the ones building it. That is why the pentest work and the product share one standard: show the evidence.",
   ],
 } as const;

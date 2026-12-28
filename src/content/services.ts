@@ -237,8 +237,8 @@ export const services: readonly Service[] = [
         a: "For a true attacker's view, no. We share our source IPs in advance so your team can recognise the traffic. If you'd rather maximise coverage behind a WAF or IPS, we can test from an allow-listed position.",
       },
       {
-        q: "How is this different from the HashVault platform?",
-        a: "This is a point-in-time test by a practitioner. The HashVault platform, which we are building, will watch the same surface continuously between tests, prove what changes and route each fix to its owner.",
+        q: "How is this different from ArxContinuum?",
+        a: "This is a point-in-time test by a practitioner. ArxContinuum, which we are building, will watch the same surface continuously between tests, prove what changes and route each fix to its owner.",
       },
     ],
     report: {

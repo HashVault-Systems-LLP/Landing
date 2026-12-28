@@ -54,12 +54,12 @@ export const pains = {
 
 export const what = {
   title: "Four ways to work with one team",
-  lead: "Need one thing tested? Need it all looked after? Start from what you need. Three are available today, and the platform is still being built.",
+  lead: "Need one thing tested? Need it all looked after? Start from what you need. Three are available today, and ArxContinuum is still being built.",
 } as const;
 
 export const method = {
   title: "Most alarms lead nowhere. We follow the one that does.",
-  lead: "This is the order we work in today, and what the platform is being built to do by itself.",
+  lead: "This is the order we work in today, and what ArxContinuum is being built to do by itself.",
 } as const;
 
 // How a penetration test works: AI agents for reach, people for judgement.

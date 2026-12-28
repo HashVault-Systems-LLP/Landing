@@ -1,0 +1,139 @@
+---
+// The ArxContinuum film (50 seconds, made by the founders). It starts silently when it comes on screen,
+// because its captions are part of the picture; the button starts it again with sound. With reduced motion
+// or data saving it waits to be started.
+---
+
+<figure class="film" data-film>
+  <video poster="/film/arxcontinuum.webp" width="1920" height="1080" controls muted playsinline preload="none" aria-label="The ArxContinuum film">
+    <source media="(max-width: 47.99rem)" src="/film/arxcontinuum-sm.h264.mp4" type="video/mp4" />
+    <source src="/film/arxcontinuum.av1.mp4" type='video/mp4; codecs="av01.0.09M.10, mp4a.40.2"' />
+    <source src="/film/arxcontinuum.h264.mp4" type="video/mp4" />
+  </video>
+  <figcaption>
+    <button type="button" class="sound" data-film-sound hidden>
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M3 7.5v5h3.2l4.3 3.6V3.9L6.2 7.5Z" fill="currentColor"></path>
+        <path d="M13.2 7.2a4 4 0 0 1 0 5.6M15.5 4.9a7.2 7.2 0 0 1 0 10.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
+      </svg>
+      <span>Play with sound</span>
+    </button>
+    <p class="small">Fifty seconds. It shows what ArxContinuum is being built to do.</p>
+    <details>
+      <summary class="small">Read it instead</summary>
+      <div class="body">
+        <p>Every company is a fortress that never stops being built. Every sprint adds a new tower. A cloud account here. A test site there. An AI tool someone signed up for on Friday. None of them are on the map. Attackers find them first.</p>
+        <p>ArxContinuum. Arx means fortress. Continuum means it never stops.</p>
+        <p>It maps your fortress from the inside, then every wall that faces outside. It tests which cracks an attacker could really get through, finds the team that built that wall, and hands them the fix, in the way they build. When a new tower goes up, ArxContinuum is already checking it.</p>
+        <p>Follow along, and help us build it.</p>
+      </div>
+    </details>
+  </figcaption>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-film]").forEach((film) => {
+    const video = film.querySelector("video")!;
+    const button = film.querySelector<HTMLButtonElement>("[data-film-sound]")!;
+    const label = button.querySelector("span")!;
+    const loud = () => !video.muted && !video.paused && !video.ended;
+    const show = () => (label.textContent = loud() ? "Pause" : video.muted || video.ended ? "Play with sound" : "Carry on");
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      if (loud()) return video.pause();
+      if (video.muted || video.ended) {
+        video.muted = false;
+        video.currentTime = 0;
+      }
+      void video.play();
+    });
+    for (const e of ["play", "pause", "ended", "volumechange"]) video.addEventListener(e, show);
+
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (calm || saving) return;
+    // Silent, and only while it is on screen. Once someone has used it, it is theirs.
+    let theirs = false;
+    let ours = false;
+    film.addEventListener("pointerdown", () => (theirs = true));
+    film.addEventListener("keydown", () => (theirs = true));
+    new IntersectionObserver(
+      (seen) => {
+        const e = seen.at(-1);
+        if (!e || theirs || video.ended) return;
+        if (e.isIntersecting) {
+          ours = true;
+          video.play().catch(() => {}); // blocked by the browser: the poster and the button stay
+        } else if (ours) video.pause();
+      },
+      { threshold: 0.35 },
+    ).observe(video);
+  });
+</script>
+
+<style>
+  video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--r-card);
+    background: #150b45;
+    box-shadow: 0 40px 80px -40px rgb(16 13 43 / 0.9);
+  }
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin-top: 1.25rem;
+    text-align: left;
+  }
+  .sound {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    height: 2.75rem;
+    padding-inline: 1.1rem 1.25rem;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 640;
+    cursor: pointer;
+    transition: background-color 200ms;
+  }
+  .sound[hidden] {
+    display: none;
+  }
+  .sound:hover {
+    background: var(--lilac);
+  }
+  details {
+    margin-left: auto;
+  }
+  details[open] {
+    flex-basis: 100%;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--fg) 40%, transparent);
+    text-underline-offset: 5px;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  details div {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+  @media (max-width: 47.99rem) {
+    details {
+      margin-left: 0;
+    }
+  }
+</style>

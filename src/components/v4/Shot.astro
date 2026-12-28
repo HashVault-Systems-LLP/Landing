@@ -1,0 +1,32 @@
+---
+// A picture of ArxCentral, in the frame every one of them shares. Phones get their own picture, taken
+// on a phone, so the words in it stay readable. Files are in public/arxcentral, sizes in arxcentral-pictures.json.
+import sizes from "../../content/arxcentral-pictures.json";
+interface Props {
+  name: keyof typeof sizes;
+  alt: string;
+  /** For a picture that is on screen at once. */
+  eager?: boolean;
+  class?: string;
+}
+const { name, alt, eager = false, class: className } = Astro.props;
+const { wide, phone } = sizes[name];
+---
+
+<picture class:list={["shot", className]}>
+  <source type="image/avif" media="(max-width: 47.99rem)" srcset={`/arxcentral/${name}-phone.avif`} width={phone[0]} height={phone[1]} />
+  <source type="image/avif" srcset={`/arxcentral/${name}-wide.avif`} width={wide[0]} height={wide[1]} />
+  <img src={`/arxcentral/${name}.webp`} width={wide[0]} height={wide[1]} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" fetchpriority={eager ? "high" : undefined} />
+</picture>
+
+<style>
+  .shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--lilac);
+    border-radius: var(--r-card);
+    background: #fff;
+    box-shadow: 0 30px 60px -36px rgb(58 44 151 / 0.55);
+  }
+</style>

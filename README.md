@@ -15,8 +15,9 @@ bun run build          # output in .vercel/output
 
 ## Where things live
 
-The home page (`/`) says what HashVault does. The nav: **Products** (`/products/ctem`, HashVault
-CTEM, coming soon; `/products` and the old `/products/asm` redirect there), **Services** (a menu of every service and
+The home page (`/`) says what HashVault does. The nav: **Products** (`/arxcentral`, where
+our clients follow our work, and `/arxcontinuum`, the CTEM product, in development; the old `/platform` and
+`/products` addresses forward to them), **Services** (a menu of every service and
 industry page, plus the `/services` hub), **Workshops**, **Community** and **About**. Each
 service has a page at `/services/<slug>` with a sample report behind a short form, and each
 industry has one at `/industries/<slug>`. Light and dark themes: the header switch saves the
@@ -27,6 +28,10 @@ The blog lives at `/community` and `/blog/<post>`.
 |---|---|
 | `src/content/site.ts` | Company facts, nav (with header buttons and the Services menu), footer |
 | `src/content/home.ts` | Home page copy |
+| `src/content/arxcentral.ts` | ArxCentral page copy. The one word on its status, `centralStatus`, is in `site.ts` |
+| `src/content/platform.ts` | ArxContinuum page copy |
+| `public/arxcentral/` | Pictures of ArxCentral with made-up companies in them, never a client. Sizes in `src/content/arxcentral-pictures.json` |
+| `public/film/` | The ArxContinuum film (computer AV1 and H.264, phone H.264, first picture) and the short fortress loop on the home page |
 | `src/content/product.ts` | HashVault CTEM copy (Scope → Discover → Prioritise → Validate → Mobilise) and globe markers, from the pre-seed deck and the Project A2 SRS |
 | `src/content/services.ts` | The seven services (why, what, how, FAQ, sample report), method, deliverables, FAQ |
 | `src/content/industries.ts` | The industry pages: threats, services that apply, compliance mapping, FAQ |

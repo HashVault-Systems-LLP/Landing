@@ -31,5 +31,5 @@ export const nextStep = {
   title: "Found names you didn't expect?",
   body: "Our analysts can test what is actually exposed on them and show you which ones matter.",
   cta: { label: "Scope an external test", href: "/services/external-network" },
-  secondary: { label: "How the platform will help", href: "/platform" },
+  secondary: { label: "How ArxContinuum will help", href: "/arxcontinuum" },
 } as const;

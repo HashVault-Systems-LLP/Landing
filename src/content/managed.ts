@@ -52,8 +52,8 @@ export const limits = {
 
 export const bridge = {
   title: "The same work, in software",
-  body: "The HashVault platform, in development, is being built to do this all the time.",
-  cta: { label: "See the platform", href: "/platform" },
+  body: "ArxContinuum, in development, is being built to do this all the time.",
+  cta: { label: "See ArxContinuum", href: "/arxcontinuum" },
 } as const;
 
 export const closing = {

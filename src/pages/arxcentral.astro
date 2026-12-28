@@ -1,0 +1,183 @@
+---
+// /arxcentral: where clients follow the work our people do, told with pictures of the real product.
+// The promise and its first page, over the clouds the product has too → one test from the first day to the
+// last, five things that go wrong and what happens instead → the whole year, for managed security → who
+// sees what → which of our two products is which → ask for a look.
+import Base from "../layouts/Base.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import Columns from "../components/v4/Columns.astro";
+import CtaPanel from "../components/v4/CtaPanel.astro";
+import Ground from "../components/v4/Ground.astro";
+import Shot from "../components/v4/Shot.astro";
+import Sky from "../components/v4/Sky.astro";
+import { closing, hero, people, steps, which, year } from "../content/arxcentral";
+import { centralStatus } from "../content/site";
+import { btnPrimary, btnQuiet, textLink } from "../lib/ui";
+
+const talk = "/contact?need=pentest";
+const stages = steps.items.map((s) => s.stage);
+---
+
+<Base
+  title="ArxCentral: the platform for managed security and pentesting | HashVault"
+  description="Follow your security test day by day, see what to fix first and how, ask the person who found it, and share a letter once every fix has held. Comes with HashVault's managed security and penetration testing."
+>
+  <SiteHeader />
+
+  <main id="main">
+    <div class="hero">
+    <Sky eager into="#fff">
+      <div class="shell pt-12 sm:pt-16 lg:pt-20">
+        <h1 class="d-xl rise">{hero.title}</h1>
+        <p class="d-md d-thin rise mt-4 max-w-[17em]" style="--i:1">{hero.line}</p>
+        <p class="lead rise mt-5 max-w-[34rem] !text-white" style="--i:2">{hero.body}</p>
+        <div class="rise mt-8 flex flex-wrap items-center gap-3" style="--i:3">
+          <a href={talk} class={btnPrimary}>Talk to us</a>
+          <a href="#steps" class={btnQuiet}>See how it works</a>
+        </div>
+      </div>
+    </Sky>
+    <div class="first shell">
+      <div class="rise" style="--i:4"><Shot name="hero" alt={hero.picture} eager /></div>
+      <p class="fine mt-5 flex flex-wrap justify-between gap-x-8 gap-y-1 !text-[0.875rem]">
+        <span>{hero.note}</span>
+        <span>{centralStatus}. It comes with managed security and penetration testing.</span>
+      </p>
+    </div>
+    </div>
+
+    <!-- One test, five stages. The bar is the product's own. -->
+    <Ground ground="white" id="steps">
+      <h2 class="d-lg reveal max-w-[17em]">{steps.title}</h2>
+      <ol class="mt-14 grid gap-20 lg:mt-20 lg:gap-32">
+        {
+          steps.items.map((s, at) => (
+            <li class="step">
+              <div class="self-center">
+                <p class="road" aria-label={`Stage ${at + 1} of ${stages.length}: ${s.stage}`}>
+                  {stages.map((name, i) => (
+                    <span class:list={["leg", i < at && "leg-done", i === at && "leg-here"]} aria-hidden="true">
+                      {i < at ? (
+                        <svg width="12" height="12" viewBox="0 0 14 14"><path d="m1.5 7.5 3.7 3.7L12.5 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                      ) : i === at ? name : null}
+                    </span>
+                  ))}
+                </p>
+                <h3 class="d-md mt-6">
+                  <span class="d-thin block text-muted">{s.problem}</span>
+                  <span class="mt-2 block">{s.answer}</span>
+                </h3>
+                <p class="lead mt-5">{s.body}</p>
+              </div>
+              <div class="reveal"><Shot name={s.picture} alt={s.alt} /></div>
+            </li>
+          ))
+        }
+      </ol>
+    </Ground>
+
+    <!-- The whole year, for managed security -->
+    <Ground ground="violet" id="year">
+      <div class="reveal">
+        <h2 class="d-lg max-w-[15em]">{year.title}</h2>
+        <p class="lead mt-5">{year.body}</p>
+      </div>
+      <div class="reveal mt-12"><Shot name="year" alt={year.picture} /></div>
+      <ul class="mt-14 grid gap-14 md:grid-cols-2 md:gap-10 lg:mt-20 lg:gap-16">
+        {
+          year.more.map((m) => (
+            <li class="reveal flex flex-col">
+              <h3 class="d-md">{m.title}</h3>
+              <p class="lead mt-3 mb-7">{m.body}</p>
+              <Shot name={m.picture} alt={m.alt} class="mt-auto" />
+            </li>
+          ))
+        }
+      </ul>
+    </Ground>
+
+    <Ground ground="paper" id="people">
+      <h2 class="d-lg reveal max-w-[13em]">{people.title}</h2>
+      <Columns items={people.items} class="mt-12" />
+    </Ground>
+
+    <Ground ground="white" id="which">
+      <div class="grid gap-x-20 gap-y-12 lg:grid-cols-2">
+        {
+          which.map((w) => (
+            <div>
+              <h2 class="d-md max-w-[13em]">{w.title}</h2>
+              <p class="lead mt-4">{w.body}</p>
+              <p class="mt-5"><a href={w.cta.href} class={textLink}>{w.cta.label}</a></p>
+            </div>
+          ))
+        }
+      </div>
+    </Ground>
+
+    <CtaPanel title={closing.title} body={closing.body} href={talk} label="Talk to us" />
+  </main>
+
+  <SiteFooter />
+</Base>
+
+<style>
+  /* The first page of the product lies over the lower edge of the clouds, as its own first card does. */
+  .hero {
+    --over: clamp(13rem, 29vw, 26rem);
+    background: var(--white);
+  }
+  .hero :global(.sky) {
+    padding-bottom: calc(var(--over) + 3rem);
+  }
+  .hero :global(.sky::after) {
+    background: linear-gradient(100deg, rgb(44 30 128 / 0.62), rgb(44 30 128 / 0.4) 45%, transparent 75%);
+  }
+  .first {
+    position: relative;
+    z-index: 3;
+    margin-top: calc(-1 * var(--over));
+  }
+
+  .step {
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 64rem) {
+    .step {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+      gap: clamp(3rem, 5vw, 5rem);
+    }
+  }
+
+  .road {
+    display: flex;
+    gap: 3px;
+    max-width: 24rem;
+  }
+  .leg {
+    display: grid;
+    flex: 1 1 0;
+    place-items: center;
+    height: 2rem;
+    background: var(--mist);
+    font-size: 0.875rem;
+    font-weight: 650;
+  }
+  .leg:first-child {
+    border-radius: 8px 0 0 8px;
+  }
+  .leg:last-child {
+    border-radius: 0 8px 8px 0;
+  }
+  .leg-done {
+    background: var(--violet);
+    color: #fff;
+  }
+  .leg-here {
+    flex-grow: 2.6;
+    background: #3a2c97;
+    color: #fff;
+  }
+</style>

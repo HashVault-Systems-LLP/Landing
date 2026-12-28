@@ -1,5 +1,5 @@
 ---
-// What the platform is being built to read from, and where it will send what it finds: three
+// What ArxContinuum is being built to read from, and where it will send what it finds: three
 // things you run pour into our mark, and three things your teams use come out. Names come from
 // `integrations` in platform.ts. A wide drawing, and a tall one for phones.
 import { integrations } from "../../content/platform";
@@ -93,13 +93,13 @@ const views = [
             );
           })}
 
-          {/* The platform: our mark */}
+          {/* ArxContinuum: our mark */}
           <g class="pop" style="--d:.9s">
             <circle class="beat" cx={hx} cy={hy} r={r + 12} fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" />
             <circle cx={hx} cy={hy} r={r + 12} fill="#fff" fill-opacity=".14" />
             <circle cx={hx} cy={hy} r={r} fill={`url(#ch-${v.id})`} />
             <image href="/logo-mark.svg" x={hx - r * 0.56} y={hy - r * 0.66} width={r * 1.12} height={r * 0.94} />
-            <text x={hx} y={hy + r * 0.6} text-anchor="middle" class="plat" style={`font-size:${wide ? 20 : 15.5}px`}>platform</text>
+            <text x={hx} y={hy + r * 0.6} text-anchor="middle" class="plat" style={`font-size:${wide ? 18 : 12.5}px`}>ArxContinuum</text>
           </g>
 
           {/* What comes out */}

@@ -1,5 +1,5 @@
 // Copy for /learn/ctem: a vendor-neutral explainer of Gartner's CTEM framework, then a
-// short bridge to the platform (future tense: the platform is in development).
+// short bridge to ArxContinuum (future tense: it is in development).
 
 export const learnCtem = {
   title: "What is continuous threat exposure management?",
@@ -49,8 +49,8 @@ export const learnCtem = {
   ],
   note: "CTEM is a framework, not a product. Gartner describes it; it does not certify vendors against it, and nothing here implies an endorsement of HashVault.",
   bridge: {
-    title: "Where the platform fits",
-    body: "The HashVault platform is being built to run this loop for you: find what you run, prove what is exploitable, name the owner and re-check until it is closed. It is in development, and we are choosing design partners now.",
-    cta: { label: "See how the platform works", href: "/platform" },
+    title: "Where ArxContinuum fits",
+    body: "ArxContinuum is being built to run this loop for you: find what you run, prove what is exploitable, name the owner and re-check until it is closed. It is in development, and we are choosing design partners now.",
+    cta: { label: "See how ArxContinuum works", href: "/arxcontinuum" },
   },
 } as const;

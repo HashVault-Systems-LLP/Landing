@@ -1,5 +1,5 @@
 ---
-// /platform: the platform in depth (pitch v4). The old sub-pages (tour, discover, validate, mobilise,
+// /arxcontinuum: the product in depth (pitch v4), led by the film. The old sub-pages (tour, discover, validate, mobilise,
 // safety, integrations, roadmap) redirect to anchors here.
 import Base from "../../layouts/Base.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
@@ -8,20 +8,21 @@ import CtaPanel from "../../components/v4/CtaPanel.astro";
 import Ground from "../../components/v4/Ground.astro";
 import RelatedSolutions from "../../components/v4/RelatedSolutions.astro";
 import ExampleStory from "../../components/v4/ExampleStory.astro";
+import Film from "../../components/v4/Film.astro";
 import PlatformTrace from "../../components/v4/PlatformTrace.astro";
 import PlatformStagePicture from "../../components/v4/PlatformStagePicture.astro";
 import PlatformScale from "../../components/v4/PlatformScale.astro";
 import PlatformConnections from "../../components/v4/PlatformConnections.astro";
 import { bounce, comparison, example, hero, pentest, platformHero, status } from "../../content/platform";
-import { partnersHref, productFull } from "../../content/site";
+import { partnersHref, productName } from "../../content/site";
 import { btnPrimary, btnQuiet } from "../../lib/ui";
 
-// The copy below says what the platform is being built to do in words a reader with no technical background follows. Keep the facts in step.
+// The copy below says what ArxContinuum is being built to do in words a reader with no technical background follows. Keep the facts in step.
 const stages = [
   {
     id: "find",
     title: "Start inside, then look from outside",
-    body: "Most tools start from the street and guess. The platform is being built to start with what you actually run.",
+    body: "Most tools start from the street and guess. ArxContinuum is being built to start with what you actually run.",
     points: [
       "It reads your cloud, your code and your domain names. It can look, not change.",
       "It spots servers and AI tools nobody put on the list.",
@@ -31,14 +32,14 @@ const stages = [
   {
     id: "prove",
     title: "Prove it, safely",
-    body: "A warning is only a maybe. The platform's AI agents are being built to try each one the way an attacker would, inside limits you set.",
+    body: "A warning is only a maybe. ArxContinuum's AI agents are being built to try each one the way an attacker would, inside limits you set.",
     source: hero.field.source,
     points: ["Proven problems go above guesses.", "It stops at the first proof and hides personal details.", "Destructive actions are blocked, and not by a setting."],
   },
   {
     id: "mobilise",
     title: "Name the owner, write the fix, check it holds",
-    body: "Most problems get stuck here today, so this is where the platform is being built to do the most work.",
+    body: "Most problems get stuck here today, so this is where ArxContinuum is being built to do the most work.",
     source: bounce.stat.source,
     points: [
       "The problem goes straight to the team that owns it, with the proof.",
@@ -61,7 +62,7 @@ const options = [
   { name: "Vulnerability scanner", short: "Scanner" },
   { name: "Attack surface management", short: "Outside watch" },
   { name: "Annual pentest", short: "Yearly test" },
-  { name: "HashVault platform", short: "HashVault", planned: true },
+  { name: "ArxContinuum", short: "Arx", rest: "Continuum", planned: true },
 ];
 const jobs: { label: string; cells: [0 | 1 | 2, string][] }[] = [
   { label: "Starts from what you run inside", cells: [[1, "Only what you list"], [0, "No, outside only"], [1, "Only what you agreed"], [2, "Yes"]] },
@@ -74,12 +75,16 @@ const amount = ["No", "Partly", "Yes"];
 
 const faq = [
   {
-    q: "Is the platform available today?",
-    a: "Not yet. The platform is in development, and we are choosing a small number of design partners to shape the first version.",
+    q: "Is ArxContinuum available today?",
+    a: "Not yet. ArxContinuum is in development, and we are choosing a small number of design partners to shape the first version.",
+  },
+  {
+    q: "How is it different from ArxCentral?",
+    a: "ArxCentral is where our clients follow the work our people do. ArxContinuum is software that will do the finding and the checking by itself, all the time.",
   },
   {
     q: "What does AI-first mean here?",
-    a: "The platform is being built around AI agents that look, try doors and collect proof the way a human tester would. The limits you sign decide what they are allowed to do.",
+    a: "ArxContinuum is being built around AI agents that look, try doors and collect proof the way a human tester would. The limits you sign decide what they are allowed to do.",
   },
   {
     q: "Will it damage our systems?",
@@ -87,7 +92,7 @@ const faq = [
   },
   {
     q: "How is it different from attack surface management?",
-    a: "Attack surface management tools look from the outside and stop at a list. The platform is being built to start from the inside, prove which problems are real, name the team that owns each one, and close it only when another check says the fix holds.",
+    a: "Attack surface management tools look from the outside and stop at a list. ArxContinuum is being built to start from the inside, prove which problems are real, name the team that owns each one, and close it only when another check says the fix holds.",
   },
   {
     q: "Where is our data stored?",
@@ -97,14 +102,14 @@ const faq = [
 ---
 
 <Base
-  title={`${productFull}: AI-first exposure management`}
-  description="The HashVault platform is being built to find everything you run, prove which problems are real, name the team that owns each one, write the fix and check again until it holds. In development; design partners wanted."
+  title={`${productName}: AI-first exposure management | HashVault`}
+  description="ArxContinuum is being built to find everything you run, prove which problems are real, name the team that owns each one, write the fix and check again until it holds. In development; design partners wanted."
   hero="night"
 >
   <SiteHeader />
 
   <main id="main">
-    <!-- Hero: the statement, then one problem from found to locked -->
+    <!-- Hero: the statement, then the film -->
     <section class="g-violet">
       <div class="shell pt-10 pb-14 sm:pt-14 lg:pb-24">
         <div class="mx-auto max-w-[62rem] text-center">
@@ -117,12 +122,13 @@ const faq = [
           </div>
           <p class="small rise mt-5 text-muted" style="--i:4">{platformHero.status}</p>
         </div>
-        <div class="rise mt-10 lg:mt-14" style="--i:5"><PlatformTrace /></div>
+        <div class="rise mt-10 scroll-mt-28 lg:mt-14" style="--i:5" id="film"><Film /></div>
       </div>
     </section>
 
     <!-- Stages in depth -->
     <Ground ground="paper" id="stages">
+      <div class="mb-20 lg:mb-28"><PlatformTrace /></div>
       <div class="grid gap-12 lg:gap-28">
         {
           stages.map((s, i) => (
@@ -166,7 +172,7 @@ const faq = [
     <Ground ground="white" id="safety">
       <div class="reveal">
         <h2 class="d-lg">Proof without damage</h2>
-        <p class="lead mt-5">The platform is being built with a line it can't cross. This is how far a check may go.</p>
+        <p class="lead mt-5">ArxContinuum is being built with a line it can't cross. This is how far a check may go.</p>
       </div>
       <PlatformScale />
       <dl class="mt-12 grid gap-x-8 gap-y-5 border-t border-line pt-8 sm:grid-cols-2 lg:mt-20 lg:grid-cols-4 lg:pt-10">
@@ -185,7 +191,7 @@ const faq = [
     <Ground ground="paper" id="integrations">
       <div class="reveal">
         <h2 class="d-lg">Works where your teams work</h2>
-        <p class="lead mt-5">The platform is being built to read from what you already run, and to send each fix where the right team will see it.</p>
+        <p class="lead mt-5">ArxContinuum is being built to read from what you already run, and to send each fix where the right team will see it.</p>
       </div>
       <PlatformConnections />
     </Ground>
@@ -194,7 +200,7 @@ const faq = [
     <Ground ground="white" id="compare">
       <div class="reveal">
         <h2 class="d-lg">{comparison.title}</h2>
-        <p class="lead mt-5">Each of these does part of the job. The platform is being built to do all of it, all year. Its column is planned, not available yet.</p>
+        <p class="lead mt-5">Each of these does part of the job. ArxContinuum is being built to do all of it, all year. Its column is planned, not available yet.</p>
       </div>
       <table class="compare reveal mt-10 lg:mt-14">
         <caption class="sr-only">{comparison.title}</caption>
@@ -205,7 +211,7 @@ const faq = [
               options.map((o) => (
                 <th scope="col">
                   <span class="hidden md:inline">{o.name}</span>
-                  <span class="md:hidden">{o.short}</span>
+                  <span class="md:hidden">{o.short}{o.rest && <><wbr />{o.rest}</>}</span>
                   {o.planned && <span class="block font-normal text-muted">planned</span>}
                 </th>
               ))

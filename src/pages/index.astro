@@ -1,7 +1,7 @@
 ---
 // Home: the promise and what we test, above moving clouds → AI agents and people testing together →
 // why now, in three charts → the six problems, each as a picture → the method as a flow graph →
-// the four offers as branches → who it is for → talk to us.
+// the four offers as branches → our two products → who it is for → talk to us.
 import Base from "../layouts/Base.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
@@ -15,6 +15,7 @@ import RaceScene from "../components/v4/scenes/RaceScene.astro";
 import WeekScene from "../components/v4/scenes/WeekScene.astro";
 import Sky from "../components/v4/Sky.astro";
 import TestGraph from "../components/v4/TestGraph.astro";
+import TwoProducts from "../components/v4/TwoProducts.astro";
 import TrendCharts from "../components/v4/TrendCharts.astro";
 import WhoFor from "../components/v4/WhoFor.astro";
 import { closing, hero, method, pains, standards, testing, trends, what } from "../content/home";
@@ -25,7 +26,7 @@ import { btnPrimary, btnQuiet, textLink } from "../lib/ui";
 
 <Base
   title="HashVault: one security partner for your whole company"
-  description="AI agents try thousands of ways into your company, our analysts prove what is real, and we stay until it is closed. Managed security, AI-powered penetration testing and training today, and a platform in development."
+  description="AI agents try thousands of ways into your company, our analysts prove what is real, and we stay until it is closed. Managed security, AI-powered penetration testing and training today, and ArxContinuum in development."
 >
   <SiteHeader />
 
@@ -132,6 +133,9 @@ import { btnPrimary, btnQuiet, textLink } from "../lib/ui";
         <OfferGraph />
       </div>
     </section>
+
+    <!-- Our two products -->
+    <TwoProducts />
 
     <!-- Who it is for -->
     <section class="g-paper" id="who">

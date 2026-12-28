@@ -28,7 +28,7 @@ export const engagementTrust = [
   },
 ] as const;
 
-// the platform is in development: these are design commitments, not running controls.
+// ArxContinuum is in development: these are design commitments, not running controls.
 export const productTrust = [
   {
     title: "A signed list",
