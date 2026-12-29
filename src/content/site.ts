@@ -59,7 +59,7 @@ export const nav: readonly NavGroup[] = [
         title: `${productName}, in development`,
         items: [
           { label: "How ArxContinuum works", href: productHref, note: "Find, prove, own, fix, close" },
-          { label: "Watch the film", href: `${productHref}#film`, note: "Fifty seconds" },
+          { label: "Watch the film", href: `${productHref}#film`, note: "Forty-five seconds" },
           { label: "One exposure, start to finish", href: `${productHref}#example`, note: "A worked example" },
           { label: "Safety", href: `${productHref}#safety`, note: "Proof without damage" },
           { label: "Design partners", href: partnersHref, note: "Help shape the first version" },
