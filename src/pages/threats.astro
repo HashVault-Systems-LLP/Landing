@@ -1,0 +1,211 @@
+---
+// /threats: the threat feed. The main news as banners, what is being exploited now (CISA) with our take,
+// posts worth reading, then where to meet people. Built on request from src/lib/threats.ts; Vercel keeps the page for half an hour.
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import CtaPanel from "../components/v4/CtaPanel.astro";
+import Ground from "../components/v4/Ground.astro";
+import NewsBanners from "../components/v4/NewsBanners.astro";
+import ThreatRow from "../components/v4/ThreatRow.astro";
+import DaysScene from "../components/v4/scenes/DaysScene.astro";
+import { discordUrl } from "../content/site";
+import { events, exploited, hero, kev, lists, nextStep, people, reading, sources } from "../content/threats";
+import { EXPLOITED_DAYS, exploitedDays, getFeed, indiaTime, mainNews, shortlist, withTakes } from "../lib/threats";
+import { btnQuiet, textLink } from "../lib/ui";
+
+export const prerender = false;
+
+const feed = await getFeed();
+const takes = (await getCollection("takes")).map((t) => ({ ...t.data, text: (t.body ?? "").trim() }));
+const shown = withTakes(feed, takes, feed.at);
+
+// Past the first half hour a visitor may see the old page once more while a new one is made. After an
+// hour of quiet the next visitor waits for a fresh one, so nobody reads yesterday's news as today's.
+const trouble = feed.failed.length > 0 || feed.stale;
+Astro.response.headers.set("Cache-Control", `public, max-age=0, s-maxage=${trouble ? 300 : 1800}, stale-while-revalidate=${trouble ? 300 : 1800}`);
+
+// The banners choose from every story in the feeds, the lists show only a few from each source.
+const stories = mainNews(shown.items, feed.at);
+const posts = shortlist(shown.items);
+const days = exploitedDays(shown.exploited, feed.at);
+const week = days.slice(-7).reduce((n, d) => n + d.count, 0);
+const FIRST = 10;
+const FIRST_SMALL = 7;
+const down = [kev, ...sources].filter((s) => feed.failed.includes(s.id));
+const today = new Date(feed.at).toISOString().slice(0, 10);
+const coming = events.filter((e) => e.ends >= today);
+const row = (e: (typeof shown.exploited)[number]) => ({ id: e.id, title: e.title, url: e.url, day: e.day, from: e.id, what: e.what, ransomware: e.ransomware, take: e.take });
+---
+
+<Base
+  title="Threat feed: what attackers are using right now | HashVault"
+  description="The flaws confirmed in real attacks this month, security research worth reading and CERT-In advisories, from sources that check their facts."
+  hero="violet"
+>
+  <SiteHeader />
+
+  <main id="main">
+    <section class="g-violet">
+      <div class="shell grid items-center gap-12 py-14 lg:grid-cols-2 lg:gap-20 lg:py-20">
+        <div class="min-w-0">
+          <h1 class="d-lg rise">{hero.title}</h1>
+          <p class="lead rise mt-6 !text-white" style="--i:1">{hero.lead}</p>
+          {
+            shown.exploited.length > 0 && (
+              <dl class="rise mt-8 flex flex-wrap gap-x-12 gap-y-5" style="--i:2">
+                {[[week, "this week"], [shown.exploited.length, `in the last ${EXPLOITED_DAYS} days`]].map(([n, label]) => (
+                  <div class="flex flex-col-reverse">
+                    <dt class="small mt-1.5">{label}</dt>
+                    <dd class="font-display text-[2.75rem] leading-none font-semibold tracking-[-0.04em]"><span data-count={n}>{n}</span></dd>
+                  </div>
+                ))}
+              </dl>
+            )
+          }
+          <p class="small rise mt-8 text-muted" style="--i:3">
+            Updated {indiaTime(feed.at)}, India time.
+            <span class="font-semibold text-fg" data-new-count hidden></span>
+          </p>
+        </div>
+        {shown.exploited.length > 0 && <div class="rise min-w-0" style="--i:2"><DaysScene days={days} /></div>}
+      </div>
+    </section>
+
+    {stories.length > 0 && <Ground ground="paper" id="news"><NewsBanners stories={stories} /></Ground>}
+
+    <Ground ground="white" id="exploited">
+      <h2 class="d-lg">{exploited.title}</h2>
+      <p class="lead mt-5">{exploited.body}</p>
+      {
+        shown.exploited.length > 0 ? (
+          <>
+            <ol class="mt-10 border-t border-line">
+              {shown.exploited.slice(0, FIRST).map((e) => <ThreatRow {...row(e)} />)}
+            </ol>
+            {shown.exploited.length > FIRST && (
+              <details class="more">
+                <summary class={textLink}><span class="is-shut">Show all {shown.exploited.length}</span><span class="is-open">Show fewer</span></summary>
+                <ol class="mt-6 border-t border-line">
+                  {shown.exploited.slice(FIRST).map((e) => <ThreatRow {...row(e)} />)}
+                </ol>
+              </details>
+            )}
+          </>
+        ) : (
+          <p class="body mt-10">CISA's list isn't answering right now. You can <a href={kev.home} class={textLink}>read it at CISA</a>.</p>
+        )
+      }
+    </Ground>
+
+    <Ground ground="paper" id="reading">
+      <h2 class="d-lg">{reading.title}</h2>
+      <p class="lead mt-5">{reading.body}</p>
+      <div class="cols mt-12 grid gap-y-14 lg:grid-cols-3">
+        {
+          lists.map((l) => {
+            const items = posts.filter((i) => i.topic === l.topic);
+            const rows = items.map((i) => <ThreatRow small id={i.id} title={i.title} url={i.url} day={i.day} from={i.source} take={i.take} />);
+            return (
+              <section class="min-w-0">
+                <h3 class="h3 pb-4">{l.title}</h3>
+                {items.length ? <ol class="border-t border-line">{rows.slice(0, FIRST_SMALL)}</ol> : <p class="body border-t border-line pt-4">Nothing new to show right now.</p>}
+                {items.length > FIRST_SMALL && (
+                  <details class="more">
+                    <summary class:list={[textLink, "small"]}><span class="is-shut">Show all {items.length}</span><span class="is-open">Show fewer</span></summary>
+                    <ol class="mt-4 border-t border-line">{rows.slice(FIRST_SMALL)}</ol>
+                  </details>
+                )}
+              </section>
+            );
+          })
+        }
+      </div>
+      {down.length > 0 && <p class="small mt-12">Not answering right now: {down.map((s, i) => <>{i > 0 && ", "}<a href={s.home} class={textLink}>{s.name}</a></>)}.</p>}
+      <p class="fine mt-12 max-w-[60em]">
+        We read {[kev, ...sources].map((s, i) => <>{i > 0 && (i === sources.length ? " and " : ", ")}<a href={s.home} class="underline underline-offset-4 hover:text-fg" target="_blank" rel="noopener">{s.name}</a></>)}. None of them endorses HashVault.
+      </p>
+    </Ground>
+
+    <Ground ground="white" id="people">
+      <div class="grid gap-x-20 gap-y-10 lg:grid-cols-2">
+        <div>
+          <h2 class="d-lg">{people.title}</h2>
+          <p class="lead mt-5">{people.body}</p>
+          <a href={discordUrl} class:list={[btnQuiet, "mt-8"]} rel="noopener" target="_blank">Join our Discord</a>
+        </div>
+        {
+          coming.length > 0 && (
+            <ul class="border-t border-line lg:mt-3">
+              {coming.map((e) => (
+                <li class="border-b border-line py-6">
+                  <h3 class="h3"><a href={e.href} target="_blank" rel="noopener" class="transition-colors hover:text-[var(--accent)]">{e.name}</a></h3>
+                  <p class="body mt-1.5">{e.when}, {e.place}</p>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+    </Ground>
+
+    <CtaPanel title={nextStep.title} body={nextStep.body} href={nextStep.cta.href} label={nextStep.cta.label} />
+  </main>
+
+  <SiteFooter />
+</Base>
+
+<script>
+  // "New" marks what wasn't here on the last visit. The list of what was seen stays in this browser.
+  // Visits within six hours count as one, so a reload doesn't clear the marks.
+  type Seen = { at: number; now: string[]; before: string[] };
+  const KEY = "threats-seen";
+  const SAME_VISIT = 6 * 60 * 60 * 1000;
+  try {
+    const rows = [...document.querySelectorAll<HTMLElement>("[data-threat]")];
+    const now = rows.map((r) => r.dataset["threat"]!);
+    const old: Seen = JSON.parse(localStorage.getItem(KEY) ?? "null") ?? { at: Date.now(), now, before: now };
+    const again = Date.now() - old.at > SAME_VISIT;
+    const seen: Seen = again ? { at: Date.now(), now, before: old.now } : { ...old, now };
+    localStorage.setItem(KEY, JSON.stringify(seen));
+
+    const before = new Set(seen.before);
+    const fresh = rows.filter((r) => !before.has(r.dataset["threat"]!));
+    fresh.forEach((r) => r.querySelector("[data-new]")?.removeAttribute("hidden"));
+    const count = document.querySelector<HTMLElement>("[data-new-count]");
+    if (count && fresh.length) {
+      count.textContent = `${fresh.length} new since your last visit.`;
+      count.hidden = false;
+    }
+  } catch {
+    // Storage is blocked: the page works, only without the marks.
+  }
+</script>
+
+<style>
+  .more {
+    margin-top: 1.75rem;
+  }
+  .more summary {
+    width: fit-content;
+    cursor: pointer;
+    list-style: none;
+  }
+  .more summary::-webkit-details-marker {
+    display: none;
+  }
+  .more[open] .is-shut,
+  .more:not([open]) .is-open {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    .cols > section + section {
+      padding-left: clamp(1.5rem, 2.6vw, 2.75rem);
+      background: radial-gradient(circle, #b9b2f1 1.2px, transparent 1.5px) 0 0 / 4px 10px repeat-y;
+    }
+    .cols > section:not(:last-child) {
+      padding-right: clamp(1.5rem, 2.6vw, 2.75rem);
+    }
+  }
+</style>

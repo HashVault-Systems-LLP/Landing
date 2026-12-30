@@ -4,7 +4,7 @@ import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import { company, contactEmail } from "../content/site";
 
-const effectiveDate = "28 December 2026";
+const effectiveDate = "30 December 2026";
 const mail = `<a href="mailto:${contactEmail}">${contactEmail}</a>`;
 
 // Each section is a heading plus paragraphs and/or a list. HTML is limited to links and <b>.
@@ -39,6 +39,7 @@ const sections: { title: string; body: string[]; list?: string[]; after?: string
       "<b>Hosting.</b> Vercel serves the website. Like any web host, it sees your internet address, your browser and the pages you open.",
       "<b>Blog pictures.</b> Some come from Medium, so your browser asks Medium for them. Medium then sees your internet address and may set its own cookie.",
       "<b>The free subdomain finder.</b> The domain you type is sent from our server to an outside public index, to look up its subdomains. We keep the result in memory for up to an hour. We don't link it to you.",
+      "<b>The threat feed.</b> To mark what is new, the page keeps a list of the items it showed you in your own browser. That list is never sent to us.",
       "<b>Stopping misuse.</b> When you send a form or use the finder, we remember your internet address for up to an hour, in memory only.",
     ],
   },

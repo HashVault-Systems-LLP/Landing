@@ -97,10 +97,11 @@ export const nav: readonly NavGroup[] = [
   },
   {
     label: "Resources",
-    match: ["/resources", "/community", "/blog"],
+    match: ["/resources", "/community", "/blog", "/threats"],
     sections: [
       {
         items: [
+          { label: "Threat feed", href: "/threats", note: "What attackers are using right now" },
           { label: "Research and blog", href: "/community", note: "Notes from real engagements" },
           { label: "Free subdomain finder", href: "/resources", note: "The names on public record for your domain" },
           { label: "Sample reports", href: "/services#reports", note: "Read the work before you buy it" },
@@ -155,6 +156,7 @@ export const footer = {
       links: [
         { label: "About", href: "/about" },
         { label: "Trust and security", href: "/trust" },
+        { label: "Threat feed", href: "/threats" },
         { label: "Research and blog", href: "/community" },
         { label: "Free subdomain finder", href: "/resources" },
         { label: "Contact", href: contactHref },

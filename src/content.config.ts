@@ -25,4 +25,19 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { blog };
+// HashVault's take on an item in the threat feed (/threats). `cve` or `url` says which item.
+const takes = defineCollection({
+  loader: glob({ pattern: "*.md", base: "./src/content/takes" }),
+  schema: z
+    .object({
+      title: z.string(),
+      cve: z.string().regex(/^CVE-\d{4}-\d{4,}$/).optional(),
+      url: z.url({ protocol: /^https$/ }).optional(),
+      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      // The list it joins once its item has left the feed.
+      topic: z.enum(["ai", "research"]),
+    })
+    .refine((t) => t.cve || t.url, "A take needs a cve or a url"),
+});
+
+export const collections = { blog, takes };

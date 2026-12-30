@@ -1,0 +1,55 @@
+---
+// One item on /threats as an open row: title, what it is, where it comes from, and our take if there
+// is one. `small` is the narrow version for the reading lists. The page's script shows the "New" mark.
+import { shortDay } from "../../lib/threats";
+interface Props {
+  id: string;
+  title: string;
+  url: string;
+  day: string;
+  /** The line under the title: a CVE number or the source. */
+  from: string;
+  what?: string | undefined;
+  ransomware?: boolean;
+  take?: string | undefined;
+  small?: boolean;
+}
+const { id, title, url, day, from, what, ransomware = false, take, small = false } = Astro.props;
+---
+
+<li class:list={["border-b border-line", small ? "py-4.5" : "grid gap-x-14 gap-y-2.5 py-7 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"]} data-threat={id}>
+  <div class="min-w-0">
+    <h3 class:list={[small ? "h4" : "h3", "[overflow-wrap:anywhere]"]}>
+      <a href={url} target="_blank" rel="noopener" class="transition-colors hover:text-[var(--accent)]">{title}</a>
+      <span class="new" data-new hidden>New</span>
+    </h3>
+    <p class="fine mt-1">{from}, {!small && "added "}{shortDay(day)}</p>
+    {ransomware && <p class="fine mt-1 font-semibold !text-fg">Used in ransomware attacks</p>}
+  </div>
+  {
+    (what || take) && (
+      <div class="min-w-0">
+        {what && <p class="body line-clamp-3 !max-w-[46em]">{what}</p>}
+        {take && (
+          <p class:list={["max-w-[43em] text-pretty", small ? "small mt-2" : "mt-3"]}>
+            <span class="font-semibold text-[var(--accent)]">HashVault's take:</span> {take}
+          </p>
+        )}
+      </div>
+    )
+  }
+</li>
+
+<style>
+  .new:not([hidden]) {
+    display: inline-block;
+    margin-left: 0.4em;
+    padding: 0.2em 0.55em;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #fff;
+    font: 640 0.75rem/1.2 var(--font-sans);
+    letter-spacing: 0;
+    vertical-align: 0.18em;
+  }
+</style>

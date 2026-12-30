@@ -1,0 +1,91 @@
+---
+// The main news on /threats: one wide banner at a time, moving on by itself (Base.astro runs the tabs).
+// Every banner is the same height, whatever the headline, so the page below never jumps.
+import { news, type NewsKind } from "../../content/threats";
+import { shortDay, type Item } from "../../lib/threats";
+import { btnPrimary } from "../../lib/ui";
+import NewsScene from "./scenes/NewsScene.astro";
+interface Props {
+  stories: (Item & { kind: NewsKind })[];
+}
+const { stories } = Astro.props;
+---
+
+<div data-tabs data-auto={stories.length > 1 ? "7" : undefined}>
+  <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
+    <h2 class="d-lg">{news.title}</h2>
+    <div role="tablist" aria-label={news.title} class:list={["tabs max-lg:-mx-[var(--gutter)] max-lg:px-[var(--gutter)]", stories.length < 2 && "!hidden"]}>
+      {
+        stories.map((s, i) => (
+          <button type="button" role="tab" id={`tab-${s.kind}`} aria-controls={`news-${s.kind}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1} class="tab">
+            {news.kinds[s.kind]}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+  {
+    stories.map((s, i) => (
+      <article role="tabpanel" id={`news-${s.kind}`} aria-labelledby={`tab-${s.kind}`} hidden={i !== 0} class:list={["banner mt-8", i % 2 ? "g-night" : "g-violet"]}>
+        <div class="inside">
+          <div class="min-w-0">
+            <p class="small text-muted">{s.source}, {shortDay(s.day)}</p>
+            <h3 class="headline mt-3">
+              <a href={s.url} target="_blank" rel="noopener">{s.title}</a>
+            </h3>
+            <a href={s.url} target="_blank" rel="noopener" class:list={[btnPrimary, "mt-7"]} aria-label={`Read the story: ${s.title}`}>Read the story</a>
+          </div>
+          <div class="min-w-0"><NewsScene kind={s.kind} /></div>
+        </div>
+      </article>
+    ))
+  }
+</div>
+
+<style>
+  .banner {
+    border-radius: var(--r-card);
+  }
+  .inside {
+    display: grid;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.5rem 1.375rem 1.75rem;
+  }
+  .headline {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    overflow: hidden;
+    min-height: 4lh;
+    font: 640 1.5rem/1.16 var(--font-display);
+    letter-spacing: -0.03em;
+    overflow-wrap: break-word;
+  }
+  .headline a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.16em;
+  }
+  @media (max-width: 47.99rem) {
+    .inside > :last-child {
+      order: -1;
+      width: min(100%, 26rem);
+      margin-inline: auto;
+    }
+  }
+  @media (min-width: 48rem) {
+    .inside {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: clamp(1.5rem, 4.5vw, 4rem);
+      padding: 2.5rem clamp(2rem, 4vw, 3.5rem);
+      min-height: clamp(24rem, 40vw, 29rem);
+    }
+    .headline {
+      min-height: 0;
+      font-size: clamp(1.625rem, 2.9vw, 2.75rem);
+      line-height: 1.1;
+    }
+  }
+</style>

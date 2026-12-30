@@ -1,0 +1,73 @@
+---
+// The threat feed's picture, drawn from the day's real numbers: one dot for every flaw CISA confirmed
+// in real attacks, stacked on the day it was added. They fall into place; the last seven days are coral.
+import { shortDay } from "../../../lib/threats";
+interface Props {
+  days: { day: string; count: number }[];
+}
+const { days } = Astro.props;
+
+const W = 560, FLOOR = 372, TOP = 44;
+const step = W / days.length;
+const peak = days.reduce((a, b) => (b.count > a.count ? b : a));
+// Dots touch the ones below them, and squeeze only when one day is taller than the picture.
+const rise = Math.min(step - 1.5, (FLOOR - TOP) / Math.max(peak.count, 1));
+const r = Math.min(step, rise) * 0.44;
+const x = (i: number) => step * (i + 0.5);
+const recent = days.length - 7;
+const total = days.reduce((n, d) => n + d.count, 0);
+const week = days.slice(recent).reduce((n, d) => n + d.count, 0);
+const peakX = Math.min(Math.max(x(days.indexOf(peak)), 70), W - 70);
+const last = days.length - 1;
+---
+
+<div class="play" data-play="600">
+  <svg
+    viewBox={`0 0 ${W} 412`}
+    class="block h-auto w-full overflow-visible"
+    role="img"
+    aria-label={`${total} flaws confirmed in real attacks over ${days.length} days, ${week} of them in the last seven. The most in one day was ${peak.count}, on ${shortDay(peak.day)}.`}
+  >
+    <path d={`M0 ${FLOOR + 2}H${W}`} stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"></path>
+    {
+      days.map((d, i) => (
+        <g fill={i >= recent ? "#ff6b6c" : "#d3d3f6"}>
+          <title>{`${shortDay(d.day)}: ${d.count}`}</title>
+          <rect x={i * step} y={TOP} width={step} height={FLOOR - TOP} fill="transparent" />
+          {Array.from({ length: d.count }, (_, n) => (
+            <circle class="days-dot" cx={x(i).toFixed(1)} cy={(FLOOR - rise * (n + 0.5)).toFixed(1)} r={r.toFixed(1)} style={`--d:${(0.15 + i * 0.045 + n * 0.035).toFixed(2)}s`} />
+          ))}
+        </g>
+      ))
+    }
+    <g class="pop" style="--d:2.2s">
+      <text x={peakX} y={FLOOR - rise * peak.count - 14} text-anchor="middle" class="pt pt-on lab">{peak.count} on {shortDay(peak.day)}</text>
+    </g>
+    <text x="0" y={FLOOR + 32} class="pt pt-on lab">{shortDay(days[0]!.day)}</text>
+    <text x={x(last) + r} y={FLOOR + 32} text-anchor="end" class="pt pt-on lab">Today</text>
+  </svg>
+</div>
+
+<style>
+  .lab {
+    font-size: 18px;
+  }
+  @media (max-width: 640px) {
+    .lab {
+      font-size: 24px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-js]) .days-dot {
+      opacity: 0;
+      transform: translateY(-90px);
+    }
+    :global(html[data-js]) .play[data-on] .days-dot {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity 120ms linear var(--d),
+        transform 480ms cubic-bezier(0.5, 0, 0.6, 1) var(--d);
+    }
+  }
+</style>

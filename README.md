@@ -38,6 +38,8 @@ The blog lives at `/community` and `/blog/<post>`.
 | `public/reports/` | Sample report PDFs (fictitious organisation), one per service |
 | `src/content/workshops.ts` | Workshop tracks, method, testimonials, FAQ |
 | `src/content/about.ts` | Company story, principle, founders, contact routes |
+| `src/content/threats.ts` | Threat feed (`/threats`): copy, sources and event dates. `src/lib/threats.ts` reads the sources, and `bun run test` checks it |
+| `src/content/takes/*.md` | HashVault's take on an item in the threat feed |
 | `src/content/blog/*.mdx` | Blog posts. The file name is the URL (`/blog/<file>`) |
 | `src/styles/global.css` | Colour tokens for both themes, panels, motion, blog prose styles |
 | `src/layouts/Base.astro` | `<head>`, SEO tags, and the script for reveal, header, menu, scrollspy and motion pausing |
@@ -61,6 +63,27 @@ readTime: "6 min read"            # optional
 excerpt: "One-line summary."      # optional; otherwise the opening words are used
 originalUrl: "https://medium.com/…" # optional; becomes the canonical URL
 ---
+```
+
+## The threat feed
+
+`/threats` is built on request and kept by Vercel for 30 minutes. It fills itself from the sources in
+`src/content/threats.ts`. To add a source, add a line there; it needs an RSS or Atom feed.
+
+The banners pick themselves from the sources marked `news: true`: the newest story of each kind from the last
+14 days, four at most. The words that decide the kind are in `src/lib/threats.ts`, the drawings in `NewsScene.astro`.
+
+To add our take on an item, put a small `.md` file in `src/content/takes/` and deploy:
+
+```yaml
+---
+title: "SonicWall SMA1000 sign-in bypass" # shown only once the item has left the feed
+cve: "CVE-2026-152654"                    # or url: the post's address, as the feed links it
+date: "2026-12-30"
+topic: "research"                         # or ai: the list it joins once the item has left the feed
+---
+
+One or two plain sentences: what it means and what to do. No client, ever.
 ```
 
 ## Environment
