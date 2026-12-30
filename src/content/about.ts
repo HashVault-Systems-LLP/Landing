@@ -43,16 +43,36 @@ type Leader = {
   role: string;
   /** Portrait in public/team. */
   photo: string;
+  bio: string;
+  facts: readonly { term: string; value: string }[];
   /** Profile URL. The link shows once it's set. */
   linkedin?: string;
 };
 
-// A formal leadership block, About only: names, titles and profile links.
+// A formal leadership block, About only. Only facts the person has confirmed go here.
 export const leadership: { title: string; people: readonly Leader[] } = {
   title: "Who leads HashVault",
   people: [
-    { name: "Adithyakarthik M", role: "Founder & CEO", photo: "/team/adithyakarthik.avif" },
-    { name: "Abhishek M L", role: "Co-Founder & CTO", photo: "/team/abhishek.avif" },
+    {
+      name: "Adithyakarthik M",
+      role: "Founder & CEO",
+      photo: "/team/adithyakarthik.avif",
+      bio: "Adithyakarthik comes from penetration testing, attack surface management and cloud security, and has led teams building AI security products. The focus now is building software and communities that make security practical.",
+      facts: [
+        { term: "Works on", value: "Attack surface, cloud and AI security" },
+        { term: "Certified", value: "PNPT, from TCM Security" },
+      ],
+    },
+    {
+      name: "Abhishek M L",
+      role: "Co-Founder & CTO",
+      photo: "/team/abhishek.avif",
+      bio: "Abhishek comes from offensive security, with penetration tests across fintech, healthcare and SaaS, and specialises in how AI apps and AI agents get attacked. Talks include cloud security at InfraSec Village, Seasides.",
+      facts: [
+        { term: "Works on", value: "AI, exposure management and Active Directory" },
+        { term: "Certified", value: "PNPT and PSAA, from TCM Security" },
+      ],
+    },
   ],
 };
 

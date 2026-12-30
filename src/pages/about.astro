@@ -110,20 +110,33 @@ const communityLinks = [
     <section class="g-paper scroll-mt-20" id="leadership">
       <div class="shell pad">
         <h2 class="d-lg reveal">{leadership.title}</h2>
-        <ul class="mt-12 grid max-w-3xl grid-cols-2 gap-4 sm:gap-12">
+        <ul class="mt-12 grid gap-14 xl:grid-cols-2 xl:gap-y-0">
           {
             leadership.people.map((person, i) => (
-              <li class="reveal" style={`--i:${i}`}>
-                <div class="aspect-[4/5] overflow-hidden rounded-[20px] bg-night">
+              <li class="reveal grid grid-cols-[8.5rem_minmax(0,1fr)] gap-x-5 sm:grid-cols-[15rem_minmax(0,1fr)] sm:grid-rows-[auto_auto_1fr] sm:gap-x-8 xl:row-span-3 xl:grid-rows-subgrid xl:max-[86rem]:grid-cols-[12.5rem_minmax(0,1fr)]" style={`--i:${i}`}>
+                <div class="aspect-[4/5] self-start overflow-hidden rounded-[20px] bg-night sm:row-span-3">
                   <img src={person.photo} alt={person.name} width="1000" height="1250" loading="lazy" decoding="async" class="size-full object-cover object-top" />
                 </div>
-                <h3 class="h3 mt-4 !text-[1.0625rem] sm:!text-[1.375rem]">{person.name}</h3>
-                <p class="small mt-1 text-muted">{person.role}</p>
-                {person.linkedin && (
-                  <a href={person.linkedin} target="_blank" rel="noopener noreferrer" class:list={[textLink, "small mt-3 inline-block"]}>
-                    {person.name} on LinkedIn
-                  </a>
-                )}
+                <div class="self-end sm:self-start">
+                  <h3 class="h3">{person.name}</h3>
+                  <p class="small mt-1 text-muted">{person.role}</p>
+                </div>
+                <p class="body max-sm:col-span-2 max-sm:mt-5 sm:mt-4">{person.bio}</p>
+                <div class="mt-5 max-sm:col-span-2">
+                  <dl class="small border-t border-line">
+                    {person.facts.map((f) => (
+                      <div class="border-b border-line py-2.5">
+                        <dt class="text-muted">{f.term}</dt>
+                        <dd class="font-semibold">{f.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {person.linkedin && (
+                    <a href={person.linkedin} target="_blank" rel="noopener noreferrer" class:list={[textLink, "small mt-3 inline-block"]}>
+                      {person.name} on LinkedIn
+                    </a>
+                  )}
+                </div>
               </li>
             ))
           }
