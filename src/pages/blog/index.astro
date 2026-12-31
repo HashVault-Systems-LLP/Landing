@@ -1,0 +1,27 @@
+---
+// Blog: every published post, newest first. Posts are the folders in src/content/blog (see the README).
+import Base from "../../layouts/Base.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import PostCard from "../../components/v4/PostCard.astro";
+import { getPosts } from "../../lib/blog";
+
+const posts = await getPosts();
+---
+
+<Base title="Blog | HashVault" description="Research, practitioner insights and field notes from the HashVault team." hero="paper">
+  <SiteHeader />
+
+  <main id="main">
+    <section class="g-white">
+      <div class="shell py-16 sm:py-24">
+        <h1 class="d-lg rise">Blog</h1>
+        <ol class="mt-10 border-t border-line">
+          {posts.map((post) => <PostCard post={post} />)}
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter />
+</Base>
