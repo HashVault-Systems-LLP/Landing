@@ -65,6 +65,7 @@ export default defineConfig({
       }),
     },
   },
+  image: { layout: "constrained", responsiveStyles: false, breakpoints: [640, 960, 1280] },
   markdown: {
     shikiConfig: { theme: "github-dark-dimmed" },
   },

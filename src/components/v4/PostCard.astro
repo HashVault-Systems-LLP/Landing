@@ -15,5 +15,5 @@ const { post } = Astro.props;
     </h3>
     <p class="body mt-2 line-clamp-2">{excerptOf(post, 18)}</p>
   </div>
-  <p class="fine whitespace-nowrap">{formatDate(post.data.date)}{post.data.readTime && <span>, {post.data.readTime}</span>}</p>
+  <p class="fine whitespace-nowrap">{formatDate(post.data.date)}{post.data.readTime && <span>, {post.data.readTime}</span>}{post.data.draft && <span>, draft</span>}</p>
 </li>

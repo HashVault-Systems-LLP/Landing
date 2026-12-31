@@ -1,13 +1,14 @@
 ---
 // A blog post: one reading column on white, then related posts. Canonical and originalUrl behaviour as before.
 import type { GetStaticPaths } from "astro";
+import { Image } from "astro:assets";
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
 import SiteFooter from "../../components/SiteFooter.astro";
 import CtaPanel from "../../components/v4/CtaPanel.astro";
 import PostCard from "../../components/v4/PostCard.astro";
-import { coverOf, excerptOf, formatDate, getPosts, type Post } from "../../lib/blog";
+import { coverOf, excerptOf, formatDate, getPosts, shareImageOf, type Post } from "../../lib/blog";
 import { textLink } from "../../lib/ui";
 
 export const getStaticPaths = (async () =>
@@ -18,7 +19,8 @@ interface Props {
 }
 const { post } = Astro.props;
 const { Content } = await render(post);
-const cover = coverOf(post);
+const cover = coverOf(post); // the older posts: a full URL
+const { cover: coverFile, coverAlt } = post.data; // newer posts: a file in the post folder, with alt text
 const original = post.data.originalUrl;
 
 // Three other posts: those sharing the most tags first, then the newest.
@@ -33,7 +35,7 @@ const related = (await getPosts())
   title={`${post.data.title} | HashVault`}
   description={excerptOf(post, 30)}
   canonical={original}
-  image={cover}
+  image={shareImageOf(post, Astro.site)}
   type="article"
   hero="paper"
 >
@@ -50,7 +52,19 @@ const related = (await getPosts())
             <span>{formatDate(post.data.date)}</span>
             {post.data.readTime && <span>{post.data.readTime}</span>}
           </p>
-          {cover && <img src={cover} alt="" width="1400" height="700" decoding="async" class="mt-10 aspect-[2/1] w-full rounded-[20px] object-cover" />}
+          {cover && !coverFile && <img src={cover} alt="" width="1400" height="700" decoding="async" class="mt-10 aspect-[2/1] w-full rounded-[20px] object-cover" />}
+          {
+            coverFile && (
+              <Image
+                src={coverFile}
+                alt={coverAlt ?? ""}
+                widths={[640, 960, 1280]}
+                sizes="(min-width: 42rem) 42rem, 100vw"
+                loading="eager"
+                class="mt-10 h-auto w-full rounded-[20px]"
+              />
+            )
+          }
         </div>
       </header>
 
