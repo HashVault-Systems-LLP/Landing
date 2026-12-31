@@ -22,7 +22,7 @@ industry page, plus the `/services` hub), **Workshops**, **Community** and **Abo
 service has a page at `/services/<slug>` with a sample report behind a short form, and each
 industry has one at `/industries/<slug>`. Light and dark themes: the header switch saves the
 choice; otherwise the site opens in light mode. The globe has its own colours for each theme.
-The blog lives at `/community` and `/blog/<post>`.
+The blog is listed at `/blog` (and, with the Discord, at `/community`); each post is at `/blog/<post>`.
 
 | Path | What |
 |---|---|
@@ -40,7 +40,7 @@ The blog lives at `/community` and `/blog/<post>`.
 | `src/content/about.ts` | Company story, principle, founders, contact routes |
 | `src/content/threats.ts` | Threat feed (`/threats`): copy, sources and event dates. `src/lib/threats.ts` reads the sources, and `bun run test` checks it |
 | `src/content/takes/*.md` | HashVault's take on an item in the threat feed |
-| `src/content/blog/*.mdx` | Blog posts. The file name is the URL (`/blog/<file>`) |
+| `src/content/blog/<post>/index.md` | Blog posts: one folder per post, with its images. The folder name is the URL (`/blog/<post>`). See *Adding a blog post*. The older posts are single `.mdx` files |
 | `src/styles/global.css` | Colour tokens for both themes, panels, motion, blog prose styles |
 | `src/layouts/Base.astro` | `<head>`, SEO tags, and the script for reveal, header, menu, scrollspy and motion pausing |
 | `src/components/` | Header (with theme switch and Services menu), footer, `GridBackdrop` (page-wide animated grid), section heading, FAQ, marquee, `LinkCard`, `ScopeForm`; `asm/`, `services/` (icons, report tile), `workshops/` hold page visuals |
@@ -50,20 +50,60 @@ The blog lives at `/community` and `/blog/<post>`.
 
 ## Adding a blog post
 
-Drop an `.mdx` file into `src/content/blog/` with front matter:
+A post is a folder. There is no admin page, database or backend: add the folder, commit, deploy.
+
+1. Copy `src/content/blog/_template/` to `src/content/blog/<url-slug>/`. The folder name is the post's URL, so
+   `ai-services-nobody-listed/` becomes `/blog/ai-services-nobody-listed`. Only a-z, 0-9 and hyphens. A post is
+   always `<url-slug>/index.md`: one folder level, a file called `index.md`. Anything else in `src/content/blog/` fails the build
+   with a message saying so.
+2. Put the post's images in that folder (PNG, JPEG, WebP or AVIF).
+3. Fill in the front matter at the top of `index.md` and write the post below it, in Markdown.
+4. Run `bun run build`. It stops with the file and line if something is wrong. To see the post, run `bun run dev` and open
+   `http://localhost:4321/blog/<url-slug>`.
+5. Commit the folder. The post goes live when that commit is deployed (Vercel builds `main`).
 
 ```yaml
 ---
 title: "Post title"
-author: "Abhishek M L"
-date: "2026-11-11"
-tags: ["web", "pentesting"]
-coverImage: "https://…"           # optional
-readTime: "6 min read"            # optional
-excerpt: "One-line summary."      # optional; otherwise the opening words are used
-originalUrl: "https://medium.com/…" # optional; becomes the canonical URL
+author: "Author name"
+date: "2027-01-07"                  # YYYY-MM-DD. Orders the list. It does not hold a post back: `draft` does
+subtitle: "One line under the title." # optional
+excerpt: "One or two sentences."      # optional; the list and search results use the opening words without it
+tags: ["tag one", "tag two"]
+readTime: "5 min read"              # optional
+cover: ./cover.png                  # optional; a file in this folder, shown at the top of the post
+coverAlt: "What the cover shows"    # required when there is a cover
+shareImage: ./share.png             # optional; the link-preview picture, exactly 1200x630. Defaults to the cover
+draft: true                         # true keeps the post out of the build. Delete the line (or use false) to publish
 ---
 ```
+
+**Images.** Use Markdown: `![What the picture shows](./diagram.png)`. Alt text is required: the build fails on an image without
+it. Astro makes web-sized copies of every image (the cover in three widths) and serves them from the site itself, so the
+Content-Security-Policy needs no change. Don't put post images in `public/`. Keep the originals large enough
+(for example 1600 px wide); they are not enlarged.
+
+**Share image.** Link previews (`og:image`, `twitter:image`) use `shareImage`, else `cover`, else the site's `og.png`. A cover that
+is not 1200x630 gets cropped by the sites that show previews, so add a `shareImage` for a clean preview.
+The page title, description (the `excerpt`, else the opening words), canonical URL and the other `og:` and `twitter:` tags
+come from the front matter. Every published post is in the sitemap.
+
+**Drafts.** `draft: true` keeps a post out of the build: no page, no listing, no sitemap entry. `bun run dev` still shows it, marked
+"draft". The build fails if a post is published with a cover but no `coverAlt`; a draft may still be missing it. One limit: the
+images of a draft are still copied into the build, unlinked, under hashed file names. Keep a draft's images to ones you would be
+content to see public.
+
+**Checks on a post.** The build stops, naming the file and line, for: an image without alt text, a raw HTML tag (`<div>`,
+`<img>`, `<script>`), a link starting with `javascript:`, a share image that is not 1200x630, and `coverImage`/`image` in a new post
+(they have no alt text; use `cover` and `coverAlt`). HTML comments are fine. Code in fenced blocks (three backticks) or `inline
+code` is not read; an indented code block is, so use fences. These checks catch mistakes and are not exact: odd Markdown (a fence indented four spaces, a link written with character codes) gets past them. They are not a security boundary:
+posts are trusted files, and the commit is reviewed before it is deployed. (The site's CSP allows inline scripts, which is why
+raw HTML is refused.)
+
+The older posts are `.mdx` files that sit directly in `src/content/blog/` with a `coverImage` URL (Medium). They still work and
+their file name is their URL. They are not checked by the rules above, and neither is any new `.mdx` file: write new posts as `index.md`.
+
+`bun test` runs the tests, which include the post rules (`src/lib/blog-rules.ts`).
 
 ## The threat feed
 
