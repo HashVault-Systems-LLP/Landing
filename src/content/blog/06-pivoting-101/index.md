@@ -5,13 +5,14 @@ author: "Abhishek M L"
 tags: ["hacking", "pivoting", "cysec", "active-directory-attack"]
 slug: "pivoting-101-how-attackers-use-compromised-systems-to-explore-networks"
 originalUrl: "https://abhishekml.medium.com/pivoting-101-how-attackers-use-compromised-systems-to-explore-networks-7978bf29a5f7"
-coverImage: "https://miro.medium.com/v2/resize:fit:1400/1*Skz7x4SgaMCSg3SpD_PtHQ.jpeg"
+cover: ./cover.jpg
+coverAlt: "Photograph of a closed padlock in front of a glowing green glass globe, with blue fibre-optic light strands on the right."
 readTime: "4 min read"
 ---
 
 # Pivoting 101: How Attackers Use Compromised Systems to Explore Networks
 
-![Cover Image](https://miro.medium.com/v2/resize:fit:1400/1*Skz7x4SgaMCSg3SpD_PtHQ.jpeg)
+![Photograph of a closed padlock in front of a glowing green glass globe, with blue fibre-optic light strands on the right.](./cover.jpg)
 
 Hope this blog makes the topic **"PIVOTING"** easily understandable.
 
