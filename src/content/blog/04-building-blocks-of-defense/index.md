@@ -5,13 +5,14 @@ author: "Abhishek M L"
 tags: ["threat-intelligence", "framework"]
 slug: "building-blocks-of-defense-key-frameworks-for-threat-intelligence"
 originalUrl: "https://abhishekml.medium.com/building-blocks-of-defense-key-frameworks-for-threat-intelligence-d6ca49fd619f"
-coverImage: "https://miro.medium.com/v2/resize:fit:1400/1*FhrHtyWrMhwvwzBsRlNxoA.jpeg"
+cover: ./cover.jpg
+coverAlt: "Digital illustration of a human head in profile, half a glowing blue wire mesh and half circuit traces, next to the words “Cyber Threat Intelligence”."
 readTime: "11 min read"
 ---
 
 # Building Blocks of Defense: Key Frameworks for Threat Intelligence
 
-![Cover Image](https://miro.medium.com/v2/resize:fit:1400/1*FhrHtyWrMhwvwzBsRlNxoA.jpeg)
+![Digital illustration of a human head in profile, half a glowing blue wire mesh and half circuit traces, next to the words “Cyber Threat Intelligence”.](./cover.jpg)
 
 In today's complex cyber threat landscape, reacting to incidents is not enough. **Threat Intelligence (TI)** empowers **Security Operations Centers (SOCs)** to detect threats faster, prioritize responses, and develop proactive defenses based on real-world attacker behavior.
 
