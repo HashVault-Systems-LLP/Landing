@@ -5,13 +5,14 @@ author: "Abhishek M L"
 tags: ["xss-attack", "cyber-security", "vulnerability", "web-app-pentesting", "web-application"]
 slug: "unmasking-xss-understanding-cross-site-scripting-attacks"
 originalUrl: "https://abhishekml.medium.com/unmasking-xss-understanding-cross-site-scripting-attacks-fc8be6f8f289"
-coverImage: "https://miro.medium.com/v2/resize:fit:1400/1*NraHiK3V3dNFeDyWC4l4_g.png"
+cover: ./cover.png
+coverAlt: "Illustration on a dark background: a browser window with the text “XSS” and, in front of it, a red laptop showing lines of code, with binary digits falling between them."
 readTime: "5 min read"
 ---
 
 # Unmasking XSS: Understanding Cross-Site Scripting Attacks
 
-![Cover Image](https://miro.medium.com/v2/resize:fit:1400/1*NraHiK3V3dNFeDyWC4l4_g.png)
+![Illustration on a dark background: a browser window with the text “XSS” and, in front of it, a red laptop showing lines of code, with binary digits falling between them.](./cover.png)
 
 Hope this blog helps you understand XSS vulnerability.
 
