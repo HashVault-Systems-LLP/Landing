@@ -10,10 +10,6 @@ coverAlt: "Digital illustration of a human head in profile, half a glowing blue 
 readTime: "11 min read"
 ---
 
-# Building Blocks of Defense: Key Frameworks for Threat Intelligence
-
-![Digital illustration of a human head in profile, half a glowing blue wire mesh and half circuit traces, next to the words “Cyber Threat Intelligence”.](./cover.jpg)
-
 In today's complex cyber threat landscape, reacting to incidents is not enough. **Threat Intelligence (TI)** empowers **Security Operations Centers (SOCs)** to detect threats faster, prioritize responses, and develop proactive defenses based on real-world attacker behavior.
 
 ## Types of Threat Intelligence

@@ -10,10 +10,6 @@ coverAlt: "Photograph of a closed padlock in front of a glowing green glass glob
 readTime: "4 min read"
 ---
 
-# Pivoting 101: How Attackers Use Compromised Systems to Explore Networks
-
-![Photograph of a closed padlock in front of a glowing green glass globe, with blue fibre-optic light strands on the right.](./cover.jpg)
-
 Hope this blog makes the topic **"PIVOTING"** easily understandable.
 
 ## What You'll Need

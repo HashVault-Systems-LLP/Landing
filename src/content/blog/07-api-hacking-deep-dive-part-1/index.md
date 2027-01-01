@@ -11,10 +11,6 @@ coverAlt: "Black line icon on a white background: a box labelled “API” conne
 readTime: "3 min read"
 ---
 
-# API Hacking Deep Dive, Part 1: Your Starting Point in API Security
-
-![Black line icon on a white background: a box labelled “API” connected to two computer monitors.](./cover.jpg)
-
 Welcome to the API pen testing Series! 😎
 
 ## What is an API?

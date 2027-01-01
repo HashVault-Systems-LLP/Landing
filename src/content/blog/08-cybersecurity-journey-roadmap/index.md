@@ -10,10 +10,6 @@ coverAlt: "Graphic with the text “Cyber Security: Your road ahead”. A deskto
 readTime: "4 min read"
 ---
 
-# The Cybersecurity Journey: A Roadmap for Beginners and Enthusiasts
-
-![Graphic with the text “Cyber Security: Your road ahead”. A desktop monitor showing a shield and padlock sits on the left, with a hooded figure in the middle, on a blue background of circuit and dashboard patterns.](./cover.png)
-
 Are you ready to dive into the **exciting**, **ever-evolving** world of **cybersecurity**? Whether you're a curious **beginner** or an eager **enthusiast** looking to level up your **skills**, you've come to the **right place!** 🌐💻
 
 > **What makes this blog special?** Every **resource** mentioned is completely **free of charge**. One-stop destination for the cybersecurity roadmap with free learning resources!

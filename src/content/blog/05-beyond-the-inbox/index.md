@@ -10,10 +10,6 @@ coverAlt: "Flat illustration on a background of binary digits. A worried person 
 readTime: "19 min read"
 ---
 
-# Beyond the Inbox: How a SOC Team Dissects Phishing Emails
-
-![Flat illustration on a background of binary digits. A worried person at a laptop has a red X beside them, and a smiling hooded person in sunglasses sits at another laptop. A translucent blue arm stretches between them and takes a card from the worried person. User profile cards float around them.](./cover.jpg)
-
 **Phishing** remains the primary entry point for **Advanced Persistent Threats (APTs)** because it effectively exploits human psychology, making **email security** an indispensable frontline defense.
 
 ## Email Fundamentals: How Your Messages Travel

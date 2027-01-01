@@ -10,10 +10,6 @@ coverAlt: "Illustration on a dark background: a browser window with the text “
 readTime: "5 min read"
 ---
 
-# Unmasking XSS: Understanding Cross-Site Scripting Attacks
-
-![Illustration on a dark background: a browser window with the text “XSS” and, in front of it, a red laptop showing lines of code, with binary digits falling between them.](./cover.png)
-
 Hope this blog helps you understand XSS vulnerability.
 
 ## Prerequisites
