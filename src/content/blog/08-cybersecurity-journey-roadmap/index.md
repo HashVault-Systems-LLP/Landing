@@ -5,13 +5,14 @@ author: "Abhishek M L"
 tags: ["roadmaps", "cybersecurity", "learning", "hacking", "journey"]
 slug: "the-cybersecurity-journey-a-roadmap-for-beginners-and-enthusiasts"
 originalUrl: "https://abhishekml.medium.com/the-cybersecurity-journey-a-roadmap-for-beginners-and-enthusiasts-c4f2d4f36d3d"
-coverImage: "https://miro.medium.com/v2/resize:fit:1400/1*NyEyqz3CpWsQg0Vqu-t7hQ.png"
+cover: ./cover.png
+coverAlt: "Graphic with the text “Cyber Security: Your road ahead”. A desktop monitor showing a shield and padlock sits on the left, with a hooded figure in the middle, on a blue background of circuit and dashboard patterns."
 readTime: "4 min read"
 ---
 
 # The Cybersecurity Journey: A Roadmap for Beginners and Enthusiasts
 
-![Cover Image](https://miro.medium.com/v2/resize:fit:1400/1*NyEyqz3CpWsQg0Vqu-t7hQ.png)
+![Graphic with the text “Cyber Security: Your road ahead”. A desktop monitor showing a shield and padlock sits on the left, with a hooded figure in the middle, on a blue background of circuit and dashboard patterns.](./cover.png)
 
 Are you ready to dive into the **exciting**, **ever-evolving** world of **cybersecurity**? Whether you're a curious **beginner** or an eager **enthusiast** looking to level up your **skills**, you've come to the **right place!** 🌐💻
 
