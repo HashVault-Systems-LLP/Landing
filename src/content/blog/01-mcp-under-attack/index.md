@@ -5,18 +5,19 @@ author: "Abhishek M L"
 tags: ["mcp-protocol", "hacking", "cybersecurity"]
 slug: "mcp-under-attack-a-complete-security-breakdown"
 originalUrl: "https://abhishekml.medium.com/mcp-under-attack-a-complete-security-breakdown-d39291eca13f"
-coverImage: "https://miro.medium.com/v2/resize:fit:1400/1*ixbGqYy8Odnqm0lokOJzAA.jpeg"
+cover: ./cover.jpg
+coverAlt: "Dark brown background with the Model Context Protocol logo and the words “MCP (Model Context Protocol)” in white."
 readTime: "17 min read"
 ---
 ## What is Model Context Protocol (MCP) ?
 
 The **MCP** aims to standardize the connection between AI applications, particularly **LLM applications**, **external tools** and **data providers**.
-![](https://miro.medium.com/v2/resize:fit:720/format:webp/1*zmWCnyPbXdn-o2ICDW9hTg.webp)
+![Diagram comparing an LLM connected to Slack, Google Drive and GitHub. Before MCP, the LLM calls a separate API for each of the three. After MCP, the LLM makes one unified API call to the Model Context Protocol layer, which connects to the three services through their own APIs.](./before-and-after-mcp.jpg)
 
 Before **MCP**, every integration into the **LLM application** was achieved through a **custom API** provided by the integration provider. **MCP** standardizes this process by providing a **unified API** to the **LLM Application.** The MCP handles consuming the custom API’s for **external tools** and **data providers.**
 
 ## MCP Architecture
-![](https://miro.medium.com/v2/resize:fit:720/format:webp/1*Kf2VCHhsN_b8HPB5iOZqWQ.webp)
+![Diagram of the MCP architecture. A host with an MCP client (Claude, an IDE or other tools) connects over the MCP protocol to three MCP servers. Servers A and B each connect to a local data source. Server C connects to a remote service on the internet through web APIs.](./mcp-architecture.jpg)
 
 The MCP architecture consists of three core components:
 
@@ -35,7 +36,7 @@ An MCP server provides the core **MCP functionality** as **capabilities.**
 > 
 > - A client can only connect to a **single server.**
 
-![](https://miro.medium.com/v2/resize:fit:720/format:webp/1*nvkcVjb_sQuT4LLPIGQeAw.jpeg)
+![Three-panel graphic titled “Core capabilities of an MCP server”. Tools: allow the MCP server to call external services and APIs to perform actions. Resources: provide access to structured and unstructured datasets. Prompts: predefined templates and workflows that help optimize AI responses.](./mcp-server-capabilities.jpg)
 
 There are three primary capabilities supported:
 
@@ -106,7 +107,7 @@ The **MCP server** starts an **HTTP server.** The **client** communicates 
 
 ## MCP Protocol Flow
 
-![](https://miro.medium.com/v2/resize:fit:720/format:webp/1*hdo_bq1fWosaNqhB4mTl9Q.png)
+![Sequence diagram between a client and a server. Initialization phase: initialize request, initialize response, initialized notification. Operation phase: normal protocol operations. Shutdown: the client disconnects and the connection is closed.](./mcp-protocol-flow.png)
 
 The MCP lifecycle consists of three phases:
 
