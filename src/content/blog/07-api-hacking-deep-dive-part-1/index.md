@@ -6,13 +6,14 @@ author: "Abhishek M L"
 tags: ["api", "cybersecurity", "pentesting", "hacking"]
 slug: "api-hacking-deep-dive-part-1-your-starting-point-in-api-security"
 originalUrl: "https://abhishekml.medium.com/api-hacking-deep-dive-part-1-your-starting-point-in-api-security-25502b80a5d0"
-coverImage: "https://miro.medium.com/v2/resize:fit:1400/1*T4dnl0reT9-PH8kpm8BRxw.jpeg"
+cover: ./cover.jpg
+coverAlt: "Black line icon on a white background: a box labelled “API” connected to two computer monitors."
 readTime: "3 min read"
 ---
 
 # API Hacking Deep Dive, Part 1: Your Starting Point in API Security
 
-![Cover Image](https://miro.medium.com/v2/resize:fit:1400/1*T4dnl0reT9-PH8kpm8BRxw.jpeg)
+![Black line icon on a white background: a box labelled “API” connected to two computer monitors.](./cover.jpg)
 
 Welcome to the API pen testing Series! 😎
 
