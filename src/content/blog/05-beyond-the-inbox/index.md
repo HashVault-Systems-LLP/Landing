@@ -5,13 +5,14 @@ author: "Abhishek M L"
 tags: ["phishing-attacks", "security-operation-center", "phishing-email-analysis", "defense", "methodology"]
 slug: "beyond-the-inbox-how-a-soc-team-dissects-phishing-emails"
 originalUrl: "https://abhishekml.medium.com/beyond-the-inbox-how-a-soc-team-dissects-phishing-emails-a5a7bf97fbb4"
-coverImage: "https://miro.medium.com/v2/resize:fit:1400/1*k7rbM6Qoxc7E-sjLFEn9QQ.jpeg"
+cover: ./cover.jpg
+coverAlt: "Flat illustration on a background of binary digits. A worried person at a laptop has a red X beside them, and a smiling hooded person in sunglasses sits at another laptop. A translucent blue arm stretches between them and takes a card from the worried person. User profile cards float around them."
 readTime: "19 min read"
 ---
 
 # Beyond the Inbox: How a SOC Team Dissects Phishing Emails
 
-![Cover Image](https://miro.medium.com/v2/resize:fit:1400/1*k7rbM6Qoxc7E-sjLFEn9QQ.jpeg)
+![Flat illustration on a background of binary digits. A worried person at a laptop has a red X beside them, and a smiling hooded person in sunglasses sits at another laptop. A translucent blue arm stretches between them and takes a card from the worried person. User profile cards float around them.](./cover.jpg)
 
 **Phishing** remains the primary entry point for **Advanced Persistent Threats (APTs)** because it effectively exploits human psychology, making **email security** an indispensable frontline defense.
 
