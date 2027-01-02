@@ -1,7 +1,7 @@
 ---
-// Home: the promise and what we test, above moving clouds → AI agents and people testing together →
-// why now, in three charts → the six problems, each as a picture → the method as a flow graph →
-// the four offers as branches → our two products → who it is for → talk to us.
+// Home: the promise, above a train of what we offer with AI agents at its front → AI agents and people
+// testing together → why now, in three charts → the six problems, each as a picture → the method as a
+// flow graph → the four offers as branches → our two products → who it is for → talk to us.
 import Base from "../layouts/Base.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
@@ -14,7 +14,7 @@ import AiRisksScene from "../components/v4/scenes/AiRisksScene.astro";
 import RaceScene from "../components/v4/scenes/RaceScene.astro";
 import WeekScene from "../components/v4/scenes/WeekScene.astro";
 import Sky from "../components/v4/Sky.astro";
-import TestGraph from "../components/v4/TestGraph.astro";
+import TrainScene from "../components/v4/train/TrainScene.astro";
 import TwoProducts from "../components/v4/TwoProducts.astro";
 import TrendCharts from "../components/v4/TrendCharts.astro";
 import WhoFor from "../components/v4/WhoFor.astro";
@@ -33,15 +33,15 @@ import { btnPrimary, btnQuiet, textLink } from "../lib/ui";
   <main id="main">
     <!-- The promise -->
     <Sky eager into="#fff">
-      <div class="shell pt-12 pb-32 text-center sm:pt-16 lg:pt-20 lg:pb-36">
+      <div class="shell pt-12 pb-9 text-center sm:pt-16 lg:pt-14 lg:[@media(max-height:48rem)]:pt-7 lg:[@media(max-height:48rem)]:pb-5">
         <h1 class="d-xl rise mx-auto max-w-[66rem]">{hero.title}</h1>
         <p class="lead rise mx-auto mt-6 max-w-[38rem] !text-white" style="--i:1">{hero.lead}</p>
         <div class="rise mt-8 flex flex-wrap justify-center gap-3" style="--i:2">
           <a href={hero.cta.href} class={btnPrimary}>{hero.cta.label}</a>
           <a href={hero.more.href} class={btnQuiet}>{hero.more.label}</a>
         </div>
-        <TestGraph />
       </div>
+      <TrainScene />
     </Sky>
 
     <!-- The public standards our testing follows -->

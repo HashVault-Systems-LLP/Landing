@@ -1,0 +1,25 @@
+---
+// An AI agent as a small flying craft, in the shape of the engine of the home page's train. It faces
+// left and is about 38 wide and 27 tall. Goes inside <defs>: draw it with <use href="#id">.
+interface Props {
+  id: string;
+  /** A dark edge, so it stays readable in front of something white. */
+  edge?: boolean;
+}
+const { id, edge = false } = Astro.props;
+const fin = "M6-11l5.500-5h3.500l-1.500 6z";
+const hull = "M-19 1.500C-19-5.500-9-11 2-11H8.500a11 11 0 0 1 0 22H0C-10 11-19 8.500-19 1.500z";
+---
+
+<linearGradient id={`${id}-shell`} x2="0" y2="1">
+  <stop offset="0" stop-color="#fff"></stop><stop offset=".55" stop-color="#fbfaff"></stop><stop offset=".84" stop-color="#ebe6fd"></stop><stop offset="1" stop-color="#cfc6f5"></stop>
+</linearGradient>
+<g id={id}>
+  {edge && <path d={`${fin}${hull}`} fill="#100d2b" stroke="#100d2b" stroke-width="5" stroke-linejoin="round" />}
+  <path d={fin} fill="#5948d2"></path>
+  <path d={hull} fill={`url(#${id}-shell)`}></path>
+  <path d="M-18.600 4C-10 7.600 2 8 18.300 5.300 16.600 8.800 13 11 8.500 11H0C-8.500 11-16.600 8.800-18.600 4z" fill="#5948d2"></path>
+  <path d="M-15.500 .4C-14.500-4-7.500-7.600 0-7.600H4.500C7.400-7.600 7.400 3.800 4.500 3.800H-10C-13.700 3.800-16.200 3-15.500 .4z" fill="#150f3b"></path>
+  <rect x="-10" y="-4.600" width="2.900" height="5.600" rx="1.450" fill="#fff"></rect>
+  <rect x="-3.600" y="-4.600" width="2.900" height="5.600" rx="1.450" fill="#fff"></rect>
+</g>

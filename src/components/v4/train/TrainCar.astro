@@ -1,0 +1,141 @@
+---
+// One carriage of the train on the home page; carriage 0 is the engine. The whole carriage is a link.
+import { left, MID, moves, right, LOOP, turn } from "../../../lib/train";
+import { train } from "../../../content/home";
+import TrainWindow, { type Show } from "./TrainWindow.astro";
+
+interface Props {
+  i: number;
+  show: Show;
+  /** White for what people do today, violet for our product, see-through for what is still being built. */
+  look: "white" | "violet" | "open";
+}
+const { i, show, look } = Astro.props;
+const { name, line, href } = train.cars[show];
+const engine = i === 0;
+const last = i === 5;
+const x = left(i);
+const r = right(i);
+const text = x + 19;
+const roof = engine ? 150 : x; // where the straight part of the roof starts
+
+const body = engine
+  ? `M${r - 3} 54H262C206 54 172 67 138 93C106 117 64 134 38 156C16 176 20 202 46 202H${r - 3}a3 3 0 0 0 3-3V57a3 3 0 0 0-3-3z`
+  : `M${x + 5} 54H${r - 5}a5 5 0 0 1 5 5V197a5 5 0 0 1-5 5H${x + 5}a5 5 0 0 1-5-5V59a5 5 0 0 1 5-5z`;
+const glass = engine ? `M${r} 70H246C208 70 180 80 155 99C149 104 152 109 160 109H194C208 109 207 132 222 132H${r}z` : `M${x} 70H${r}V132H${x}z`;
+const skirt = engine ? `M${r} 188H92C66 188 42 187 25 184C27 195 34 202 46 202H${r}z` : `M${x} 188H${r}V202H${x}z`;
+const stripe = engine ? `M${r} 138.500H232C168 138.500 96 148 27 176` : `M${x} 138.500H${r}`;
+const bogies = [engine ? 176 : x + 46, r - 46];
+
+// The lights behind the glass come up when it is this carriage's turn.
+const from = turn(i);
+const to = turn(i + 1);
+const lights = moves(`lights-${i}`, [
+  [0, "opacity:.25"],
+  [from - 0.5, "opacity:.25"],
+  [from + 0.2, "opacity:1"],
+  [to, "opacity:1"],
+  [to + 0.8, "opacity:.25"],
+  [LOOP, "opacity:.25"],
+]);
+---
+
+<style is:inline set:html={lights} />
+<a href={href} aria-label={`${name}: ${line}`} class:list={["car", look]} data-car={i}>
+  {
+    bogies.map((b) => (
+      <>
+        <path d={`M${b - 34} 198h68l-5 9h-58z`} fill="#150f3b" />
+        {[b - 17, b + 17].map((w) => (
+          <g transform={`translate(${w} 204.500)`}>
+            <circle r="10" fill="#150f3b" />
+            <circle r="8.400" fill="none" stroke="#a79eec" stroke-width="1.300" />
+            <g class="wheel"><path d="M-5 0a5 5 0 0 1 5-5M5 0a5 5 0 0 1-5 5" fill="none" stroke="#7668d2" stroke-width="1.400" stroke-linecap="round" /></g>
+            <circle r="1.800" fill="#a79eec" />
+          </g>
+        ))}
+      </>
+    ))
+  }
+
+  <clipPath id={`tr-body-${i}`}><path d={body}></path></clipPath>
+  <path d={body} fill={`url(#tr-body-${look})`}></path>
+  <g clip-path={`url(#tr-body-${i})`}>
+    <rect x={engine ? 12 : x} y="54" width={engine ? r - 12 : r - x} height="13" fill={`url(#tr-roof-${look})`}></rect>
+    <path d={`M${roof} 67.500H${r}`} stroke="#fff" stroke-opacity={look === "white" ? 0.95 : 0.28}></path>
+    <path d={skirt} fill={`url(#tr-skirt-${look})`}></path>
+    <path d={stripe} fill="none" stroke={look === "white" ? "#5948d2" : "#b3a9f7"} stroke-width="3"></path>
+  </g>
+
+  <clipPath id={`tr-glass-${i}`}><path d={glass}></path></clipPath>
+  <g clip-path={`url(#tr-glass-${i})`}>
+    <path d={glass} fill="url(#tr-glass)"></path>
+    <rect class={`tr-lights-${i}`} x={roof} y="70" width={r - roof} height="62" fill="url(#tr-lit)"></rect>
+    <g class="sheen"><use href="#tr-sheen"></use></g>
+    <TrainWindow show={show} i={i} x={text} />
+    <path d={`M${roof} 70.700H${r}`} stroke="#fff" stroke-opacity=".22" stroke-width="1.400"></path>
+  </g>
+
+  {
+    engine && (
+      <>
+        <path d="M62 158.500C74 147.500 96 137 120 129.500C123 128.600 124 131.500 121.500 133C104 142.500 84 152 66 161.500C62.500 163.200 59.500 161 62 158.500z" fill="#1a1444" />
+        <path d="M69 156.500C82 147.500 98 139.500 114 133.800" fill="none" stroke="#fff" stroke-width="2.400" stroke-linecap="round" />
+        <ellipse cx="76" cy="152" rx="42" ry="15" transform="rotate(-28 76 152)" fill="#fff" opacity=".42" filter="url(#tr-glow)" />
+        <path d="M221 70L203 109" stroke="#8d82dc" stroke-opacity=".55" stroke-width="1.400" />
+        <path d="M168 98C186 84 204 77 226 74" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="2" stroke-linecap="round" />
+        <path d="M256 55.200C208 55.600 174 68 140 94" fill="none" stroke="#fff" stroke-width="1.600" stroke-opacity=".9" />
+      </>
+    )
+  }
+  {look === "open" && <path d={body} fill="none" stroke="#e7e3ff" stroke-width="1.800" stroke-dasharray="7 5" />}
+
+  <text x={text} y={MID + 60.5} class="name">{name}</text>
+  <text x={text} y={MID + 78.5} class="line">{line}</text>
+  <path d={body} class="ring"></path>
+</a>
+{
+  !last && (
+    <>
+      <rect x={r - 1} y="62" width="8" height="132" fill="#150f3b" />
+      <path d={`M${r + 1.5} 64v128M${r + 4.5} 64v128`} stroke="#4a3fa0" />
+    </>
+  )
+}
+
+<style>
+  .name {
+    fill: var(--ink);
+    font: 620 18.5px var(--font-display);
+    letter-spacing: -0.45px;
+  }
+  .line {
+    fill: #4b4478;
+    font: 520 13.6px var(--font-sans);
+  }
+  :is(.violet, .open) .name {
+    fill: #fff;
+  }
+  :is(.violet, .open) .line {
+    fill: #dedaff;
+  }
+  /* The keyboard's ring follows the carriage. The browser's own would go round the glass's hidden shine. */
+  .car:focus-visible {
+    outline: none;
+  }
+  .ring {
+    fill: none;
+  }
+  .car:focus-visible .ring {
+    stroke: var(--ink);
+    stroke-width: 4;
+  }
+  .car:is(.violet, .open):focus-visible .ring {
+    stroke: #fff;
+  }
+  .car:is(:hover, :focus-visible) .name {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+</style>

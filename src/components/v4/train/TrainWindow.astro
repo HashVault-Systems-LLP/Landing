@@ -1,0 +1,230 @@
+---
+// What is going on behind the glass of one carriage: 200 wide from `x`, around the middle line.
+// Every window tells its part of the same story on the train's timetable (lib/train.ts).
+import { train } from "../../../content/home";
+import { FIXED, LOOP, MID, moves, PROVEN, redone, turn } from "../../../lib/train";
+
+export type Show = keyof typeof train.cars;
+interface Props {
+  show: Show;
+  /** Which carriage this is, counted from the engine. */
+  i: number;
+  x: number;
+}
+const { show, i, x } = Astro.props;
+const a = turn(i);
+
+const hidden = "opacity:0;transform:scale(.3)";
+const shown = "opacity:1;transform:scale(1)";
+const flat = "transform:scaleX(0)";
+const wide = "transform:scaleX(1)";
+
+// Managed security: twelve marks for the months, six on each side of the shield.
+const months = Array.from({ length: 12 }, (_, n) => (n < 6 ? 6 + n * 11.5 : 136.5 + (n - 6) * 11.5));
+const team = [78, 112, 146, 180];
+const steps = [["Found", 19], ["Proven", 73], ["Fixed", 127], ["Closed", 181]] as const;
+const endless = `M${x + 100} ${MID}c13-17 24-21 35-21a21 21 0 0 1 0 42c-11 0-22-4-35-21s-24-21-35-21a21 21 0 0 0 0 42c11 0 22-4 35-21z`;
+
+const motion: Partial<Record<Show, string[]>> = {
+  // An agent finds a way in, a person proves it.
+  pentest: [
+    redone("reach", a, a + 0.1, flat, wide, 0.6),
+    redone("pass-on", a, a + 1.1, flat, wide, 0.6),
+    redone("analyst", a, a + 1.8, "opacity:.3", "opacity:1"),
+    redone("proven", a, PROVEN, hidden, shown),
+    moves("weak", [
+      [0, "stroke:#cfc9fa"],
+      [a + 0.6, "stroke:#cfc9fa"],
+      [a + 0.9, "stroke:#ff6b6c"],
+      [FIXED, "stroke:#ff6b6c"],
+      [FIXED + 0.4, "stroke:#cfc9fa"],
+      [LOOP, "stroke:#cfc9fa"],
+    ]),
+    moves("ring", [
+      [0, "opacity:0;transform:scale(.6)"],
+      [a + 0.6, "opacity:0;transform:scale(.6)"],
+      [a + 1, shown],
+      [FIXED, shown],
+      [FIXED + 0.4, "opacity:0;transform:scale(1.1)"],
+      [LOOP, "opacity:0;transform:scale(.6)"],
+    ]),
+  ],
+  // An agent goes round all year, and the way in gets closed.
+  managed: [
+    redone("tick", a, FIXED + 0.2, "stroke-dashoffset:22;opacity:0", "stroke-dashoffset:0;opacity:1", 0.5),
+    moves("shield", [
+      [0, "stroke:#fff"],
+      [a - 0.3, "stroke:#fff"],
+      [a, "stroke:#ff6b6c"],
+      [FIXED, "stroke:#ff6b6c"],
+      [FIXED + 0.4, "stroke:#fff"],
+      [LOOP, "stroke:#fff"],
+    ]),
+    moves("round", [
+      [0, "transform:translateX(0);opacity:0"],
+      [a - 0.1, "transform:translateX(0);opacity:0"],
+      [a + 0.15, "opacity:1"],
+      [a + 2.8, "opacity:1"],
+      [a + 3.1, "transform:translateX(206px);opacity:0"],
+      [LOOP, "transform:translateX(206px);opacity:0"],
+    ]),
+    ...months.map((d, n) => redone(`month-${n}`, a, a + 0.05 + (d / 206) * 3.1, "opacity:.24", "opacity:1", 0.25)),
+  ],
+  // A trick message goes up, and one by one the team sees through it.
+  training: [
+    redone("trick", a, a + 0.4, "opacity:0;transform:scale(.4)", shown),
+    ...team.map((_, n) => redone(`person-${n}`, a, a + 0.9 + n * 0.45, "fill:#9c92e6", "fill:#fff", 0.25)),
+  ],
+  // Every step of one problem, in order.
+  central: [
+    moves("line", [
+      [0, wide],
+      [a - 0.35, wide],
+      [a - 0.1, flat],
+      [a + 0.3, flat],
+      [a + 2.6, wide],
+      [LOOP, wide],
+    ]),
+    ...steps.map((_, n) => redone(`step-${n}`, a, a + 0.1 + n * 0.77, hidden, shown)),
+  ],
+};
+const css = motion[show]?.join("");
+---
+
+{css && <style is:inline set:html={css} />}
+
+{/* The engine: what the agents are doing right now, and a mark for each thing they check */}
+{
+  show === "agents" && (
+    <>
+      <use href="#tr-agent" transform={`translate(${x + 31} ${MID - 4}) scale(.86)`} />
+      <text x={x + 57} y={MID - 4} class="says" data-says={JSON.stringify(train.says)}>{train.says[1]}</text>
+      {train.things.map((_, n) => <rect class="seg" x={x + 57 + n * 40} y={MID + 10} width="35" height="5" rx="2.5" fill="#fff" fill-opacity=".2" />)}
+    </>
+  )
+}
+
+{
+  show === "pentest" && (
+    <>
+      <path d={`M${x + 46} ${MID}h28M${x + 126} ${MID}h28`} stroke="#7668d2" stroke-width="2" stroke-linecap="round" />
+      <path class="tr-reach from-left" d={`M${x + 46} ${MID}h28`} stroke="#fff" stroke-width="2" stroke-linecap="round" />
+      <path class="tr-pass-on from-left" d={`M${x + 126} ${MID}h28`} stroke="#fff" stroke-width="2" stroke-linecap="round" />
+      <use href="#tr-agent" transform={`translate(${x + 21} ${MID}) scale(-.94 .94)`} />
+      <g transform={`translate(${x + 85.6} ${MID - 14.4}) scale(1.2)`}>
+        <path class="tr-weak" d="M5.200 3h13.600A2.200 2.200 0 0 1 21 5.200v3.400a2.200 2.200 0 0 1-2.200 2.200H5.200A2.200 2.200 0 0 1 3 8.600V5.200A2.200 2.200 0 0 1 5.200 3ZM5.200 13.200h13.600a2.200 2.200 0 0 1 2.200 2.200v3.400a2.200 2.200 0 0 1-2.200 2.200H5.200A2.200 2.200 0 0 1 3 18.800v-3.400a2.200 2.200 0 0 1 2.200-2.200ZM7 6.900h.01M7 17.100h.01M12 6.900h5M12 17.100h5" fill="none" stroke="#cfc9fa" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+      <circle class="tr-ring centred" cx={x + 100} cy={MID} r="23" fill="#ff6b6c" fill-opacity=".16" stroke="#ff6b6c" stroke-width="1.600" />
+      <g class="tr-analyst">
+        <circle cx={x + 176} cy={MID} r="17" fill="#fff" fill-opacity=".1" stroke="#fff" stroke-width="1.700" />
+        <use href="#tr-person" transform={`translate(${x + 176} ${MID}) scale(1.25)`} fill="#fff" />
+      </g>
+      <g class="tr-proven centred">
+        <circle cx={x + 190} cy={MID - 13} r="7.600" fill="#fff" />
+        <use href="#tr-check" x={x + 189.6} y={MID - 13} stroke="#43349f" stroke-width="1.900" />
+      </g>
+    </>
+  )
+}
+
+{
+  show === "managed" && (
+    <>
+      {months.map((d, n) => <rect class={`tr-month-${n}`} x={x + d - 1.5} y={MID - 2} width="3" height="18" rx="1.500" fill="#cfc9fa" />)}
+      <g class="tr-round moving">
+        <use href="#tr-agent" transform={`translate(${x - 3} ${MID - 15}) scale(-.6 .6)`} />
+      </g>
+      <g transform={`translate(${x + 100} ${MID})`}>
+        <path class="tr-shield" d="M0-22c5 4.200 11 6 17.500 6.200C18 1.500 11.500 15 0 21.500-11.500 15-18 1.500-17.500-15.800-11-16-5-17.800 0-22z" fill="#33277f" stroke="#fff" stroke-width="2" stroke-linejoin="round" />
+        <path class="tr-tick" d="M-7 .5l5 5.200 9.500-10.500" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="22" />
+      </g>
+    </>
+  )
+}
+
+{
+  show === "training" && (
+    <>
+      <rect x={x + 4} y={MID - 20} width="50" height="38" rx="4" fill="#fff" fill-opacity=".1" stroke="#cfc9fa" stroke-width="1.600" />
+      <g fill="none" stroke="#fff" stroke-width="1.800" stroke-linejoin="round" stroke-linecap="round">
+        <rect x={x + 16} y={MID - 10} width="26" height="18" rx="2.500" />
+        <path d={`M${x + 17} ${MID - 8}l12 8.500 12-8.500`} />
+      </g>
+      <circle class="tr-trick centred" cx={x + 43} cy={MID - 10} r="5" fill="#ff6b6c" />
+      {team.map((d, n) => (
+        <g class={`tr-person-${n}`} fill="#fff" transform={`translate(${x + d} ${MID + 3})`}>
+          <rect x="1" y="-5" width="13" height="36" rx="5.500" fill="#5b4dbd" />
+          <circle cx="-2.500" cy="-10" r="6.200" />
+          <path d="M-12 29c0-7-.5-12 .8-18C-9.800 3.800-6 .4-1.200.4 5 .4 8.500 4.600 8.800 12L9 29z" />
+        </g>
+      ))}
+    </>
+  )
+}
+
+{
+  show === "central" && (
+    <>
+      <path d={`M${x + 19} ${MID - 9}h162`} stroke="#8d82dc" stroke-width="2" />
+      <path class="tr-line from-left" d={`M${x + 19} ${MID - 9}h162`} stroke="#fff" stroke-width="2" />
+      {steps.map(([name, d], n) => (
+        <>
+          <circle cx={x + d} cy={MID - 9} r="9" fill="#1d1650" stroke="#8d82dc" stroke-width="1.800" />
+          <g class={`tr-step-${n} centred`}>
+            <circle cx={x + d} cy={MID - 9} r="10" fill={n ? "#fff" : "#ff6b6c"} />
+            {n === 0 && <path d={`M${x + d} ${MID - 13.8}v5M${x + d} ${MID - 5}h.01`} stroke="#100d2b" stroke-width="2.200" stroke-linecap="round" />}
+            {n === 1 && <use href="#tr-person" transform={`translate(${x + d} ${MID - 9.4}) scale(.86)`} fill="#43349f" />}
+            {n > 1 && <use href="#tr-check" x={x + d} y={MID - 9} stroke="#43349f" stroke-width="2" />}
+          </g>
+          <text x={x + d} y={MID + 21} text-anchor="middle" class="step">{name}</text>
+        </>
+      ))}
+    </>
+  )
+}
+
+{/* ArxContinuum: agents on a loop with no end */}
+{
+  show === "continuum" && (
+    <>
+      <path d={endless} fill="none" stroke="#8d82dc" stroke-width="2" />
+      <path class="endless" pathLength="100" d={endless} fill="none" stroke="#fff" stroke-width="3.400" stroke-linecap="round" stroke-dasharray="8 25.3333" />
+    </>
+  )
+}
+
+<style>
+  .says {
+    fill: #fff;
+    font: 600 15px var(--font-sans);
+  }
+  .says[data-tone="risk"] {
+    fill: #ff9d9a;
+  }
+  .step {
+    fill: #fff;
+    font: 600 11.6px var(--font-sans);
+  }
+  .centred {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .from-left {
+    transform-box: fill-box;
+    transform-origin: left;
+  }
+  .endless {
+    animation: endless 8.5s linear infinite;
+  }
+  @keyframes endless {
+    to {
+      stroke-dashoffset: -100;
+    }
+  }
+  /* The still picture has no agent on its rounds: it would stand on the edge of the glass. */
+  @media (prefers-reduced-motion: reduce) {
+    .moving {
+      display: none;
+    }
+  }
+</style>

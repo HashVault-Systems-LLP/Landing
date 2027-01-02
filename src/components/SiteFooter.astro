@@ -1,5 +1,6 @@
 ---
 import { company, contactEmail, discordUrl, footer } from "../content/site";
+import FooterName from "./FooterName.astro";
 
 const year = new Date().getFullYear();
 ---
@@ -55,13 +56,14 @@ const year = new Date().getFullYear();
       <p>© {year} {company.legalName}, {company.location}</p>
       <p><a href="/privacy" class="hover:text-fg">Privacy</a></p>
     </div>
+    <div class="mt-10 lg:mt-12"><FooterName /></div>
   </div>
 </footer>
 
 <style>
-  /* The page above melts into this ink, so its light sits low, away from the seam. */
+  /* The page above melts into this ink, so its light sits low, behind the name. */
   footer::before {
-    background: radial-gradient(44rem 28rem at 88% 96%, rgb(89 72 210 / 0.34), rgb(89 72 210 / 0.12) 38%, transparent 72%);
+    background: radial-gradient(64rem 24rem at 50% 88%, rgb(89 72 210 / 0.42), rgb(89 72 210 / 0.15) 42%, transparent 74%);
   }
   .foot-link {
     background: linear-gradient(var(--coral-hi), var(--coral-hi)) 0 100% / 0 1px no-repeat;

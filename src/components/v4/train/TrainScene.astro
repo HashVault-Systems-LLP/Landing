@@ -1,0 +1,412 @@
+---
+// The home page's picture: a train of what we offer crosses a bridge in the clouds, with AI agents
+// at its front. They fly ahead, check what hangs under the arches, and the engine's window says what
+// they are doing. One thing has a way in: the carriages prove it, fix it and try it again. The train
+// rolls through and the next one comes; it never stands still. Reduced motion shows one still moment.
+import { offers } from "../../../content/offers";
+import { centralStatus } from "../../../content/site";
+import { train } from "../../../content/home";
+import { BAY, END, HANG, IN, left, LOOP, moves, OUT, rides, right, turn } from "../../../lib/train";
+import AgentCraft from "../AgentCraft.astro";
+import TrainCar from "./TrainCar.astro";
+import TrainThings from "./TrainThings.astro";
+
+const cars = [
+  { show: "agents", look: "white" },
+  { show: "pentest", look: "white" },
+  { show: "managed", look: "white" },
+  { show: "training", look: "white" },
+  { show: "central", look: "violet" },
+  { show: "continuum", look: "open" },
+] as const;
+
+// Under the train, on the edge of the bridge: which carriages are for sale and which are still to come.
+const status = (kind: string, state: string) => `${kind}, ${state[0]!.toLowerCase()}${state.slice(1)}`;
+const today = offers.pentest.status;
+const labels = [
+  { from: 0, to: 0, text: train.first },
+  { from: 1, to: 3, text: status("Services", today), only: "wide" },
+  ...[1, 2, 3].map((i) => ({ from: i, to: i, text: status("Service", today), only: "narrow" })),
+  { from: 4, to: 4, text: status("Product", centralStatus) },
+  { from: 5, to: 5, text: status("Product", offers.platform.status) },
+].map((l) => {
+  // About how wide the words are, so the line can start after them.
+  const wide = [...l.text].reduce((w, c) => w + ("fijlrt ,I".includes(c) ? 4 : c === "m" || c === "w" || c === "A" ? 11 : 7.6), 0);
+  return { ...l, x: left(l.from) + 19, line: left(l.from) + 31 + wide, end: right(l.to) - 19 };
+});
+
+const motion = [
+  rides,
+  // A light runs along the train to whichever carriage has its turn.
+  moves("light", [
+    [0, "transform:translateX(0);opacity:0"],
+    [IN, "transform:translateX(0);opacity:0"],
+    [IN + 0.6, "opacity:1"],
+    [turn(1), `transform:translateX(${right(0) - left(0)}px)`],
+    [OUT - 0.5, "opacity:1"],
+    [OUT, `transform:translateX(${END - left(0)}px);opacity:0`],
+    [LOOP, `transform:translateX(${END - left(0)}px);opacity:0`],
+  ]),
+  moves("labels", [
+    [0, "opacity:0"],
+    [IN - 1.4, "opacity:0"],
+    [IN - 0.3, "opacity:1"],
+    [OUT + 0.3, "opacity:1"],
+    [OUT + 1.4, "opacity:0"],
+    [LOOP, "opacity:0"],
+  ]),
+].join("");
+
+// ---------- The bridge: one arch, used again and again ----------
+const arches = Array.from({ length: 11 }, (_, i) => (i - 4) * BAY);
+const R = 124;
+const spring = 252 + R;
+const opening = (shift: number) => `M${BAY / 2 - R + shift} 560V${spring}a${R} ${R} 0 0 1 ${2 * R} 0V560z`;
+
+// ---------- The agents, which the script below flies ----------
+/** Where the ten at work hover, two to a thing. Also where they are when scripts are off. */
+const crew = Array.from({ length: 10 }, (_, n) => ({ x: BAY / 2 + (n >> 1) * BAY + (n % 2 ? 83 : -83), y: HANG + (n % 2 ? 9 : 27), flip: n % 2 ? 1 : -1 }));
+
+type Stop = [offset: number, color: string, opacity?: number];
+const paints: { id: string; across?: boolean; stops: Stop[] }[] = [
+  { id: "body-white", stops: [[0, "#fff"], [0.55, "#fbfaff"], [0.84, "#ebe6fd"], [1, "#cfc6f5"]] },
+  { id: "body-violet", stops: [[0, "#7a69ea"], [0.5, "#5443c6"], [1, "#372a92"]] },
+  { id: "body-open", stops: [[0, "#5e4fc4", 0.9], [1, "#372a92", 0.9]] },
+  { id: "roof-white", stops: [[0, "#c9c0f5"], [0.45, "#f4f1ff"], [1, "#e2dcfb"]] },
+  { id: "roof-violet", stops: [[0, "#9d90f6"], [1, "#6a59dc"]] },
+  { id: "roof-open", stops: [[0, "#8d80e6", 0.5], [1, "#6a59dc", 0.3]] },
+  { id: "skirt-white", stops: [[0, "#5948d2"], [1, "#392c9b"]] },
+  { id: "skirt-violet", stops: [[0, "#2d2179"], [1, "#1f1660"]] },
+  { id: "skirt-open", stops: [[0, "#2d2179", 0.7], [1, "#1f1660", 0.7]] },
+  { id: "glass", stops: [[0, "#120d36"], [1, "#2a2070"]] },
+  { id: "lit", stops: [[0, "#8273f0", 0.62], [0.5, "#5545c4", 0.42], [1, "#3b2e9c", 0.5]] },
+  { id: "stone", stops: [[0, "#c9c0f4"], [0.22, "#a89ce6"], [1, "#8073d0"]] },
+  { id: "inner", stops: [[0, "#54459f"], [1, "#6a5bbd"]] },
+  { id: "deck", stops: [[0, "#4f3fbe"], [1, "#3a2d9c"]] },
+  { id: "fade", stops: [[0, "#fff"], [0.66, "#fff"], [0.97, "#000"], [1, "#000"]] },
+  { id: "beam", across: true, stops: [[0, "#fff", 0], [1, "#fff", 0.75]] },
+  { id: "trail", across: true, stops: [[0, "#fff", 0.8], [1, "#fff", 0]] },
+  { id: "light", across: true, stops: [[0, "#fff", 0], [0.8, "#fff"], [1, "#fff"]] },
+];
+---
+
+<div class="train" data-train style={`--loop:${LOOP}s`}>
+  <style is:inline set:html={motion} />
+  <svg viewBox="0 50 1440 425" role="group" aria-label={train.label} data-signs={JSON.stringify(train.signs)}>
+    <defs>
+      {
+        paints.map(({ id, across, stops }) => (
+          <linearGradient id={`tr-${id}`} x2={across ? 1 : 0} y2={across ? 0 : 1}>
+            {stops.map(([offset, color, opacity]) => <stop offset={offset} stop-color={color} stop-opacity={opacity} />)}
+          </linearGradient>
+        ))
+      }
+      <filter id="tr-glow" x="-60%" y="-200%" width="220%" height="500%"><feGaussianBlur stdDeviation="7"></feGaussianBlur></filter>
+      <filter id="tr-shadow" x="-5%" y="-200%" width="110%" height="500%"><feGaussianBlur stdDeviation="4"></feGaussianBlur></filter>
+      <mask id="tr-mist" maskUnits="userSpaceOnUse" x="-1200" y="0" width="3900" height="480"><rect x="-1200" y="0" width="3900" height="480" fill="url(#tr-fade)"></rect></mask>
+      <AgentCraft id="tr-agent" />
+      <g id="tr-person"><circle cy="-4.200" r="3.700"></circle><path d="M-7 7.500C-7 2.500-4 .8 0 .8s7 1.700 7 6.700z"></path></g>
+      <path id="tr-check" d="M-3.800 .2l2.800 2.900 5-5.600" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path id="tr-sheen" d={Array.from({ length: 11 }, (_, n) => (n - 5) * 420).map((x) => `M${x + 60} 132l34-62h70l-34 62zM${x + 148} 132l34-62h16l-34 62z`).join("")} fill="#fff" fill-opacity=".05"></path>
+      <clipPath id="tr-opening"><path d={opening(0)}></path></clipPath>
+      <g id="tr-arch">
+        <path d={`M0 236H${BAY}V560H0z ${opening(0)}`} fill-rule="evenodd" fill="url(#tr-stone)"></path>
+        <path d={`${opening(0)} ${opening(13)}`} fill-rule="evenodd" fill="url(#tr-inner)" clip-path="url(#tr-opening)"></path>
+        <path d={`M${BAY / 2 - R - 6} 560V${spring}a${R + 6} ${R + 6} 0 0 1 ${2 * R + 12} 0V560`} fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="1.400"></path>
+        <path d={`M-29 ${spring}h58`} stroke="#fff" stroke-opacity=".5" stroke-width="2"></path>
+      </g>
+    </defs>
+
+    <g class="world">
+      <g aria-hidden="true">{[0, 1, 2].map(() => <g class="agent passing"><path class="trail" d="M14-1.600h88.400a1.600 1.600 0 0 1 0 3.200H14z" fill="url(#tr-trail)" /><use href="#tr-agent" transform="scale(.6)" /></g>)}</g>
+      <TrainThings />
+      <g aria-hidden="true">
+        {
+          crew.map(({ x, y, flip }) => (
+            <g class="agent crew" transform={`translate(${x} ${y}) scale(${flip} 1)`}>
+              <path class="trail" d="M14-1.600h88.400a1.600 1.600 0 0 1 0 3.200H14z" fill="url(#tr-trail)" opacity="0" />
+              <path class="beam" d="M-14-1L-92-30V30z" fill="url(#tr-beam)" opacity=".6" />
+              <use href="#tr-agent" transform="scale(.95)" />
+            </g>
+          ))
+        }
+        <g class="bridge" mask="url(#tr-mist)">
+          {arches.map((x) => <use href="#tr-arch" x={x} />)}
+          <rect x="-1200" y="216" width="3900" height="27" fill="url(#tr-deck)"></rect>
+          <rect x="-1200" y="216" width="3900" height="3.400" fill="#efebff"></rect>
+          <path d="M-1200 243.600H2700" stroke="#efebff" stroke-width="1.400"></path>
+        </g>
+        <rect x="-1200" y="214.500" width="3900" height="2.600" fill="#43349f"></rect>
+      </g>
+    </g>
+
+    <g class="drive">
+      <rect x="40" y="211" width={END - 40} height="7" rx="3" fill="#1a1444" opacity=".5" filter="url(#tr-shadow)" aria-hidden="true"></rect>
+      <g class="sway">
+        {cars.map((c, i) => <TrainCar i={i} {...c} />)}
+        <g class="tr-light light" aria-hidden="true"><rect x={left(0) - 50} y="136.500" width="74" height="4" rx="2" fill="url(#tr-light)"></rect></g>
+      </g>
+      <g class="tr-labels">
+        {
+          labels.map(({ text, x, line, end, ...l }) => (
+            <g class={"only" in l ? l.only : undefined}>
+              <text x={x} y="235.500" class="label">{text}</text>
+              <path d={`M${line} 231H${end}M${end} 227.500v7`} stroke="#b3a9f7" stroke-opacity=".8" fill="none" />
+            </g>
+          ))
+        }
+      </g>
+    </g>
+
+    <g aria-hidden="true">
+      <!-- The way in, on its way up to the analyst -->
+      <g class="problem" opacity="0"><circle r="11" fill="#ff6b6c" opacity=".35"></circle><circle r="5" fill="#ff6b6c" stroke="#fff" stroke-width="1.600"></circle></g>
+      {[0, 1, 2, 3, 4].map(() => <g class="agent ahead"><path class="trail" d="M14-1.600h88.400a1.600 1.600 0 0 1 0 3.200H14z" fill="url(#tr-trail)" /><use href="#tr-agent" transform="scale(1.05)" /></g>)}
+    </g>
+  </svg>
+</div>
+
+<script>
+  import { AGAIN, BAY, CHECK, FIXED, FOUND, HANG, IN, LOOP, NARROW, OUT, SAYS, turn } from "../../../lib/train";
+
+  const scene = document.querySelector<HTMLElement>("[data-train]")!;
+  const all = <T extends Element = SVGElement>(q: string) => [...scene.querySelectorAll<T>(q)];
+  const svg = scene.querySelector("svg")!;
+  const drive = scene.querySelector<SVGElement>(".drive")!;
+  const words = scene.querySelector<SVGTextElement>("[data-says]")!;
+  const alarm = scene.querySelector<SVGElement>(".alarm")!;
+  const problem = scene.querySelector<SVGElement>(".problem")!;
+  const cars = all<SVGAElement>("[data-car]");
+  const things = all<SVGAElement>(".thing");
+  const marks = all(".seg");
+  const signs = all(".sign").map((el) => ({ el, text: el.querySelector(".state")! }));
+  const agents = (kind: string) => all(`.${kind}`).map((el, n) => ({ el, n, trail: el.querySelector(".trail")!, beam: el.querySelector(".beam") }));
+  const [crew, passing, ahead] = [agents("crew"), agents("passing"), agents("ahead")];
+  const says: string[] = JSON.parse(words.dataset.says!);
+  const called: Record<string, string> = JSON.parse(svg.dataset.signs!);
+
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const narrow = matchMedia(NARROW);
+  const clamp = (v: number) => Math.min(1, Math.max(0, v));
+  const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+  const put = (el: Element, x: number, y: number, more = "") => el.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)})${more}`);
+  const fade = (el: Element, v: number) => el.setAttribute("opacity", v.toFixed(2));
+
+  let side = 0;
+  const measure = () => {
+    // On very wide screens the picture stops growing: how much sky there is on each side of it.
+    side = Math.max(0, (innerWidth - 1680) / 2 / (1680 / 1440));
+    // On small ones some of what hangs under the bridge is out of view, so the keyboard skips it.
+    for (const thing of things) {
+      const box = thing.getBoundingClientRect();
+      thing.setAttribute("tabindex", box.left < 0 || box.right > innerWidth ? "-1" : "0");
+    }
+  };
+  measure();
+  addEventListener("resize", measure);
+
+  let said = -1;
+  const say = (i: number) => {
+    if (i === said) return;
+    said = i;
+    words.textContent = says[i]!;
+    words.dataset.tone = SAYS[i] === FOUND ? "risk" : "";
+    if (!still) words.animate([{ opacity: 0, transform: "translateY(6px)" }, {}], { duration: 350, easing: "cubic-bezier(.2,.8,.3,1)" });
+  };
+
+  /** Draws one moment. `t` is the train's own clock; `now` keeps running, so agents hover while the train is held. */
+  const draw = (t: number, now: number) => {
+    say(SAYS.findLastIndex((from) => from <= t));
+
+    signs.forEach(({ el, text }, k) => {
+      const weak = k === 2; // the servers
+      const done = weak ? FOUND : IN + k * CHECK + 1.4;
+      const state = t < done ? "checking" : !weak || t >= AGAIN ? "safe" : t < FIXED ? "open" : "again";
+      if (el.dataset.state !== state) {
+        el.dataset.state = state;
+        text.textContent = called[state]!;
+      }
+      marks[k]!.setAttribute("fill", state === "open" ? "#ff6b6c" : "#fff");
+      marks[k]!.setAttribute("fill-opacity", String(t >= done ? 1 : t >= IN + k * CHECK ? 0.5 + 0.2 * Math.sin(t * 8) : 0.2));
+    });
+    alarm.style.opacity = t >= FOUND && t < FIXED ? String(0.8 + 0.2 * Math.sin(now * 5)) : "";
+
+    // Ten at work: in fast from the right, two to each thing, and gone just ahead of the train.
+    for (const { el, n, trail, beam } of crew) {
+      const right = n % 2 === 1;
+      const home = BAY / 2 + (n >> 1) * BAY + (right ? 83 : -83);
+      const from = 1520 + side + n * 22;
+      const come = still ? 1 : 1 - (1 - clamp((t - 0.15 - n * 0.05) / (1.1 + ((from - home) / 1400) * 1.5))) ** 3;
+      const go = still ? 0 : clamp((t - OUT + 0.5 - n * 0.07) / 1.9) ** 3;
+      const x = mix(mix(from, home, come), -180 - side, go);
+      const flying = Math.max(1 - come, Math.min(1, go * 9));
+      const y = HANG + (right ? 9 : 27) + Math.sin(now * 1.7 + n * 1.3) * 11 * (1 - flying) + Math.sin(x / 90 + n) * 16 * Math.min(1, flying * 2.2);
+      // The ones on the left turn round to face what they check.
+      const face = right ? 1 : mix(-1, 1, clamp(flying * 7));
+      put(el, x, y, ` scale(${(Math.abs(face) < 0.08 ? 0.08 : face).toFixed(3)} 1)`);
+      fade(trail, clamp(flying * 1.6));
+      fade(beam!, clamp(1 - flying * 8) * (0.62 + 0.2 * Math.sin(now * 2.3 + n)));
+      beam!.setAttribute("transform", `rotate(${(Math.sin(now * 1.25 + n * 0.9) * 15).toFixed(1)})`);
+    }
+
+    // Three more pass by, far below, all the time.
+    const span = 1840 + side * 2;
+    for (const { el, n } of passing) put(el, 1640 + side - ((t * ((span * (n === 1 ? 3 : 2)) / LOOP) + n * span * 0.37) % span), [430, 418, 446][n]! + Math.sin(now * 0.9 + n * 2) * 9);
+
+    // Five fly ahead of the engine.
+    const nose = still ? -400 : new DOMMatrix(getComputedStyle(drive).transform).e;
+    for (const { el, n, trail } of ahead) {
+      const [dx, y] = ([[62, 168], [118, 120], [132, 188], [204, 150], [262, 104]] as const)[n]!;
+      put(el, 24 + nose - dx - (t > OUT ? clamp((t - OUT) / 1.2) * 40 : 0), y + Math.sin(now * 3 + n * 1.7) * 5);
+      fade(trail, 0.9 * Math.max(clamp((IN - t) / 1.6), clamp((t - OUT) / 0.8)));
+    }
+
+    // The way in goes up from the servers to the analyst's window.
+    const k = clamp((t - turn(1) + 0.75) / 1.25);
+    const eased = k * k * (3 - 2 * k);
+    fade(problem, k > 0 && k < 1 && !narrow.matches ? Math.min(1, k * 8, (1 - k) * 6) : 0);
+    put(problem, mix(BAY * 2.5, 615 + nose, eased), mix(276, 101, eased));
+  };
+
+  if (still) draw(FOUND + 5.2, 1);
+  else {
+    const moving = () => scene.getAnimations({ subtree: true }).filter((a): a is CSSAnimation => a instanceof CSSAnimation && a.animationName.startsWith("tr-"));
+    // The light along the train moves the same way on every screen, so it is the clock.
+    const light = scene.querySelector(".light")!.getAnimations()[0]!;
+    const clock = () => (Number(light.currentTime) / 1000) % LOOP;
+
+    // Draw, and run at all, only while it is on screen.
+    let frame = 0;
+    const loop = (ms: number) => {
+      draw(clock(), ms / 1000);
+      frame = requestAnimationFrame(loop);
+    };
+    new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(frame);
+      scene.toggleAttribute("data-away", !e!.isIntersecting);
+      if (e!.isIntersecting) frame = requestAnimationFrame(loop);
+    }).observe(scene);
+
+    // Turning a tablet swaps the ride for the other one: keep it on the same second.
+    narrow.addEventListener("change", async () => {
+      await Promise.all(moving().map((a) => a.ready));
+      moving().forEach((a) => (a.currentTime = light.currentTime));
+    });
+
+    // Resting on a carriage holds the train, but only while it is rolling slowly.
+    const rolling = () => clock() >= IN && clock() <= OUT;
+    const hold = (on: boolean) => scene.toggleAttribute("data-held", on);
+    cars.forEach((car, i) => {
+      car.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && hold(rolling()));
+      car.addEventListener("pointerleave", () => hold(false));
+      car.addEventListener("blur", () => hold(false));
+      car.addEventListener("focus", () => {
+        if (!car.matches(":focus-visible")) return;
+        // Tabbing to a carriage that is not in view brings it there.
+        const box = car.querySelector(".ring")!.getBoundingClientRect();
+        if (!rolling() || box.left < 0 || box.right > innerWidth) moving().forEach((a) => (a.currentTime = (turn(i + 1) - 1) * 1000));
+        hold(true);
+      });
+    });
+  }
+  scene.setAttribute("data-live", "");
+</script>
+
+<style>
+  .train {
+    --far: max(1760px, calc(42.86vw + 1040px));
+    width: min(100%, 1680px);
+    margin-inline: auto;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .label {
+    fill: #fff;
+    font: 580 13.8px var(--font-sans);
+  }
+  .narrow {
+    display: none;
+  }
+  .light {
+    filter: drop-shadow(0 0 5px #fff);
+  }
+  .drive {
+    animation: tr-drive var(--loop) infinite both;
+  }
+  .train :global(.wheel) {
+    animation: tr-roll var(--loop) infinite both;
+  }
+  .train :global(.sheen) {
+    animation: tr-sheen var(--loop) infinite both;
+  }
+  .sway {
+    animation: sway 2.6s ease-in-out infinite;
+  }
+  @keyframes sway {
+    50% {
+      transform: translateY(-0.7px);
+    }
+  }
+  .train:is([data-held], [data-away]) :global(*) {
+    animation-play-state: paused !important;
+  }
+  /* What flies past never gets in the way of a click. */
+  :is(.agent, .problem, .light) {
+    pointer-events: none;
+  }
+  /* The agents wait for the script: without it only the ones at work are drawn. */
+  :is(.passing, .ahead),
+  :global(html[data-js]) .train:not([data-live]) .agent {
+    visibility: hidden;
+  }
+  .train[data-live] .agent {
+    visibility: visible;
+  }
+
+  /* Small screens: drawn large, one carriage at a time, with the servers in the middle of the view. */
+  @media (max-width: 68.74rem) {
+    .train {
+      height: 540px;
+    }
+    svg {
+      width: 1800px;
+    }
+    .wide {
+      display: none;
+    }
+    .narrow {
+      display: inline;
+    }
+    .drive {
+      animation-name: tr-drive-narrow;
+    }
+    .train :global(.wheel) {
+      animation-name: tr-roll-narrow;
+    }
+    .world {
+      transform: translateX(calc(40vw - 730px));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .train :global(*) {
+      animation: none !important;
+    }
+    .light {
+      display: none;
+    }
+    /* The whole train, small enough to be seen from end to end. */
+    .drive {
+      transform: translate(8px, 37.5px) scale(0.826);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) and (max-width: 68.74rem) {
+    .drive {
+      transform: translateX(calc(40vw - 338px));
+    }
+  }
+</style>

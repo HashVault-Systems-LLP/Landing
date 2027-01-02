@@ -1,0 +1,141 @@
+---
+// The end of every page: our name, with AI agents running around it. Each one winds along the word,
+// in front of one letter and behind the next, and the letters it passes light up.
+// Reduced motion, or no scripts: the name fully lit, standing still.
+import AgentCraft from "./v4/AgentCraft.astro";
+
+// Where each letter starts and ends, measured from the font with its own spacing.
+const letters = [
+  ["H", -21.2, 0, 172],
+  ["a", 183.8, 192, 326],
+  ["s", 333.1, 340, 474],
+  ["h", 472.1, 491, 631],
+  ["V", 637.3, 642, 829],
+  ["a", 818.8, 827, 961],
+  ["u", 968, 984, 1121],
+  ["l", 1130.9, 1134, 1196],
+  ["t", 1205.4, 1207, 1312],
+] as const;
+---
+
+<svg viewBox="0 0 1312 320" class="name" data-name aria-hidden="true">
+  <defs><AgentCraft id="fn-agent" edge /></defs>
+  <g class="behind"></g>
+  {letters.map(([c, x]) => <text x={x} y="258" class="dim">{c}</text>)}
+  {letters.map(([c, x, from, to]) => <text x={x} y="258" class="lit" data-from={from} data-to={to}>{c}</text>)}
+  <g class="front">
+    {Array.from({ length: 7 }, () => <g class="runner" visibility="hidden"><path fill="#9f94eb" /><use href="#fn-agent" /></g>)}
+  </g>
+</svg>
+
+<script>
+  const svg = document.querySelector<SVGSVGElement>("[data-name]")!;
+  const [behind, front] = [svg.querySelector(".behind")!, svg.querySelector(".front")!];
+  const letters = [...svg.querySelectorAll<SVGTextElement>(".lit")].map((el) => ({ el, from: Number(el.dataset.from), to: Number(el.dataset.to), light: 1 }));
+  const runners = [...svg.querySelectorAll<SVGGElement>(".runner")].map((el) => ({ el, tail: el.querySelector("path")!, craft: el.querySelector("use")! }));
+
+  // How each one runs: seconds for a whole round, where it starts, how often it winds round the word, and which way.
+  const ways = [
+    [23, 0.04, 6, 1],
+    [27, 0.3, 7, -1],
+    [25, 0.56, 6, 1],
+    [21, 0.79, 5, -1],
+    [29, 0.18, 8, 1],
+    [24, 0.66, 6, -1],
+    [26, 0.45, 7, 1],
+  ] as const;
+  const TURN = Math.PI * 2;
+
+  // On a small screen the agents are drawn larger and there are fewer of them.
+  let size = 1.3;
+  let count: number = ways.length;
+  const measure = () => {
+    const wide = svg.getBoundingClientRect().width || 1312;
+    size = Math.min(2.5, Math.max(1.3, 25 / (38 * (wide / 1312))));
+    count = wide < 640 ? 4 : ways.length;
+    runners.forEach(({ el }, n) => el.setAttribute("visibility", n < count ? "visible" : "hidden"));
+  };
+
+  /** Where runner n is at a moment: `near` is 1 right in front of the word and -1 right behind it. */
+  const place = (n: number, seconds: number) => {
+    const [lap, start, winds, way] = ways[n]!;
+    const u = start + (way * seconds) / lap;
+    // An even pace along the word, and a quick turn at each end of it.
+    return { x: 656 + (664 * Math.asin(0.985 * Math.cos(u * TURN))) / Math.asin(0.985), y: 160 + (100 + 15 * size) * Math.sin(u * winds * TURN), near: Math.cos(u * winds * TURN) };
+  };
+
+  const draw = (seconds: number, passed: number) => {
+    const lit = new Set<number>();
+    runners.slice(0, count).forEach(({ el, tail, craft }, n) => {
+      const at = place(n, seconds);
+      const before = place(n, seconds - 0.04);
+      const [dx, dy] = [at.x - before.x, at.y - before.y];
+      const scale = size * (1 + 0.14 * at.near);
+      // It turns round at the ends of the word, and leans into every climb and dive.
+      const face = Math.max(-1, Math.min(1, -dx / 0.9)) || 1;
+      const lean = (-Math.asin(dy / Math.hypot(dx, dy, 0.01)) * 180) / Math.PI;
+      const squeeze = Math.abs(face) < 0.12 ? 0.12 : face;
+      craft.setAttribute("transform", `translate(${at.x.toFixed(1)} ${at.y.toFixed(1)}) scale(${(scale * squeeze).toFixed(3)} ${scale.toFixed(3)}) rotate(${Math.max(-42, Math.min(42, lean)).toFixed(1)})`);
+
+      // Its tail follows the way it came, and runs out to nothing.
+      const trail = Array.from({ length: 8 }, (_, k) => place(n, seconds - 0.05 - k * 0.07));
+      const side = trail.map((p, k) => {
+        const q = trail[k + 1] ?? trail[k - 1]!;
+        const turned = trail[k + 1] ? 1 : -1;
+        const long = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+        const half = ((size * 2.6 * (7 - k)) / 7 / long) * turned;
+        return [(q.y - p.y) * half, (p.x - q.x) * half] as const;
+      });
+      const edge = (k: number, s: number) => `${(trail[k]!.x + side[k]![0] * s).toFixed(1)} ${(trail[k]!.y + side[k]![1] * s).toFixed(1)}`;
+      tail.setAttribute("d", `M${trail.map((_, k) => edge(k, 1)).join("L")}L${trail.map((_, k) => edge(7 - k, -1)).join("L")}z`);
+
+      // It changes sides above and below the letters, where nothing is in the way.
+      const home = at.near > 0 ? front : behind;
+      if (el.parentNode !== home) home.append(el);
+      if (at.near > 0.25) letters.forEach((l, i) => at.x > l.from && at.x < l.to && lit.add(i));
+    });
+    letters.forEach((l, i) => {
+      l.light += ((lit.has(i) ? 1 : 0) - l.light) * (1 - Math.exp(-passed / (lit.has(i) ? 0.12 : 1.3)));
+      l.el.style.opacity = l.light.toFixed(3);
+    });
+  };
+
+  measure();
+  addEventListener("resize", measure);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    draw(3.2, 0);
+    addEventListener("resize", () => draw(3.2, 0));
+  } else {
+    // Run only while the name is on screen.
+    let frame = 0;
+    let last = 0;
+    const loop = (ms: number) => {
+      draw(ms / 1000, Math.min(0.1, (ms - last) / 1000));
+      last = ms;
+      frame = requestAnimationFrame(loop);
+    };
+    new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(frame);
+      if (e!.isIntersecting) frame = requestAnimationFrame(loop);
+    }).observe(svg);
+  }
+</script>
+
+<style>
+  .name {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+  }
+  text {
+    font: 680 268px var(--font-display);
+  }
+  .dim {
+    fill: #3d3194;
+  }
+  .lit {
+    fill: #fff;
+  }
+</style>
