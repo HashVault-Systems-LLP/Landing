@@ -1,178 +1,208 @@
 ---
-// /about: the mark, drawn from its four strokes. Each stroke is one thing we do; ArxContinuum is
-// dashed because it is still being built. Each slides in and stops just short, then all four
-// lock together.
-const K = 0.36; // how far the uprights lean, from logo-mark.svg
-const LEAN = 0.62; // the bars' ends lean more
-const W = 114;
-const [TOP, BOTTOM] = [12, 432];
-const GAP = 6;
-type Bar = { l: number; r: number; y: number; h: number };
-const top: Bar = { l: 42, r: 512, y: 122, h: 86 };
-const low: Bar = { l: 6, r: 492, y: 254, h: 86 };
-const [left, right] = [58, 232]; // the uprights' left edges at the bottom
-const at = (x: number, y: number) => +(x + (BOTTOM - y) * K).toFixed(1);
-const mid = (x: number, y: number) => at(x, y) + W / 2;
+// /about: the mark as our headquarters, seen from above. The # lights up on the ground and four
+// wings rise out of it, one for each thing we do; ArxContinuum is still being built. ArxCentral is
+// the tower in the middle.
 
-// Two sharp corners and two soft ones, like every stroke of the mark.
-const upright = (x: number) => {
-  const tl = at(x, TOP);
-  return `M${x} ${BOTTOM}L${tl - 66 * K} ${TOP + 66}Q${tl} ${TOP} ${tl + 58} ${TOP}H${tl + W}L${x + W + 66 * K} ${BOTTOM - 66}Q${x + W} ${BOTTOM} ${x + W - 58} ${BOTTOM}Z`;
+// The ground is a 10 × 10 square seen from above one corner: x runs down to the right, y down to the left.
+const C = 25, S = 14.5, OX = 280, OY = 138;
+const xy = (x: number, y: number, z = 0) => [+(OX + (x - y) * C).toFixed(1), +(OY + (x + y) * S - z).toFixed(1)] as const;
+const pt = (x: number, y: number, z = 0) => xy(x, y, z).join(" ");
+const poly = (...p: string[]) => `M${p.join("L")}Z`;
+/** A patch of the wall that faces left (at depth y), of the wall that faces right (at depth x), and of a roof. */
+const left = (y: number, x0: number, x1: number, z0: number, z1: number) => poly(pt(x0, y, z0), pt(x1, y, z0), pt(x1, y, z1), pt(x0, y, z1));
+const right = (x: number, y0: number, y1: number, z0: number, z1: number) => poly(pt(x, y0, z0), pt(x, y1, z0), pt(x, y1, z1), pt(x, y0, z1));
+const flat = (x0: number, x1: number, y0: number, y1: number, z = 0) => poly(pt(x0, y0, z), pt(x1, y0, z), pt(x1, y1, z), pt(x0, y1, z));
+
+// Where the strokes of the # start and end, on both sides.
+const E = [0, 2.1, 3.9, 6.1, 7.9, 10] as const;
+const wings = {
+  pentest: { h: 60, l: "#9f94eb", r: "#7a6de0", t: "#b9b0f3", wl: "#ecebfb", wr: "#d3d3f6", rows: [12, 36], d: 0.8 },
+  managed: { h: 60, l: "#fff", r: "#b9b0f3", t: "#ecebfb", wl: "#5948d2", wr: "#7a6de0", rows: [12, 36], d: 1.05 },
+  training: { h: 42, l: "#1b1547", r: "#100d2b", t: "#2a2170", wl: "#9f94eb", wr: "#7a6de0", rows: [14], d: 1.3 },
 };
-const bar = ({ l, r, y, h }: Bar) =>
-  `M${l} ${y + h}L${l + 32 * LEAN} ${y + h - 32}Q${l + h * LEAN} ${y} ${l + h * LEAN + 52} ${y}H${r}L${r - 32 * LEAN} ${y + 32}Q${r - h * LEAN} ${y + h} ${r - h * LEAN - 52} ${y + h}Z`;
-// Where one stroke passes over another, the lower one stops short of it on both sides.
-const all = "M-80-80H640V540H-80Z";
-const underUp = (x: number) => `${all}M${x - GAP} ${BOTTOM + 40}V${BOTTOM}L${at(x, TOP) - GAP} ${TOP}V-40H${at(x, TOP) + W + GAP}V${TOP}L${x + W + GAP} ${BOTTOM}V${BOTTOM + 40}Z`;
-const underBar = (b: Bar) => `${all}M-80 ${b.y - GAP}H640V${b.y + b.h + GAP}H-80Z`;
-const d = { left: upright(left), right: upright(right), top: bar(top), low: bar(low) };
+/** One window after another along a wall, from a to b. */
+const along = (a: number, b: number) => {
+  const n = Math.max(2, Math.round((b - a) / 0.62)), w = (b - a) / n;
+  return Array.from({ length: n }, (_, i) => [a + (i + 0.22) * w, a + (i + 0.78) * w] as const);
+};
+
+// The # cut into blocks at its crossings and sorted from back to front, so near ones cover far ones.
+const blocks = [0, 1, 2, 3, 4]
+  .flatMap((i) => [0, 1, 2, 3, 4].map((j) => ({ i, j })))
+  .flatMap(({ i, j }) => {
+    const name = j === 1 ? "pentest" : j === 3 ? "managed" : i === 1 ? "training" : i === 3 ? "next" : i === 2 && j === 2 ? "tower" : undefined;
+    return name ? [{ name, near: i + j, i, x0: E[i]!, x1: E[i + 1]!, y0: E[j]!, y1: E[j + 1]! } as const] : [];
+  })
+  .sort((a, b) => a.near - b.near || a.i - b.i)
+  .map((b) => {
+    if (b.name === "tower" || b.name === "next") return b;
+    const w = wings[b.name];
+    return {
+      ...b,
+      w,
+      l: left(b.y1, b.x0, b.x1, 0, w.h),
+      r: right(b.x1, b.y0, b.y1, 0, w.h),
+      t: flat(b.x0, b.x1, b.y0, b.y1, w.h),
+      wl: w.rows.flatMap((z) => along(b.x0, b.x1).map(([p, q]) => left(b.y1, p, q, z, z + 14))).join(""),
+      wr: w.rows.flatMap((z) => along(b.y0, b.y1).map(([p, q]) => right(b.x1, p, q, z, z + 14))).join(""),
+    };
+  });
+const mark = [1, 3].flatMap((n) => [flat(0, 10, E[n]!, E[n + 1]!), flat(E[n]!, E[n + 1]!, 0, 10)]).join("");
+
+// ArxCentral
+const [a, b, H] = [4.15, 5.85, 146];
+const [topX, topY] = xy(5, 5, H);
+const panes = Array.from({ length: 7 }, (_, n) => 12 + n * 18.5).flatMap((z, n) => [0, 1, 2, 3].map((i) => ({ z, u: a + 0.14 + i * 0.38, lit: (n * 4 + i * 3) % 5 === 0 })));
+const glass = (lit: boolean) => ({
+  l: panes.filter((p) => p.lit === lit).map((p) => left(b, p.u, p.u + 0.25, p.z, p.z + 12)).join(""),
+  r: panes.filter((p) => p.lit === lit).map((p) => right(b, p.u, p.u + 0.25, p.z, p.z + 12)).join(""),
+});
+const [dark, lit] = [glass(false), glass(true)];
+
+// ArxContinuum: low walls, bare posts and a dashed edge where the roof will go.
+const UP = 34;
+const posts = (x0: number, x1: number, y0: number, y1: number) =>
+  [[x0, y1], [(x0 + x1) / 2, y1], [x1, y1], [x1, (y0 + y1) / 2], [x1, y0]].map(([x, y]) => `M${pt(x!, y!)}L${pt(x!, y!, UP)}`).join("");
+const [cx, cy] = xy(9.5, 1.2);
+
+const tree = (x: number, y: number, r: number) => ({ x: xy(x, y)[0], y: xy(x, y)[1], r, far: x + y < 9 });
+const trees = [tree(0.9, 5, 9), tree(5, 0.9, 8), tree(0.8, 0.9, 7), tree(9.2, 5.2, 9), tree(5, 9.3, 10), tree(4.2, 9.6, 7), tree(9.4, 9.2, 9)];
 ---
 
 <div class="play" data-play="3600">
   <svg
-    viewBox="0 0 520 444"
+    viewBox="0 0 560 470"
     class="block h-auto w-full overflow-visible"
     role="img"
-    aria-label="The HashVault mark is built from four strokes: managed security, penetration testing, training and ArxContinuum, which is dashed because it is still being built."
+    aria-label="The HashVault mark as a building, seen from above. Its wings are managed security, penetration testing, training and ArxContinuum, which is still being built. ArxCentral, where clients follow the work, is the tower in the middle."
   >
     <defs>
-      <linearGradient id="hs-top" x1="0" x2="1"><stop offset=".45" stop-color="#fff" /><stop offset=".66" stop-color="#d3d3f6" /><stop offset=".84" stop-color="#d3d3f6" /><stop offset="1" stop-color="#fff" /></linearGradient>
-      <linearGradient id="hs-low" x1="0" x2="1"><stop offset="0" stop-color="#d3d3f6" /><stop offset=".2" stop-color="#9f94eb" /><stop offset=".46" stop-color="#9f94eb" /><stop offset=".7" stop-color="#d3d3f6" /></linearGradient>
-      <linearGradient id="hs-left" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#100d2b" /><stop offset=".5" stop-color="#1b1547" /><stop offset=".8" stop-color="#100d2b" /></linearGradient>
-      <linearGradient id="hs-shine" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset=".5" stop-color="#fff" stop-opacity=".32" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
-      <!-- cut: the gap at a crossing. gate: the edge each stroke slides out from. -->
-      <clipPath id="hs-cut-left"><path d={underBar(top)} clip-rule="evenodd" /></clipPath>
-      <clipPath id="hs-cut-right"><path d={underBar(low)} clip-rule="evenodd" /></clipPath>
-      <clipPath id="hs-cut-top"><path d={underUp(right)} clip-rule="evenodd" /></clipPath>
-      <clipPath id="hs-cut-low"><path d={underUp(left)} clip-rule="evenodd" /></clipPath>
-      <clipPath id="hs-gate-left"><path d="M-80-80H640V458H-80Z" /></clipPath>
-      <clipPath id="hs-gate-right"><path d="M-80-16H640V540H-80Z" /></clipPath>
-      <clipPath id="hs-gate-top"><path d="M10-80H640V540H10Z" /></clipPath>
-      <clipPath id="hs-gate-low"><path d="M-80-80H526V540H-80Z" /></clipPath>
-      <clipPath id="hs-solid"><path d={d.top} /><path d={d.low} /><path d={d.left} /></clipPath>
+      <radialGradient id="hq-halo"><stop stop-color="#fff" stop-opacity=".38" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></radialGradient>
     </defs>
 
-    <g class="mark">
-      <g clip-path="url(#hs-cut-low)"><g clip-path="url(#hs-gate-low)">
-        <g class="stroke" style="--from:translate(540px,0);--short:translate(30px,0);--d:.75s">
-          <path d={d.low} fill="url(#hs-low)" />
-          <text x="344" y="305.5" text-anchor="middle" class="pt" style="font-size:23.5px;font-weight:680">Penetration testing</text>
-        </g>
-      </g></g>
-      <g clip-path="url(#hs-cut-left)"><g clip-path="url(#hs-gate-left)">
-        <g class="stroke" style="--from:translate(-163px,452px);--short:translate(-8.6px,24px);--d:.05s">
-          <path d={d.left} fill="url(#hs-left)" />
-          <text x={mid(left, 334)} y="342" text-anchor="middle" class="pt pt-on" style="font-size:23.5px;font-weight:680">Training</text>
-        </g>
-      </g></g>
-      <g clip-path="url(#hs-cut-top)"><g clip-path="url(#hs-gate-top)">
-        <g class="stroke" style="--from:translate(-510px,0);--short:translate(-30px,0);--d:.4s">
-          <path d={d.top} fill="url(#hs-top)" />
-          <text x="194" y="173.5" text-anchor="middle" class="pt" style="font-size:23.5px;font-weight:680">Managed security</text>
-        </g>
-      </g></g>
-      <g clip-path="url(#hs-cut-right)"><g clip-path="url(#hs-gate-right)">
-        <g class="stroke" style="--from:translate(163px,-452px);--short:translate(8.6px,-24px);--d:1.2s">
-          <path d={d.right} fill="#fff" fill-opacity=".1" />
-          <path d={d.right} class="ants" fill="none" stroke="#fff" stroke-width="3.5" stroke-dasharray="13 10" stroke-linejoin="round" />
-          <text x={mid(right, 74)} y="80" text-anchor="middle" class="pt pt-on" style="font-size:19px;font-weight:680">Arx</text>
-          <text x={mid(right, 96)} y="102" text-anchor="middle" class="pt pt-on" style="font-size:19px;font-weight:680">Continuum</text>
-        </g>
-      </g></g>
-      <g clip-path="url(#hs-solid)"><path class="shine" d="M-170 450-20 0H70L-80 450Z" fill="url(#hs-shine)" /></g>
+    <!-- The ground, and the # on it -->
+    <ellipse cx="280" cy="292" rx="272" ry="158" fill="#2a2170" opacity=".55" />
+    <g class="pop" style="--d:.1s;--s:.9"><path class="lit" d={mark} fill="#fff" /></g>
+
+    {trees.filter((t) => t.far).map((t) => <g class="pop" style="--d:1.9s"><path d={`M${t.x} ${t.y}v${-t.r * 1.7}`} stroke="#100d2b" stroke-width="2.5" /><circle cx={t.x} cy={t.y - t.r * 2} r={t.r} fill="#7a6de0" /><path d={`M${t.x} ${t.y - t.r * 3}a${t.r} ${t.r} 0 0 1 0 ${t.r * 2}Z`} fill="#5948d2" /></g>)}
+
+    <!-- The crane, working on ArxContinuum -->
+    <g class="pop" style="--d:1.7s" stroke="#100d2b" fill="none" stroke-linecap="round">
+      <path d={`M${cx - 5} ${cy}V92M${cx + 5} ${cy}V92` + Array.from({ length: 9 }, (_, i) => `M${cx - 5} ${cy - i * 20}l10-20`).join("")} stroke-width="2.5" />
+      <path d={`M${cx - 104} 90H${cx + 34}M${cx} 68 ${cx - 92} 90M${cx} 68l30 22M${cx} 68v24`} stroke-width="3.5" />
+      <rect x={cx + 20} y="90" width="16" height="16" rx="2" fill="#d3d3f6" stroke="none" />
+      <g class="hook">
+        <path d={`M${cx - 74} 90v62`} stroke-width="2" />
+        <path d={`M${cx - 92} 162l18-10 18 10-18 10Z`} fill="#fff" stroke-width="1.5" />
+      </g>
     </g>
 
-    <!-- Click -->
-    <g class="click" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round">
-      <path d="M128 92 96 72M154 62 134 32M190 38 184 4" />
-      <path d="M426 366 458 386M402 398 422 428M370 422 376 456" />
+    <g class="pop" style="--d:2.1s;--s:.6"><circle class="halo" cx="280" cy="172" r="118" fill="url(#hq-halo)" /></g>
+
+    <!-- The wings and the tower. Each block's edge is drawn in its own colour, which hides the joins. -->
+    {blocks.map((k) =>
+      k.name === "tower" ? (
+        <g class="pop rise-up" style="--d:2s;--s:1">
+          <path d={flat(3.9, 6.1, 3.9, 6.1)} fill="#d3d3f6" />
+          <path d={left(b, a, b, 0, H)} fill="#fff" /><path d={right(b, a, b, 0, H)} fill="#d3d3f6" />
+          <path d={flat(a, b, a, b, H)} fill="#ecebfb" /><path d={flat(a + 0.25, b - 0.25, a + 0.25, b - 0.25, H)} fill="#9f94eb" />
+          <path d={dark.l} fill="#5948d2" /><path d={dark.r} fill="#7a6de0" /><path d={lit.l} fill="#9f94eb" /><path d={lit.r} fill="#fff" />
+          <path d={`M${topX} ${topY}v-24`} stroke="#100d2b" stroke-width="3" /><circle class="beacon" cx={topX} cy={topY - 26} r="5" fill="#fff" />
+        </g>
+      ) : k.name === "next" ? (
+        <g class="pop rise-up" style="--d:1.55s;--s:1">
+          <path d={left(k.y1, k.x0, k.x1, 0, UP)} fill="#3a2e9a" /><path d={right(k.x1, k.y0, k.y1, 0, UP)} fill="#2a2170" />
+          <path d={posts(k.x0, k.x1, k.y0, k.y1)} stroke="#fff" stroke-width="2.5" stroke-linecap="round" />
+          <path class="edge" d={flat(k.x0, k.x1, k.y0, k.y1, UP)} fill="#5948d2" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 5" />
+        </g>
+      ) : (
+        <g class="pop rise-up" style={`--d:${k.w.d}s;--s:1`} stroke-width=".8" stroke-linejoin="round">
+          <path d={k.l} fill={k.w.l} stroke={k.w.l} /><path d={k.r} fill={k.w.r} stroke={k.w.r} /><path d={k.t} fill={k.w.t} stroke={k.w.t} />
+          <path d={k.wl} fill={k.w.wl} /><path d={k.wr} fill={k.w.wr} />
+        </g>
+      ),
+    )}
+
+    {trees.filter((t) => !t.far).map((t) => <g class="pop" style="--d:2s"><path d={`M${t.x} ${t.y}v${-t.r * 1.7}`} stroke="#100d2b" stroke-width="2.5" /><circle cx={t.x} cy={t.y - t.r * 2} r={t.r} fill="#7a6de0" /><path d={`M${t.x} ${t.y - t.r * 3}a${t.r} ${t.r} 0 0 1 0 ${t.r * 2}Z`} fill="#5948d2" /></g>)}
+
+    <!-- The names -->
+    <g stroke="#fff" stroke-width="2.5" stroke-linecap="round">
+      <path class="pop" style="--d:1.3s" d="M46 184 82 207" /><path class="pop" style="--d:1.1s" d="M502 358 466 328" /><path class="pop" style="--d:1.6s" d="M58 378 92 348" />
     </g>
+    <text x="0" y="148" class="pt pt-on lab pop" style="--d:1.3s">Managed<tspan x="0" dy="1.14em">security</tspan></text>
+    <text x="560" y="384" text-anchor="end" class="pt pt-on lab pop" style="--d:1.1s">Penetration<tspan x="560" dy="1.14em">testing</tspan></text>
+    <text x="0" y="404" class="pt pt-on lab pop" style="--d:1.6s">Training</text>
+    <text x="560" y="48" text-anchor="end" class="pt pt-on lab pop" style="--d:1.9s">ArxContinuum</text>
+    <text x="280" y="88" text-anchor="middle" class="pt pt-on lab big pop" style="--d:2.4s">ArxCentral</text>
   </svg>
 </div>
 
 <style>
-  .click {
-    opacity: 0;
+  .lab {
+    font-size: 21px;
+    font-weight: 680;
   }
-  .shine {
-    transform: translateX(-60px);
+  .big {
+    font-size: 25px;
+  }
+  .lit {
+    opacity: 0.22;
+  }
+  @media (max-width: 640px) {
+    .lab {
+      font-size: 23px;
+    }
+    .big {
+      font-size: 27px;
+    }
   }
   @media (prefers-reduced-motion: no-preference) {
-    :global(html[data-js]) .play:not([data-on]) .stroke {
-      transform: var(--from);
+    :global(html[data-js]) .play:not([data-on]) .rise-up {
+      transform: translateY(34px);
     }
-    :global(html[data-js]) .play[data-on] .stroke {
-      transform: none;
-      animation:
-        lock 0.34s cubic-bezier(0.3, 2, 0.5, 1) 2.15s backwards,
-        slide 0.75s cubic-bezier(0.3, 0.9, 0.4, 1) var(--d) backwards;
+    :global(html[data-js]) .play[data-on] .lit {
+      animation: hq-lit 1.6s ease-out 0.1s;
     }
-    .mark,
-    .click {
+    .beacon {
       transform-box: fill-box;
       transform-origin: center;
+      animation: hq-beacon 1.8s ease-in-out infinite;
     }
-    :global(html[data-js]) .play[data-on] .mark {
-      animation: settle 420ms ease-out 2.2s;
+    .halo {
+      animation: hq-halo 3s ease-in-out infinite;
     }
-    :global(html[data-js]) .play[data-on] .click {
-      animation: click 560ms ease-out 2.22s;
+    .hook {
+      animation: hq-hook 3.6s ease-in-out infinite;
     }
-    :global(html[data-js]) .play[data-on] .shine {
-      animation: shine 6s ease-in-out 2.5s infinite;
-    }
-    :global(html[data-js]) .play[data-on] .ants {
-      animation: ants 1.5s linear infinite;
+    .edge {
+      animation: hq-edge 1.4s linear infinite;
     }
   }
-  /* "lock" holds each stroke just short of its place until all four have arrived. */
-  @keyframes slide {
-    from {
-      transform: var(--from);
-    }
-    to {
-      transform: var(--short);
-    }
-  }
-  @keyframes lock {
-    from {
-      transform: var(--short);
-    }
-  }
-  @keyframes settle {
-    30% {
-      transform: scale(0.975);
-    }
-    65% {
-      transform: scale(1.018);
-    }
-  }
-  @keyframes click {
-    0% {
-      opacity: 0;
-      transform: scale(0.84);
-    }
+  @keyframes hq-lit {
     25%,
-    60% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0;
-      transform: scale(1.06);
+    55% {
+      opacity: 0.95;
     }
   }
-  @keyframes shine {
-    from {
-      transform: translateX(-60px);
-    }
-    22%,
-    100% {
-      transform: translateX(760px);
+  @keyframes hq-beacon {
+    50% {
+      opacity: 0.35;
+      transform: scale(0.7);
     }
   }
-  @keyframes ants {
+  @keyframes hq-halo {
+    50% {
+      opacity: 0.55;
+    }
+  }
+  @keyframes hq-hook {
+    50% {
+      transform: translateY(9px);
+    }
+  }
+  @keyframes hq-edge {
     to {
-      stroke-dashoffset: -23;
+      stroke-dashoffset: -24;
     }
   }
 </style>
