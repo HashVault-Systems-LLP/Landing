@@ -214,3 +214,22 @@ test("a page that loads but no longer has any items counts as failed", async () 
   const out = await collect([c], async (url) => (url.includes("cisa.gov") ? kev : rss("")), NOW);
   assert.deepEqual(out.failed, ["c"]);
 });
+
+test("CERT-In's new year page answers 500 until its first advisory, so last year's list still shows", async () => {
+  const certin = source({ id: "certin", home: "https://www.cert-in.org.in/", host: "cert-in.org.in", topic: "india", read: "certin" });
+  const list = `<a href="/s2cMainServlet?pageid=PUBVLNOTES02&VLCODE=CIAD-2026-0067">(December  21, 2026)<span style="padding-left: 20px">Flaws in Apple Products</span>`;
+  const down = (year: string) => async (url: string) => {
+    if (url.includes("cisa.gov")) return kev;
+    if (url.endsWith(year)) throw new Error("HTTP 500");
+    return list;
+  };
+  const january = Date.parse("2027-01-02T05:00:00Z");
+
+  // Last year's page always exists, so that one failing is real trouble.
+  assert.deepEqual((await collect([certin], down("2026"), january)).failed, ["certin"]);
+
+  const out = await collect([certin], down("2027"), january);
+  assert.deepEqual(out.failed, []);
+  assert.equal(out.stale, false);
+  assert.deepEqual(out.items.map((i) => i.title), ["Flaws in Apple Products"]);
+});

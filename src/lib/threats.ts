@@ -242,6 +242,14 @@ async function readUrl(url: string): Promise<string> {
 
 const parsers = { feed: parseFeed, anthropic: parseAnthropic, certin: parseCertIn } as const;
 
+/** CERT-In answers 500 for a year with no advisories yet, so in January only last year's page has to load. */
+async function readCertIn(read: typeof readUrl, now: number): Promise<Row[]> {
+  const [thisYear, lastYear] = certInUrls(now) as [string, string?];
+  if (!lastYear) return parseCertIn(await read(thisYear));
+  const pages = await Promise.all([read(thisYear).catch(() => ""), read(lastYear)]);
+  return pages.flatMap(parseCertIn);
+}
+
 // Each source's last good answer, in memory per function instance.
 const lastGood = new Map<string, unknown>();
 
@@ -267,8 +275,8 @@ export async function collect(sources: readonly Source[], read = readUrl, now = 
   const [exploited, ...lists] = await Promise.all([
     from(kev.id, async () => parseKev(await read(kev.feed), now)),
     ...sources.map(async (s) => {
-      const urls = s.read === "certin" ? certInUrls(now) : [s.feed];
-      const rows = await from(s.id, async () => (await Promise.all(urls.map(read))).flatMap(parsers[s.read]));
+      const load = s.read === "certin" ? () => readCertIn(read, now) : async () => parsers[s.read](await read(s.feed));
+      const rows = await from(s.id, load);
       return pick(s, rows, now);
     }),
   ]);
