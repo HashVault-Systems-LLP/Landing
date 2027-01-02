@@ -3,6 +3,7 @@
   "framework": "astro",
   "installCommand": "bun install",
   "buildCommand": "bun run build",
+  "regions": ["bom1"],
   "headers": [
     {
       "source": "/(.*)",
