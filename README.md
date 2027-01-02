@@ -137,7 +137,6 @@ One or two plain sentences: what it means and what to do. No client, ever.
 
 Vercel, deploying from `main` of `HashVault-Systems-LLP/Landing`. `astro.config.mjs` uses
 `@astrojs/vercel`: pages are prerendered and `/api/contact` runs as a serverless function.
-`vercel.json` pins the framework to Astro and the build to Bun. It also runs the functions in
-Mumbai (`bom1`), because CERT-In's site often doesn't answer from outside India. Set `RESEND_API_KEY` in the Vercel
+`vercel.json` pins the framework to Astro and the build to Bun. Set `RESEND_API_KEY` in the Vercel
 project's environment variables. The in-memory rate limit in the contact endpoint resets per
 function instance.
