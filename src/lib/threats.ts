@@ -1,6 +1,7 @@
 // What /threats shows: reads the sources in content/threats.ts, cleans them and sorts them into lists.
 // Everything a source sends is untrusted. Text stays text (Astro escapes it), and a link counts only
 // if it is https on that source's own site.
+import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { XMLParser } from "fast-xml-parser";
 import { kev, sources as allSources, type NewsKind, type Source, type Topic } from "../content/threats";
 
@@ -217,6 +218,10 @@ export function withTakes(feed: Pick<Feed, "exploited" | "items">, takes: Take[]
 /* ---------- Reading the sources ---------- */
 
 const MAX_BYTES = 6 * 1024 * 1024; // CISA's list is 2 MB
+
+// Node gives each address of a site 250 ms to connect before it tries the next. From Vercel's US servers
+// CERT-In can take longer, and one of its addresses often never answers outside India.
+setDefaultAutoSelectFamilyAttemptTimeout(1_000);
 
 async function readUrl(url: string): Promise<string> {
   const res = await fetch(url, {
